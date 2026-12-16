@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#101518">
+  <title>Faultline — Killhouse</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%23ff5823' d='M9 3h27l-4 8H6zM5 14h21l-4 8H12L6 33H0z'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true"><defs>
+  <symbol id="logo" viewBox="0 0 44 40"><path fill="currentColor" stroke="none" d="M11 2H44L39 11H8ZM7 15H34L29 24H15L10 38H0Z"/><path stroke="none" fill="currentColor" d="M20 28H26L20 38H14Z"/></symbol>
+  <symbol id="gear" viewBox="0 0 24 24"><path d="M10 2h4l.7 2.7 2 .9 2.5-1.3 2.4 3.6-2 2v3.6l2 2-2.4 3.7-2.6-1.1-2 1L14 22h-4l-.7-2.8-2.2-1.1-2.4 1.1-2.4-3.7 2-2V10L2.4 8l2.4-3.7 2.5 1.3 2-.9z"/><circle cx="12" cy="12" r="3.3"/></symbol>
+  <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15"/></symbol>
+  <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z"/></symbol>
+  <symbol id="infinite" viewBox="0 0 24 24"><path d="M12 12c-3-4-4.1-5-6-5a5 5 0 0 0 0 10c4.4 0 7.3-10 12-10a5 5 0 0 1 0 10c-2 0-3.4-1.5-6-5z"/></symbol>
+  <symbol id="keys" viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="1.5"/><path d="M4 9h2m1.5 0h2m1.5 0h2m1.5 0h2M18 9h2M4 12h2m1.5 0h2m1.5 0h2m1.5 0h2m1.5 0h2M7 15.5h10"/></symbol>
+  <symbol id="plan" viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17M15 5v17"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M4 4l16 16M4 20 20 4"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="fast" viewBox="0 0 28 24"><path d="m3 4 8 8-8 8m10-16 8 8-8 8" stroke-width="3.4"/></symbol>
+  <symbol id="camera" viewBox="0 0 24 24"><rect x="1" y="5" width="14" height="14" rx="2"/><path d="m15 10 7-4v12l-7-4Z"/></symbol>
+  <symbol id="reload" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 0 5"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 3v18M16 3v18"/></symbol>
+</defs></svg>
+<canvas id="world" aria-label="Killhouse 3D training floor" tabindex="-1"></canvas>
+<section id="selection" hidden>
+  <div class="pickFrame">
+    <div class="pickTitle"><button id="back" aria-label="Return to menu"><svg style="transform:rotate(180deg)"><use href="#next"/></svg></button><span>Killhouse &nbsp; / &nbsp; 5v5</span></div>
+    <h2>Choose operator</h2>
+    <div id="sides"><button data-side="0">Attack</button><button data-side="1">Defend</button></div>
+    <div id="cards"></div>
+    <div id="profile">
+      <div id="role"></div><h3 id="gadgetName"></h3><p id="description"></p>
+      <div class="loadout"><span id="weapon"></span><span id="capacity"></span></div>
+    </div>
+    <button id="ready"><svg><use href="#fast"/></svg> Deploy <kbd>Enter</kbd></button>
+  </div>
+  <div class="portraitLabel"><div class="eyebrow"><i></i> <span id="teamName"></span></div><strong id="callSign"></strong></div>
+</section>
+<section id="summary" hidden>
+  <div class="eyebrow"><i></i><span id="resultTeam"></span></div>
+  <h2 id="outcome"></h2><p id="why"></p>
+  <div id="report"></div>
+  <div class="endBtns"><button id="again">Play again</button><button id="return">Main menu</button></div>
+</section>
+<div id="hud" hidden>
+  <div id="droneTint" hidden></div><div id="wound"></div>
+  <div id="teams"><div id="attackers" class="squad"></div>
+    <div id="clockBox"><div id="clock"></div><div id="phase"></div></div>
+    <div id="defenders" class="squad"></div></div>
+  <div id="objective"></div><div id="pointA" hidden><b>A</b><span></span></div>
+  <div id="tags"></div>
+  <div id="feed"></div><div id="hitmark"></div>
+  <div id="vitals"><div><strong id="health"></strong><span id="hpMax"></span></div><div id="life"><i></i></div></div>
+  <div id="gearBox"><div id="ability"><div id="symbol"></div><div><span id="charge"></span><small id="gearName"></small></div></div>
+  <div id="ammoBlock"><div><strong id="ammo"></strong><span id="reserve"></span></div><small id="primary"></small></div></div>
+  <div id="compass"><div id="scaleBand"></div></div>
+  <div id="interaction" hidden><span></span><div><i></i></div></div>
+  <div id="observe"></div>
+  <div id="scoutBar" hidden></div>
+  <div class="touch"><button id="skip" data-tap="Enter">Skip prep</button><button id="trigger" data-hold="Fire">Fire</button>
+    <button id="aimTouch" data-tap="Aim">ADS</button><button id="jumpTouch" data-tap="Space">Jump</button></div>
+  <div id="readout"><i></i><span id="area"></span><b></b><span id="stance"></span></div>
+  <div id="reticle"></div>
+  <div id="hint" hidden><kbd>F</kbd><span></span></div>
+  <div id="toast" role="status"></div>
+  <div class="touch">
+    <button aria-label="Pause" id="pauseBtn"><svg><use href="#pause"/></svg></button>
+    <div id="stick"><div></div></div>
+    <div id="actions"><button data-hold="KeyQ">Lean L</button><button data-hold="KeyE">Lean R</button>
+      <button data-tap="KeyC">Crouch</button><button data-tap="ControlLeft">Prone</button>
+      <button data-hold="ShiftLeft">Sprint</button><button id="breakBtn" data-tap="KeyV">Break</button><button data-tap="KeyR">Reload</button><button data-hold="KeyF">Use</button><button data-tap="KeyG">Gadget</button></div>
+  </div>
+</div>
+<main id="menu">
+  <header>
+    <div class="brand"><svg><use href="#logo"/></svg><span>FAULTLINE</span></div>
+    <nav>
+      <button id="fullscreen" title="Toggle fullscreen" aria-label="Toggle fullscreen"><svg><use href="#expand"/></svg></button>
+      <button data-open="settings" title="Settings" aria-label="Settings"><svg><use href="#gear"/></svg></button>
+    </nav>
+  </header>
+  <section class="intro">
+    <div class="eyebrow"><i></i> Tactical operations</div>
+    <h1>Killhouse</h1>
+    <div class="meta"><svg><use href="#person"/></svg>5 vs 5<b></b><svg><use href="#infinite"/></svg>Bomb site</div>
+    <div class="deployRow">
+      <button id="deploy" disabled><svg><use href="#fast"/></svg><span>Loading</span><kbd>Enter</kbd></button>
+      <button id="reset" hidden title="Leave round and return to menu" aria-label="Leave round"><svg><use href="#reload"/></svg></button>
+    </div>
+    <button id="practice">Free roam <svg><use href="#next"/></svg></button>
+    <div id="error" role="alert"></div>
+  </section>
+  <footer>
+    <div class="links">
+      <button data-open="controls"><svg><use href="#keys"/></svg>Controls <kbd>H</kbd></button>
+      <button data-open="map"><svg><use href="#plan"/></svg>Floor plan <kbd>M</kbd></button>
+    </div>
+    <div class="cameras">
+      <div class="camTitle"><svg><use href="#camera"/></svg> <span id="camName">South entry</span></div>
+      <button class="prev" aria-label="Previous camera"><svg><use href="#next"/></svg></button>
+      <div class="indicators" aria-label="Camera select"><button aria-label="South entry" class="active"></button><button aria-label="West passage"></button><button aria-label="Loading bay"></button></div>
+      <button class="next" aria-label="Next camera"><svg><use href="#next"/></svg></button>
+    </div>
+  </footer>
+</main>
+<dialog id="drawer" aria-labelledby="heading">
+  <div class="dialogHead"><h2 id="heading">Controls</h2><button aria-label="Close" id="closeBtn"><svg><use href="#close"/></svg></button></div>
+  <section id="controls">
+    <div class="rows">
+      <p>Move <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></p>
+      <p>Look around <kbd>Mouse</kbd></p><p>Fire / aim down sights <span><kbd>LMB</kbd><kbd>RMB</kbd></span></p>
+      <p>Reload <kbd>R</kbd></p><p>Operator gadget <kbd>G</kbd></p>
+      <p>Plant, disable, armor or reinforce <small>hold</small><kbd>F</kbd></p>
+      <p>Drone jump / switch spectator <kbd>Space</kbd></p>
+      <p>Skip preparation <kbd>Enter</kbd></p>
+      <p>Sprint <small>hold while moving forward</small> <kbd>Shift</kbd></p>
+      <p>Lean <small>hold left or right</small> <span><kbd>Q</kbd><kbd>E</kbd></span></p>
+      <p>Crouch <small>toggle</small><kbd>C</kbd></p>
+      <p>Prone <small>tap to toggle</small><kbd>Ctrl</kbd></p>
+      <p>Break wooden boards <kbd>V</kbd></p>
+      <p>Floor plan <kbd>M</kbd></p>
+      <p>Pause <span><kbd>Esc</kbd><kbd>P</kbd></span></p>
+    </div>
+    <div class="note">Look for the painted X on barricades. Face striped drywall to reinforce it as a defender. Tap Ctrl and release before moving. If pointer lock is unavailable, drag to look and press J to fire or K to aim. On touchscreens, use the left stick and swipe the scene to look.</div>
+  </section>
+  <section id="map" hidden>
+    <canvas id="blueprint" width="960" height="780" aria-label="Top view of the current wall layout"></canvas>
+    <div class="legend"><span>Player</span><span>Barricade</span><span>Drywall</span><span>Low passage</span></div>
+  </section>
+  <section id="settings" hidden>
+    <label>Sound level <output></output><input id="volume" type="range" min="0" max="100" step="5"></label>
+    <label>Look sensitivity <output></output><input id="sensitivity" type="range" min="20" max="240" step="5"></label>
+    <label>Field of view <output></output><input id="fov" type="range" min="60" max="100"></label>
+    <label>Camera bob <output></output><input id="bob" type="range" min="0" max="100" step="5"></label>
+    <label>Render scale <output></output><input id="scale" type="range" min="50" max="125" step="5"></label>
+    <button id="defaults"><svg><use href="#reload"/></svg> Reset settings</button>
+  </section>
+</dialog>
+<noscript>Please enable JavaScript to run Faultline.</noscript>
+<script src="src/layout.js"></script>
+<script src="src/motion.js"></script>
+<script src="src/materials.js"></script>
+<script src="src/hall.js"></script>
+<script src="src/killhouse.js"></script>
+<script src="src/combat.js"></script>
+<script src="src/squad.js"></script>
+<script src="src/match.js"></script>
+<script src="src/models.js"></script>
+<script src="src/visuals.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/hud.js"></script>
+<script src="src/game.js"></script>
+<script src="src/start.js"></script>
+</body>
+</html>
