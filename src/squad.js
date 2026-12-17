@@ -195,6 +195,7 @@
         score = 24;
       for (const e of m.units) {
         if (!e.hp || e.side === a.side) continue;
+        if (FL.obscured?.(m, origin, e.view)) continue;
         const range = distance(e, a);
         if (range > score) continue;
         if (
@@ -304,7 +305,17 @@
         }
         if (!a.target?.hp) a.target = null;
         // One runner commits to the objective while allies engage nearby contacts.
-        const runner = a.id === 1 || (!a.side && !m.units[1].hp && a.id === 2);
+        const runner = a.id === m.carrier;
+        if (
+          !a.side &&
+          m.dropped &&
+          this.bots
+            .filter((b) => b.hp && !b.side)
+            .sort((u, v) => distance(u, m.dropped) - distance(v, m.dropped))[0] === a
+        ) {
+          this.move(a, m.dropped, dt, 3.25);
+          continue;
+        }
         if (
           runner &&
           !m.planted &&
@@ -362,7 +373,7 @@
         const bag = m.items.find((i) => i.kind === 'armor' && i.active);
         if (bag && a.side && !a.armored && distance(a, bag) < 1.45) m.armor(a, bag);
         let goal;
-        if (m.planted) goal = a.side ? m.site : this.point((a.id + 1) % 5);
+        if (m.planted) goal = a.side ? m.site : m.site.name === 'B' ? m.sites[1] : this.point((a.id + 1) % 5);
         else if (a.track > m.elapsed) goal = a.memory;
         else if (!a.side) {
           const route = this.attackPaths[a.id];
@@ -387,7 +398,7 @@
             [6, 8, 9],
             [5, 9, 6],
           ][a.id % 5];
-          goal = this.point(patrol[(a.patrol + 2) % 3]);
+          goal = a.id === 9 ? m.sites[1] : this.point(patrol[(a.patrol + 2) % 3]);
         }
         this.move(a, goal, dt, a.side ? 1.6 : runner ? 3.25 : 2.35);
         if (distance(a, goal) < 0.42) a.yaw += dt * 0.86;

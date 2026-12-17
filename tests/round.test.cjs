@@ -171,17 +171,19 @@ test('plant, post-plant overtime and defusal are independent win paths', () => {
     const m = isolate(round());
     warp(m.player, m.site.x, m.site.z);
     m.player.keys.add('KeyF');
-    tick(m, 3.33);
-    assert(m.planted && m.time > 34);
+    tick(m, 7.35);
+    assert(!m.planted);
+    tick(m, 0.31);
+    assert(m.planted && m.time > 44);
     if (disable) {
       const bot = m.units[5];
       warp(bot, m.site.x, m.site.z);
-      for (let i = 0; i < 45; i++) m.interact(bot, m.interaction(bot), 0.1);
+      for (let i = 0; i < 76; i++) m.interact(bot, m.interaction(bot), 0.1);
       assert.equal(m.winner, 1);
     } else {
       for (const u of m.units.filter((a) => !a.side)) m.hurt(u, Infinity, m.units[5], 'test');
       assert.equal(m.winner, null);
-      tick(m, 35.2);
+      tick(m, 45.2);
       assert.equal(m.winner, 0);
     }
   }

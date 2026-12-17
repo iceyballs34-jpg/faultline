@@ -911,7 +911,7 @@ dialog:has(#map:not([hidden])) {
 #ability,
 #compass,
 #feed,
-#pointA,
+:is(#pointA, #pointB),
 #interaction,
 #observe,
 #scoutBar,
@@ -1146,7 +1146,7 @@ dialog:has(#map:not([hidden])) {
 #interaction i {
   background: var(--accent);
 }
-#pointA {
+:is(#pointA, #pointB) {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1154,7 +1154,7 @@ dialog:has(#map:not([hidden])) {
   font: 12px Plex;
   color: #ffdd89;
 }
-#pointA b {
+:is(#pointA, #pointB) b {
   width: 27px;
   height: 27px;
   display: grid;
@@ -1570,5 +1570,733 @@ dialog:has(#map:not([hidden])) {
   }
   .pickFrame {
     width: 52vw;
+  }
+}
+
+/* Multiplayer and browser profiles */
+#socialNav {
+  width: auto;
+  padding: 0 14px;
+  gap: 7px;
+  font-size: 16px;
+}
+#socialNav svg {
+  width: 17px;
+}
+.paused #socialNav,
+.paused .alternates {
+  display: none;
+}
+.alternates {
+  position: absolute;
+  top: 100%;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 1.8vh;
+}
+.alternates button,
+#practice {
+  position: static;
+  white-space: nowrap;
+  margin: 0;
+  font: 700 17px Barlow;
+  letter-spacing: 0.06em;
+}
+#solo {
+  color: #fff;
+}
+#solo:hover {
+  color: var(--accent);
+}
+.alternates #practice {
+  color: #b6c4ce;
+  border-left: 1px solid #ffffff44;
+  padding-left: 22px;
+}
+.alternates #practice:hover {
+  color: white;
+}
+.alerts:not(:empty) {
+  background: var(--accent);
+  padding: 2px 5px;
+  color: #101820;
+  font: 13px var(--mono);
+}
+#rooms {
+  width: min(94vw, 500px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#rooms p,
+#roomMessage {
+  font:
+    16px/1.45 Arial,
+    sans-serif;
+  text-transform: none;
+  color: #c8d5dc;
+  margin: 12px 0;
+}
+#rooms #roomMessage {
+  color: #ffd690;
+  margin-bottom: 0;
+}
+#roomMessage:empty {
+  display: none;
+}
+#rooms button:not(#roomClose),
+#bindMenu,
+#resetBinds,
+#bindings button {
+  background: #273540;
+  border: 1px solid #ffffff22;
+  padding: 0 14px;
+  min-height: 42px;
+  font-size: 16px;
+  gap: 8px;
+}
+#rooms button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+#rooms .prime:is(button) {
+  width: 100%;
+  background: var(--accent);
+  color: #0d1419;
+  min-height: 52px;
+  font-size: 21px;
+}
+#rooms .prime:is(button):hover {
+  background: #ff865c;
+}
+#rooms .flat:is(button) {
+  margin-top: 14px;
+  width: 100%;
+  background: transparent;
+}
+#rooms label,
+#occupancy {
+  font: 14px var(--mono);
+  color: #bcd0d9;
+}
+#rooms form {
+  margin-top: 20px;
+}
+.inlineRow,
+.friendLine,
+.bindRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 7px;
+}
+#rooms input,
+#rooms strong {
+  letter-spacing: 0.075em;
+  font: 20px var(--mono);
+  user-select: text;
+  -webkit-user-select: text;
+  text-transform: uppercase;
+  min-width: 0;
+}
+#rooms input {
+  background: #080f14;
+  border: 1px solid #ffffff42;
+  color: white;
+  padding: 9px 10px;
+  flex: 1;
+}
+#rooms strong {
+  color: #ff844c;
+  font-size: clamp(18px, 5.4vw, 25px);
+}
+#rooms input:focus {
+  outline: 1px solid var(--accent);
+}
+.lineups {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin: 20px 0 16px;
+}
+.lineups h3 {
+  letter-spacing: 0.1em;
+  color: #ff8959;
+  margin: 0 0 7px;
+  font-size: 19px;
+}
+.lineups > div + div h3 {
+  color: #80dcff;
+}
+.lineups section {
+  border-top: 1px solid #ffffff25;
+  display: flex;
+  min-height: 33px;
+  align-items: center;
+  justify-content: space-between;
+  font: 14px var(--mono);
+  text-transform: none;
+}
+.lineups small {
+  font-size: 12px;
+  text-transform: uppercase;
+  color: #ffd092;
+}
+.lineups .vacant {
+  color: #a5b2ba;
+}
+.friendLine {
+  padding-top: 8px;
+  border-top: 1px solid #ffffff26;
+  flex-wrap: wrap;
+}
+.friendLine span {
+  font: 14px var(--mono);
+  margin-right: auto;
+}
+#people h3 {
+  font: 14px var(--mono);
+  letter-spacing: 0.12em;
+  color: #a6b9c4;
+  margin-bottom: 6px;
+}
+#performance {
+  position: absolute;
+  top: 2vh;
+  right: 2vw;
+  font: 12px var(--mono);
+  text-shadow: 0 1px 3px black;
+  color: #e6f7fc;
+}
+#pingMarker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font: 22px var(--mono);
+  color: #63ffd7;
+  text-shadow: 0 0 3px black;
+}
+#bindings .bindRow {
+  font-size: 16px;
+}
+#bindings .bindRow span {
+  flex: 1;
+}
+#bindings .bindRow button {
+  min-width: 26%;
+  padding: 4px;
+  font: 13px var(--mono);
+}
+#bindMenu,
+#resetBinds {
+  margin-top: 14px;
+  width: 100%;
+}
+@media (max-height: 550px) {
+  .alternates {
+    margin-top: 1vh;
+  }
+  .alternates button,
+  #practice {
+    font-size: 14px;
+  }
+  .lineups {
+    margin: 10px 0;
+  }
+  .lineups section {
+    min-height: 25px;
+  }
+}
+@media (max-width: 520px) {
+  #socialNav {
+    font-size: 14px;
+    padding: 0 8px;
+  }
+  #socialNav svg {
+    display: none;
+  }
+  #rooms .dialogHead h2 {
+    font-size: 31px;
+  }
+  #rooms button:not(#roomClose) {
+    font-size: 15px;
+    padding: 0 10px;
+  }
+  .lineups {
+    gap: 12px;
+  }
+  .lineups section {
+    font-size: 13px;
+  }
+  .lineups small {
+    font-size: 10px;
+  }
+}
+
+/* Four-step match preparation */
+#selection {
+  background:
+    linear-gradient(100deg, #091018 4%, #101c28f7 46%, #15223222 85%),
+    linear-gradient(0deg, #061019 0%, #07121ad9 20%, transparent 54%);
+  touch-action: pan-y;
+  overflow: auto;
+}
+#selection[data-step='0'] {
+  background: linear-gradient(130deg, #101923fa, #16293efa);
+}
+.prepFrame {
+  width: min(91vw, 1400px);
+  margin: auto;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  height: 100dvh;
+  padding: 3.3vh 0;
+  gap: 2vh;
+}
+.prepFrame .pickTitle {
+  position: static;
+  display: flex;
+  font: 14px var(--mono);
+  letter-spacing: 0.06em;
+}
+#prepTeams {
+  margin-left: auto;
+  color: #e0e8ed;
+}
+.stepTabs {
+  display: flex;
+  border-bottom: 1px solid #ffffff27;
+  gap: clamp(15px, 3.4vw, 56px);
+}
+.stepTabs button {
+  padding: 0 0 1.2vh;
+  font-size: clamp(18px, 1.85vw, 30px);
+  border-bottom: 3px solid transparent;
+  color: #91a4b3;
+}
+.stepTabs button.selected {
+  color: white;
+  border-color: var(--side);
+}
+#setupBody {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 51% 44%;
+  justify-content: space-between;
+}
+.setupLeft {
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #7890a1 #12202c;
+  padding-right: 8px;
+  touch-action: pan-y;
+}
+.setupLeft h3 {
+  font: 14px var(--mono);
+  letter-spacing: 0.11em;
+  color: #b7cad8;
+  margin: 2.8vh 0 1.45vh;
+}
+.setupLeft p {
+  font: 16px/1.45 Arial;
+  text-transform: none;
+  color: #b9cad5;
+}
+#mapButtons,
+#gunChoices {
+  display: grid;
+  gap: 7px;
+}
+#mapButtons button,
+#gunChoices button,
+#startPoints button,
+#kitGrid label {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  justify-content: space-between;
+  background: #253442bb;
+  border-left: 3px solid #354c60;
+  padding: 0 16px;
+  min-height: clamp(38px, 6vh, 62px);
+  font-size: clamp(16px, 1.35vw, 21px);
+}
+#mapButtons .selected,
+#startPoints .selected,
+#gunChoices .selected {
+  border-color: var(--side);
+  background: #314657;
+  color: var(--side);
+}
+#mapButtons :disabled:not(.selected) {
+  opacity: 0.52;
+}
+#startPoints {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+#startPoints button {
+  justify-content: center;
+  text-align: center;
+  padding: 0 4px;
+}
+.setupRight {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+}
+#planPreview {
+  padding: 9px;
+  background: #121e27aa;
+  border: 1px solid #7d9ca53b;
+}
+#mapPreview {
+  display: block;
+  width: 100%;
+  max-height: 53vh;
+  object-fit: contain;
+}
+#planPreview .legend {
+  justify-content: center;
+  gap: 16px;
+  font-size: 13px;
+}
+#planPreview .legend span:first-child:before {
+  background: #5bffe2;
+}
+#planPreview .legend span:nth-child(2):before {
+  background: #ffbf53;
+}
+#selection .pickTools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 1.45vh 0;
+}
+#opCount {
+  font: 14px var(--mono);
+  color: var(--side);
+}
+#findOp {
+  width: 60%;
+  max-width: 270px;
+  background: #080f17a8;
+  border: 1px solid #ffffff38;
+  color: white;
+  font: 14px var(--mono);
+  cursor: text;
+  padding: 8px 10px;
+  margin: 0;
+  user-select: text;
+}
+#findOp::placeholder {
+  color: #acbbc7;
+}
+#selection #cards {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(3px, 0.5vw, 9px);
+  margin: 0;
+}
+#selection #cards button {
+  min-width: 0;
+  position: relative;
+  height: clamp(47px, 8.2vh, 95px);
+  gap: 3px;
+  padding: 3px 0;
+  color: #d3e0eb;
+  font: 700 clamp(12px, 1vw, 17px) Barlow;
+  letter-spacing: 0.015em;
+  background: linear-gradient(140deg, #273c4f, #17222d);
+  border-color: #98c2e02b;
+}
+#selection #cards svg {
+  height: clamp(19px, 4.5vh, 46px);
+  width: clamp(19px, 4.5vh, 46px);
+  fill: var(--tone);
+  stroke: none;
+  filter: drop-shadow(0 2px 2px #0006);
+}
+#selection #cards button:is(.selected, :hover, :focus-visible) {
+  color: white;
+  border-color: var(--tone);
+  background: linear-gradient(145deg, #344e63, #122538);
+  box-shadow: inset 0 -3px var(--tone);
+}
+#selection #cards button:disabled {
+  opacity: 0.38;
+  filter: grayscale(1);
+}
+#selection #cards span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#selection #profile {
+  align-self: flex-end;
+  width: 100%;
+  margin-top: auto;
+  background: linear-gradient(0deg, #091520f7 15%, #0b1927d9 65%, transparent);
+  padding: 3.5vh 2vw 1vh;
+  text-shadow: 0 1px 4px black;
+}
+#teamName {
+  font: 14px var(--mono);
+  color: var(--side);
+}
+#selection #callSign {
+  font: clamp(35px, 5.6vh, 77px) / 1.3 Anton;
+  letter-spacing: 0.03em;
+}
+#selection #role {
+  margin-top: 6px;
+}
+#selection #description {
+  font-size: 16px;
+  min-height: 2.7em;
+}
+#kitGrid label {
+  margin-top: 10px;
+}
+#quality,
+#kitGrid select {
+  font: 15px var(--mono);
+  background: #101b25;
+  color: white;
+  padding: 6px 9px;
+  border: 1px solid #ffffff24;
+  max-width: 64%;
+}
+#quality {
+  float: right;
+}
+#gunChoices small {
+  font: 13px var(--mono);
+  color: #c7d8e1;
+}
+#brief h2 {
+  margin: 2.5vh 0;
+}
+#briefRows div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #adbfcc;
+  min-height: 5.4vh;
+  font: 14px var(--mono);
+  border-bottom: 1px solid #ffffff18;
+}
+#briefRows span {
+  font: 700 19px Barlow;
+  color: white;
+}
+#pickFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #ffffff27;
+  padding-top: 1.7vh;
+}
+#selectionStatus {
+  font: 14px var(--mono);
+  color: #bdcbd6;
+}
+#pickFooter #ready {
+  width: min(36vw, 380px);
+  margin: 0;
+  min-height: 45px;
+  height: 6.9vh;
+  justify-content: center;
+  gap: 12px;
+  background: var(--side);
+  font-size: clamp(18px, 1.7vw, 26px);
+}
+#pickFooter #ready kbd {
+  margin: 0;
+}
+#dazzle {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, #e9fbffc9, #f4e7ce);
+  opacity: 0;
+}
+#rooms input {
+  cursor: text;
+  margin: 0;
+}
+@media (max-height: 630px) {
+  .prepFrame {
+    padding: 1.6vh 0;
+    gap: 1vh;
+  }
+  #selection .pickTitle {
+    font-size: 12px;
+  }
+  #back {
+    padding: 1px;
+  }
+  .stepTabs button {
+    font-size: 16px;
+    padding-bottom: 3px;
+  }
+  #sides button {
+    height: 32px;
+  }
+  #pickFooter #ready {
+    min-height: 33px;
+    font-size: 16px;
+  }
+  #selection #profile {
+    padding: 4px 10px;
+    background: #0a1924bb;
+  }
+  #selection #description {
+    font-size: 14px;
+    margin-bottom: 5px;
+  }
+  #selection #cards button {
+    height: 40px;
+    gap: 1px;
+    font-size: 11px;
+  }
+  #selection #cards svg {
+    height: 18px;
+    width: 18px;
+  }
+  #selection #callSign {
+    font-size: 27px;
+  }
+  #selection .loadout,
+  #selectionStatus,
+  #gunChoices small {
+    font-size: 11px;
+  }
+  .setupLeft p,
+  .setupLeft h3,
+  #opCount,
+  #findOp {
+    font-size: 13px;
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .prepFrame {
+    height: auto;
+    min-height: 100dvh;
+    display: block;
+    padding: 14px 0 88px;
+  }
+  .prepFrame .pickTitle {
+    font-size: 11px;
+    margin-bottom: 10px;
+  }
+  .stepTabs {
+    gap: 4px;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .stepTabs button {
+    font-size: 16px;
+  }
+  #setupBody {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  #selection {
+    background: linear-gradient(125deg, #091521fa 40%, #0c2138d9);
+  }
+  #selection #profile {
+    padding: 10px 0;
+    background: transparent;
+  }
+  #selection #callSign {
+    font-size: 34px;
+  }
+  #selection #description {
+    font-size: 15px;
+  }
+  #selection #cards button {
+    height: 50px;
+    font-size: 11px;
+    gap: 1px;
+  }
+  #selection #cards svg {
+    width: 25px;
+    height: 25px;
+  }
+  #selection #cards {
+    gap: 3px;
+  }
+  #selection #findOp {
+    font-size: 13px;
+    padding: 8px;
+  }
+  #pickFooter {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #09131f;
+    padding: 10px 4.5vw calc(10px + env(safe-area-inset-bottom));
+    gap: 8px;
+    z-index: 3;
+  }
+  #pickFooter #ready {
+    width: 56%;
+    height: 48px;
+    flex-shrink: 0;
+    font-size: 16px;
+    gap: 6px;
+  }
+  #selectionStatus {
+    font-size: 11px;
+  }
+  #mapButtons button,
+  #gunChoices button,
+  #startPoints button,
+  #kitGrid label {
+    font-size: 15px;
+  }
+  #gunChoices small {
+    font-size: 11px;
+  }
+  .setupLeft {
+    padding-right: 0;
+    overflow: visible;
+  }
+  #profile .loadout {
+    font-size: 12px;
+  }
+}
+
+#feedExit,
+#feedUse {
+  position: absolute;
+  right: 3%;
+  bottom: 35%;
+  padding: 12px;
+  background: #162637cf;
+  border: 1px solid #ffffff52;
+}
+#feedUse {
+  bottom: 52%;
+}
+@media (pointer: coarse) {
+  #actions {
+    max-width: 49vw;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+  #actions button {
+    width: 100%;
+    height: clamp(31px, 7.5vh, 49px);
+    font-size: 12px;
   }
 }

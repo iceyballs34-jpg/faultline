@@ -25,19 +25,45 @@
   <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 3v18M16 3v18"/></symbol>
 </defs></svg>
 <canvas id="world" aria-label="Killhouse 3D training floor" tabindex="-1"></canvas>
-<section id="selection" hidden>
-  <div class="pickFrame">
-    <div class="pickTitle"><button id="back" aria-label="Return to menu"><svg style="transform:rotate(180deg)"><use href="#next"/></svg></button><span>Killhouse &nbsp; / &nbsp; 5v5</span></div>
-    <h2>Choose operator</h2>
-    <div id="sides"><button data-side="0">Attack</button><button data-side="1">Defend</button></div>
-    <div id="cards"></div>
-    <div id="profile">
-      <div id="role"></div><h3 id="gadgetName"></h3><p id="description"></p>
-      <div class="loadout"><span id="weapon"></span><span id="capacity"></span></div>
+<section id="selection" data-step="0" hidden>
+  <div class="prepFrame">
+    <div class="pickTitle"><button id="back" aria-label="Return to menu"><svg style="transform:rotate(180deg)"><use href="#next"/></svg></button><span>Killhouse / 5v5</span><div id="prepTeams"></div></div>
+    <div class="stepTabs"><button>Locations</button><button>Operators</button><button>Loadout</button><button>Ready</button></div>
+    <div id="setupBody">
+      <div class="setupLeft">
+        <div id="sides"><button data-side="0">Attack</button><button data-side="1">Defend</button></div>
+        <div id="locations">
+          <h3>Choose map</h3>
+          <div id="mapButtons"></div>
+          <select id="arena" hidden><option value="0">Killhouse</option><option value="1">Cold Store</option><option value="2">Switchyard</option></select>
+          <h3>Starting position</h3>
+          <div id="startPoints"></div>
+          <p id="mapNote"></p>
+        </div>
+        <div id="opSelection" hidden>
+          <div class="pickTools"><label id="opCount" for="findOp">42 operators</label><input id="findOp" placeholder="Find operator or gadget" type="search" autocomplete="off"></div>
+          <div id="cards"></div>
+        </div>
+        <div id="kitGrid" hidden>
+          <h3>Primary weapon</h3><div id="gunChoices"></div>
+          <label>Optic<select id="opticKit"><option value="0">Reflex</option><option value="1">1.5× scope</option><option value="2">2.5× scope</option></select></label>
+          <label>Utility<select id="utilityKit"><option value="0">Motion sensor</option><option value="1">Med patch</option><option value="2">Disruptor</option><option value="3">Breach kit</option></select></label>
+          <select hidden id="primaryKit"><option value="0">Signature</option><option value="1">Kestrel AR</option><option value="2">Vapor SMG</option><option value="3">Quartz DMR</option><option value="4">Talon LMG</option></select>
+          <p id="kitNote"></p>
+        </div>
+        <div id="brief" hidden><h2>Deployment</h2><div id="briefRows"></div></div>
+      </div>
+      <div class="setupRight">
+        <div id="planPreview"><canvas id="mapPreview" width="960" height="780"></canvas><div class="legend"><span>Start</span><span>Objective</span><span>Drywall</span></div></div>
+        <div id="profile" hidden>
+          <div id="teamName"></div><strong id="callSign"></strong>
+          <div id="role"></div><h3 id="gadgetName"></h3><p id="description"></p>
+          <div class="loadout"><span id="weapon"></span><span id="capacity"></span></div>
+        </div>
+      </div>
     </div>
-    <button id="ready"><svg><use href="#fast"/></svg> Deploy <kbd>Enter</kbd></button>
+    <div id="pickFooter"><span id="selectionStatus" role="status"></span><button id="ready"><svg><use href="#fast"/></svg><span>Continue</span><kbd>Enter</kbd></button></div>
   </div>
-  <div class="portraitLabel"><div class="eyebrow"><i></i> <span id="teamName"></span></div><strong id="callSign"></strong></div>
 </section>
 <section id="summary" hidden>
   <div class="eyebrow"><i></i><span id="resultTeam"></span></div>
@@ -50,7 +76,7 @@
   <div id="teams"><div id="attackers" class="squad"></div>
     <div id="clockBox"><div id="clock"></div><div id="phase"></div></div>
     <div id="defenders" class="squad"></div></div>
-  <div id="objective"></div><div id="pointA" hidden><b>A</b><span></span></div>
+  <div id="dazzle"></div><div id="performance"></div><div id="objective"></div><div id="pointA" hidden><b>A</b><span></span></div><div id="pointB" hidden><b>B</b><span></span></div><div id="pingMarker" hidden>◆</div>
   <div id="tags"></div>
   <div id="feed"></div><div id="hitmark"></div>
   <div id="vitals"><div><strong id="health"></strong><span id="hpMax"></span></div><div id="life"><i></i></div></div>
@@ -60,7 +86,7 @@
   <div id="interaction" hidden><span></span><div><i></i></div></div>
   <div id="observe"></div>
   <div id="scoutBar" hidden></div>
-  <div class="touch"><button id="skip" data-tap="Enter">Skip prep</button><button id="trigger" data-hold="Fire">Fire</button>
+  <div class="touch"><button id="feedExit" data-tap="Digit5" hidden>Exit view</button><button id="feedUse" data-tap="KeyG" hidden>Activate</button><button id="skip" data-tap="Enter">Skip prep</button><button id="trigger" data-hold="Fire">Fire</button>
     <button id="aimTouch" data-tap="Aim">ADS</button><button id="jumpTouch" data-tap="Space">Jump</button></div>
   <div id="readout"><i></i><span id="area"></span><b></b><span id="stance"></span></div>
   <div id="reticle"></div>
@@ -71,13 +97,14 @@
     <div id="stick"><div></div></div>
     <div id="actions"><button data-hold="KeyQ">Lean L</button><button data-hold="KeyE">Lean R</button>
       <button data-tap="KeyC">Crouch</button><button data-tap="ControlLeft">Prone</button>
-      <button data-hold="ShiftLeft">Sprint</button><button id="breakBtn" data-tap="KeyV">Break</button><button data-tap="KeyR">Reload</button><button data-hold="KeyF">Use</button><button data-tap="KeyG">Gadget</button></div>
+      <button data-hold="ShiftLeft">Sprint</button><button id="breakBtn" data-tap="KeyV">Break</button><button data-tap="KeyR">Reload</button><button data-hold="KeyF">Use</button><button data-tap="KeyG">Gadget</button><button data-tap="Secondary">Utility</button><button data-tap="Digit5">Intel</button><button data-tap="KeyZ">Ping</button><button data-tap="Space">Vault</button></div>
   </div>
 </div>
 <main id="menu">
   <header>
     <div class="brand"><svg><use href="#logo"/></svg><span>FAULTLINE</span></div>
     <nav>
+      <button class="socialButton" id="socialNav"><svg><use href="#person"/></svg> Friends <span class="alerts"></span></button>
       <button id="fullscreen" title="Toggle fullscreen" aria-label="Toggle fullscreen"><svg><use href="#expand"/></svg></button>
       <button data-open="settings" title="Settings" aria-label="Settings"><svg><use href="#gear"/></svg></button>
     </nav>
@@ -85,12 +112,12 @@
   <section class="intro">
     <div class="eyebrow"><i></i> Tactical operations</div>
     <h1>Killhouse</h1>
-    <div class="meta"><svg><use href="#person"/></svg>5 vs 5<b></b><svg><use href="#infinite"/></svg>Bomb site</div>
+    <div class="meta"><svg><use href="#person"/></svg>1v1 – 5v5<b></b><svg><use href="#infinite"/></svg>Bomb site</div>
     <div class="deployRow">
       <button id="deploy" disabled><svg><use href="#fast"/></svg><span>Loading</span><kbd>Enter</kbd></button>
       <button id="reset" hidden title="Leave round and return to menu" aria-label="Leave round"><svg><use href="#reload"/></svg></button>
     </div>
-    <button id="practice">Free roam <svg><use href="#next"/></svg></button>
+    <div class="alternates"><button id="solo">Solo vs bots</button><button id="practice">Free roam</button></div>
     <div id="error" role="alert"></div>
   </section>
   <footer>
@@ -106,6 +133,36 @@
     </div>
   </footer>
 </main>
+<dialog id="rooms" aria-labelledby="roomTitle">
+  <div class="dialogHead"><h2 id="roomTitle">Online rooms</h2><button id="roomClose" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+  <section id="roomHome">
+    <p>Friends only. Pick either team, with 1–5 players per side. Uneven matches are welcome.</p>
+    <button class="prime" id="createRoom">Create room</button>
+    <form id="joinForm">
+      <label for="roomInput">Join with a room code</label>
+      <div class="inlineRow"><input id="roomInput" placeholder="XXXXXXXX" maxlength="8" spellcheck="false" autocomplete="off" required><button>Join</button></div>
+    </form>
+    <button class="flat socialButton">Friends &amp; invites <span class="alerts"></span></button>
+  </section>
+  <section id="lobby" hidden>
+    <div class="inlineRow"><strong id="roomCode"></strong><button id="copyRoom">Copy link</button></div>
+    <div class="lineups"><div><h3>Attack</h3><div id="redTeam"></div></div><div><h3>Defend</h3><div id="blueTeam"></div></div></div>
+    <div class="inlineRow"><span id="occupancy"></span><button class="socialButton" id="inviteFriends">Invite friends</button></div>
+    <p id="roomHint"></p>
+    <button class="prime" id="startRoom">Start round</button>
+    <button class="flat" id="leaveRoom">Leave room</button>
+  </section>
+  <section id="social" hidden>
+    <label>Your friend code</label>
+    <div class="inlineRow"><strong id="friendCode">Connecting…</strong><button id="copyFriend">Copy</button></div>
+    <p>Keep this browser’s site data to keep your code and friends.</p>
+    <form id="addForm"><label for="friendInput">Send friend request</label><div class="inlineRow"><input id="friendInput" placeholder="FAULT-XXXXXX" maxlength="12" autocomplete="off" spellcheck="false" required><button>Add</button></div></form>
+    <div id="people"></div>
+    <button class="flat" id="roomBack">Back</button>
+  </section>
+  <div id="roomMessage" role="status"></div>
+</dialog>
+</dialog>
 <dialog id="drawer" aria-labelledby="heading">
   <div class="dialogHead"><h2 id="heading">Controls</h2><button aria-label="Close" id="closeBtn"><svg><use href="#close"/></svg></button></div>
   <section id="controls">
@@ -114,8 +171,12 @@
       <p>Look around <kbd>Mouse</kbd></p><p>Fire / aim down sights <span><kbd>LMB</kbd><kbd>RMB</kbd></span></p>
       <p>Reload <kbd>R</kbd></p><p>Operator gadget <kbd>G</kbd></p>
       <p>Plant, disable, armor or reinforce <small>hold</small><kbd>F</kbd></p>
-      <p>Drone jump / switch spectator <kbd>Space</kbd></p>
+      <p>Vault / drone jump / spectate <kbd>Space</kbd></p>
       <p>Skip preparation <kbd>Enter</kbd></p>
+      <p>Quiet walk <kbd>Alt</kbd></p>
+      <p>Ping <kbd>Z</kbd></p>
+      <p>Observation / cycle camera <span><kbd>5</kbd><kbd>6</kbd></span></p>
+      <p>Secondary gadget <kbd>MMB</kbd></p>
       <p>Sprint <small>hold while moving forward</small> <kbd>Shift</kbd></p>
       <p>Lean <small>hold left or right</small> <span><kbd>Q</kbd><kbd>E</kbd></span></p>
       <p>Crouch <small>toggle</small><kbd>C</kbd></p>
@@ -126,6 +187,7 @@
     </div>
     <div class="note">Look for the painted X on barricades. Face striped drywall to reinforce it as a defender. Tap Ctrl and release before moving. If pointer lock is unavailable, drag to look and press J to fire or K to aim. On touchscreens, use the left stick and swipe the scene to look.</div>
   </section>
+  <section id="bindings" hidden><div id="bindList"></div><button id="resetBinds">Restore bindings</button></section>
   <section id="map" hidden>
     <canvas id="blueprint" width="960" height="780" aria-label="Top view of the current wall layout"></canvas>
     <div class="legend"><span>Player</span><span>Barricade</span><span>Drywall</span><span>Low passage</span></div>
@@ -135,7 +197,9 @@
     <label>Look sensitivity <output></output><input id="sensitivity" type="range" min="20" max="240" step="5"></label>
     <label>Field of view <output></output><input id="fov" type="range" min="60" max="100"></label>
     <label>Camera bob <output></output><input id="bob" type="range" min="0" max="100" step="5"></label>
+    <label>Graphics · reloads game <select id="quality"><option value="auto">Auto</option><option value="fast">Performance</option><option value="full">Detailed</option></select></label>
     <label>Render scale <output></output><input id="scale" type="range" min="50" max="125" step="5"></label>
+    <button data-open="bindings" id="bindMenu">Edit key bindings</button>
     <button id="defaults"><svg><use href="#reload"/></svg> Reset settings</button>
   </section>
 </dialog>
@@ -146,12 +210,18 @@
 <script src="src/hall.js"></script>
 <script src="src/killhouse.js"></script>
 <script src="src/combat.js"></script>
+<script src="src/operators.js"></script>
+<script src="src/abilities.js"></script>
 <script src="src/squad.js"></script>
 <script src="src/match.js"></script>
 <script src="src/models.js"></script>
 <script src="src/visuals.js"></script>
 <script src="src/audio.js"></script>
+<script src="src/picker.js"></script>
 <script src="src/hud.js"></script>
+<script src="src/network.js"></script>
+<script src="src/lobby.js"></script>
+<script src="src/controls.js"></script>
 <script src="src/game.js"></script>
 <script src="src/start.js"></script>
 </body>

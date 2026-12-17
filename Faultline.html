@@ -920,7 +920,7 @@ dialog:has(#map:not([hidden])) {
 #ability,
 #compass,
 #feed,
-#pointA,
+:is(#pointA, #pointB),
 #interaction,
 #observe,
 #scoutBar,
@@ -1155,7 +1155,7 @@ dialog:has(#map:not([hidden])) {
 #interaction i {
   background: var(--accent);
 }
-#pointA {
+:is(#pointA, #pointB) {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1163,7 +1163,7 @@ dialog:has(#map:not([hidden])) {
   font: 12px Plex;
   color: #ffdd89;
 }
-#pointA b {
+:is(#pointA, #pointB) b {
   width: 27px;
   height: 27px;
   display: grid;
@@ -1582,6 +1582,734 @@ dialog:has(#map:not([hidden])) {
   }
 }
 
+/* Multiplayer and browser profiles */
+#socialNav {
+  width: auto;
+  padding: 0 14px;
+  gap: 7px;
+  font-size: 16px;
+}
+#socialNav svg {
+  width: 17px;
+}
+.paused #socialNav,
+.paused .alternates {
+  display: none;
+}
+.alternates {
+  position: absolute;
+  top: 100%;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 1.8vh;
+}
+.alternates button,
+#practice {
+  position: static;
+  white-space: nowrap;
+  margin: 0;
+  font: 700 17px Barlow;
+  letter-spacing: 0.06em;
+}
+#solo {
+  color: #fff;
+}
+#solo:hover {
+  color: var(--accent);
+}
+.alternates #practice {
+  color: #b6c4ce;
+  border-left: 1px solid #ffffff44;
+  padding-left: 22px;
+}
+.alternates #practice:hover {
+  color: white;
+}
+.alerts:not(:empty) {
+  background: var(--accent);
+  padding: 2px 5px;
+  color: #101820;
+  font: 13px var(--mono);
+}
+#rooms {
+  width: min(94vw, 500px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#rooms p,
+#roomMessage {
+  font:
+    16px/1.45 Arial,
+    sans-serif;
+  text-transform: none;
+  color: #c8d5dc;
+  margin: 12px 0;
+}
+#rooms #roomMessage {
+  color: #ffd690;
+  margin-bottom: 0;
+}
+#roomMessage:empty {
+  display: none;
+}
+#rooms button:not(#roomClose),
+#bindMenu,
+#resetBinds,
+#bindings button {
+  background: #273540;
+  border: 1px solid #ffffff22;
+  padding: 0 14px;
+  min-height: 42px;
+  font-size: 16px;
+  gap: 8px;
+}
+#rooms button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+#rooms .prime:is(button) {
+  width: 100%;
+  background: var(--accent);
+  color: #0d1419;
+  min-height: 52px;
+  font-size: 21px;
+}
+#rooms .prime:is(button):hover {
+  background: #ff865c;
+}
+#rooms .flat:is(button) {
+  margin-top: 14px;
+  width: 100%;
+  background: transparent;
+}
+#rooms label,
+#occupancy {
+  font: 14px var(--mono);
+  color: #bcd0d9;
+}
+#rooms form {
+  margin-top: 20px;
+}
+.inlineRow,
+.friendLine,
+.bindRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 7px;
+}
+#rooms input,
+#rooms strong {
+  letter-spacing: 0.075em;
+  font: 20px var(--mono);
+  user-select: text;
+  -webkit-user-select: text;
+  text-transform: uppercase;
+  min-width: 0;
+}
+#rooms input {
+  background: #080f14;
+  border: 1px solid #ffffff42;
+  color: white;
+  padding: 9px 10px;
+  flex: 1;
+}
+#rooms strong {
+  color: #ff844c;
+  font-size: clamp(18px, 5.4vw, 25px);
+}
+#rooms input:focus {
+  outline: 1px solid var(--accent);
+}
+.lineups {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin: 20px 0 16px;
+}
+.lineups h3 {
+  letter-spacing: 0.1em;
+  color: #ff8959;
+  margin: 0 0 7px;
+  font-size: 19px;
+}
+.lineups > div + div h3 {
+  color: #80dcff;
+}
+.lineups section {
+  border-top: 1px solid #ffffff25;
+  display: flex;
+  min-height: 33px;
+  align-items: center;
+  justify-content: space-between;
+  font: 14px var(--mono);
+  text-transform: none;
+}
+.lineups small {
+  font-size: 12px;
+  text-transform: uppercase;
+  color: #ffd092;
+}
+.lineups .vacant {
+  color: #a5b2ba;
+}
+.friendLine {
+  padding-top: 8px;
+  border-top: 1px solid #ffffff26;
+  flex-wrap: wrap;
+}
+.friendLine span {
+  font: 14px var(--mono);
+  margin-right: auto;
+}
+#people h3 {
+  font: 14px var(--mono);
+  letter-spacing: 0.12em;
+  color: #a6b9c4;
+  margin-bottom: 6px;
+}
+#performance {
+  position: absolute;
+  top: 2vh;
+  right: 2vw;
+  font: 12px var(--mono);
+  text-shadow: 0 1px 3px black;
+  color: #e6f7fc;
+}
+#pingMarker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font: 22px var(--mono);
+  color: #63ffd7;
+  text-shadow: 0 0 3px black;
+}
+#bindings .bindRow {
+  font-size: 16px;
+}
+#bindings .bindRow span {
+  flex: 1;
+}
+#bindings .bindRow button {
+  min-width: 26%;
+  padding: 4px;
+  font: 13px var(--mono);
+}
+#bindMenu,
+#resetBinds {
+  margin-top: 14px;
+  width: 100%;
+}
+@media (max-height: 550px) {
+  .alternates {
+    margin-top: 1vh;
+  }
+  .alternates button,
+  #practice {
+    font-size: 14px;
+  }
+  .lineups {
+    margin: 10px 0;
+  }
+  .lineups section {
+    min-height: 25px;
+  }
+}
+@media (max-width: 520px) {
+  #socialNav {
+    font-size: 14px;
+    padding: 0 8px;
+  }
+  #socialNav svg {
+    display: none;
+  }
+  #rooms .dialogHead h2 {
+    font-size: 31px;
+  }
+  #rooms button:not(#roomClose) {
+    font-size: 15px;
+    padding: 0 10px;
+  }
+  .lineups {
+    gap: 12px;
+  }
+  .lineups section {
+    font-size: 13px;
+  }
+  .lineups small {
+    font-size: 10px;
+  }
+}
+
+/* Four-step match preparation */
+#selection {
+  background:
+    linear-gradient(100deg, #091018 4%, #101c28f7 46%, #15223222 85%),
+    linear-gradient(0deg, #061019 0%, #07121ad9 20%, transparent 54%);
+  touch-action: pan-y;
+  overflow: auto;
+}
+#selection[data-step='0'] {
+  background: linear-gradient(130deg, #101923fa, #16293efa);
+}
+.prepFrame {
+  width: min(91vw, 1400px);
+  margin: auto;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  height: 100dvh;
+  padding: 3.3vh 0;
+  gap: 2vh;
+}
+.prepFrame .pickTitle {
+  position: static;
+  display: flex;
+  font: 14px var(--mono);
+  letter-spacing: 0.06em;
+}
+#prepTeams {
+  margin-left: auto;
+  color: #e0e8ed;
+}
+.stepTabs {
+  display: flex;
+  border-bottom: 1px solid #ffffff27;
+  gap: clamp(15px, 3.4vw, 56px);
+}
+.stepTabs button {
+  padding: 0 0 1.2vh;
+  font-size: clamp(18px, 1.85vw, 30px);
+  border-bottom: 3px solid transparent;
+  color: #91a4b3;
+}
+.stepTabs button.selected {
+  color: white;
+  border-color: var(--side);
+}
+#setupBody {
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 51% 44%;
+  justify-content: space-between;
+}
+.setupLeft {
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #7890a1 #12202c;
+  padding-right: 8px;
+  touch-action: pan-y;
+}
+.setupLeft h3 {
+  font: 14px var(--mono);
+  letter-spacing: 0.11em;
+  color: #b7cad8;
+  margin: 2.8vh 0 1.45vh;
+}
+.setupLeft p {
+  font: 16px/1.45 Arial;
+  text-transform: none;
+  color: #b9cad5;
+}
+#mapButtons,
+#gunChoices {
+  display: grid;
+  gap: 7px;
+}
+#mapButtons button,
+#gunChoices button,
+#startPoints button,
+#kitGrid label {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  justify-content: space-between;
+  background: #253442bb;
+  border-left: 3px solid #354c60;
+  padding: 0 16px;
+  min-height: clamp(38px, 6vh, 62px);
+  font-size: clamp(16px, 1.35vw, 21px);
+}
+#mapButtons .selected,
+#startPoints .selected,
+#gunChoices .selected {
+  border-color: var(--side);
+  background: #314657;
+  color: var(--side);
+}
+#mapButtons :disabled:not(.selected) {
+  opacity: 0.52;
+}
+#startPoints {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+#startPoints button {
+  justify-content: center;
+  text-align: center;
+  padding: 0 4px;
+}
+.setupRight {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+}
+#planPreview {
+  padding: 9px;
+  background: #121e27aa;
+  border: 1px solid #7d9ca53b;
+}
+#mapPreview {
+  display: block;
+  width: 100%;
+  max-height: 53vh;
+  object-fit: contain;
+}
+#planPreview .legend {
+  justify-content: center;
+  gap: 16px;
+  font-size: 13px;
+}
+#planPreview .legend span:first-child:before {
+  background: #5bffe2;
+}
+#planPreview .legend span:nth-child(2):before {
+  background: #ffbf53;
+}
+#selection .pickTools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 1.45vh 0;
+}
+#opCount {
+  font: 14px var(--mono);
+  color: var(--side);
+}
+#findOp {
+  width: 60%;
+  max-width: 270px;
+  background: #080f17a8;
+  border: 1px solid #ffffff38;
+  color: white;
+  font: 14px var(--mono);
+  cursor: text;
+  padding: 8px 10px;
+  margin: 0;
+  user-select: text;
+}
+#findOp::placeholder {
+  color: #acbbc7;
+}
+#selection #cards {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(3px, 0.5vw, 9px);
+  margin: 0;
+}
+#selection #cards button {
+  min-width: 0;
+  position: relative;
+  height: clamp(47px, 8.2vh, 95px);
+  gap: 3px;
+  padding: 3px 0;
+  color: #d3e0eb;
+  font: 700 clamp(12px, 1vw, 17px) Barlow;
+  letter-spacing: 0.015em;
+  background: linear-gradient(140deg, #273c4f, #17222d);
+  border-color: #98c2e02b;
+}
+#selection #cards svg {
+  height: clamp(19px, 4.5vh, 46px);
+  width: clamp(19px, 4.5vh, 46px);
+  fill: var(--tone);
+  stroke: none;
+  filter: drop-shadow(0 2px 2px #0006);
+}
+#selection #cards button:is(.selected, :hover, :focus-visible) {
+  color: white;
+  border-color: var(--tone);
+  background: linear-gradient(145deg, #344e63, #122538);
+  box-shadow: inset 0 -3px var(--tone);
+}
+#selection #cards button:disabled {
+  opacity: 0.38;
+  filter: grayscale(1);
+}
+#selection #cards span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#selection #profile {
+  align-self: flex-end;
+  width: 100%;
+  margin-top: auto;
+  background: linear-gradient(0deg, #091520f7 15%, #0b1927d9 65%, transparent);
+  padding: 3.5vh 2vw 1vh;
+  text-shadow: 0 1px 4px black;
+}
+#teamName {
+  font: 14px var(--mono);
+  color: var(--side);
+}
+#selection #callSign {
+  font: clamp(35px, 5.6vh, 77px) / 1.3 Anton;
+  letter-spacing: 0.03em;
+}
+#selection #role {
+  margin-top: 6px;
+}
+#selection #description {
+  font-size: 16px;
+  min-height: 2.7em;
+}
+#kitGrid label {
+  margin-top: 10px;
+}
+#quality,
+#kitGrid select {
+  font: 15px var(--mono);
+  background: #101b25;
+  color: white;
+  padding: 6px 9px;
+  border: 1px solid #ffffff24;
+  max-width: 64%;
+}
+#quality {
+  float: right;
+}
+#gunChoices small {
+  font: 13px var(--mono);
+  color: #c7d8e1;
+}
+#brief h2 {
+  margin: 2.5vh 0;
+}
+#briefRows div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #adbfcc;
+  min-height: 5.4vh;
+  font: 14px var(--mono);
+  border-bottom: 1px solid #ffffff18;
+}
+#briefRows span {
+  font: 700 19px Barlow;
+  color: white;
+}
+#pickFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #ffffff27;
+  padding-top: 1.7vh;
+}
+#selectionStatus {
+  font: 14px var(--mono);
+  color: #bdcbd6;
+}
+#pickFooter #ready {
+  width: min(36vw, 380px);
+  margin: 0;
+  min-height: 45px;
+  height: 6.9vh;
+  justify-content: center;
+  gap: 12px;
+  background: var(--side);
+  font-size: clamp(18px, 1.7vw, 26px);
+}
+#pickFooter #ready kbd {
+  margin: 0;
+}
+#dazzle {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, #e9fbffc9, #f4e7ce);
+  opacity: 0;
+}
+#rooms input {
+  cursor: text;
+  margin: 0;
+}
+@media (max-height: 630px) {
+  .prepFrame {
+    padding: 1.6vh 0;
+    gap: 1vh;
+  }
+  #selection .pickTitle {
+    font-size: 12px;
+  }
+  #back {
+    padding: 1px;
+  }
+  .stepTabs button {
+    font-size: 16px;
+    padding-bottom: 3px;
+  }
+  #sides button {
+    height: 32px;
+  }
+  #pickFooter #ready {
+    min-height: 33px;
+    font-size: 16px;
+  }
+  #selection #profile {
+    padding: 4px 10px;
+    background: #0a1924bb;
+  }
+  #selection #description {
+    font-size: 14px;
+    margin-bottom: 5px;
+  }
+  #selection #cards button {
+    height: 40px;
+    gap: 1px;
+    font-size: 11px;
+  }
+  #selection #cards svg {
+    height: 18px;
+    width: 18px;
+  }
+  #selection #callSign {
+    font-size: 27px;
+  }
+  #selection .loadout,
+  #selectionStatus,
+  #gunChoices small {
+    font-size: 11px;
+  }
+  .setupLeft p,
+  .setupLeft h3,
+  #opCount,
+  #findOp {
+    font-size: 13px;
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .prepFrame {
+    height: auto;
+    min-height: 100dvh;
+    display: block;
+    padding: 14px 0 88px;
+  }
+  .prepFrame .pickTitle {
+    font-size: 11px;
+    margin-bottom: 10px;
+  }
+  .stepTabs {
+    gap: 4px;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .stepTabs button {
+    font-size: 16px;
+  }
+  #setupBody {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  #selection {
+    background: linear-gradient(125deg, #091521fa 40%, #0c2138d9);
+  }
+  #selection #profile {
+    padding: 10px 0;
+    background: transparent;
+  }
+  #selection #callSign {
+    font-size: 34px;
+  }
+  #selection #description {
+    font-size: 15px;
+  }
+  #selection #cards button {
+    height: 50px;
+    font-size: 11px;
+    gap: 1px;
+  }
+  #selection #cards svg {
+    width: 25px;
+    height: 25px;
+  }
+  #selection #cards {
+    gap: 3px;
+  }
+  #selection #findOp {
+    font-size: 13px;
+    padding: 8px;
+  }
+  #pickFooter {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #09131f;
+    padding: 10px 4.5vw calc(10px + env(safe-area-inset-bottom));
+    gap: 8px;
+    z-index: 3;
+  }
+  #pickFooter #ready {
+    width: 56%;
+    height: 48px;
+    flex-shrink: 0;
+    font-size: 16px;
+    gap: 6px;
+  }
+  #selectionStatus {
+    font-size: 11px;
+  }
+  #mapButtons button,
+  #gunChoices button,
+  #startPoints button,
+  #kitGrid label {
+    font-size: 15px;
+  }
+  #gunChoices small {
+    font-size: 11px;
+  }
+  .setupLeft {
+    padding-right: 0;
+    overflow: visible;
+  }
+  #profile .loadout {
+    font-size: 12px;
+  }
+}
+
+#feedExit,
+#feedUse {
+  position: absolute;
+  right: 3%;
+  bottom: 35%;
+  padding: 12px;
+  background: #162637cf;
+  border: 1px solid #ffffff52;
+}
+#feedUse {
+  bottom: 52%;
+}
+@media (pointer: coarse) {
+  #actions {
+    max-width: 49vw;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+  #actions button {
+    width: 100%;
+    height: clamp(31px, 7.5vh, 49px);
+    font-size: 12px;
+  }
+}
+
 </style>
 <!-- Third-party notices
 anton-LICENSE.txt
@@ -1935,19 +2663,45 @@ THE SOFTWARE.
   <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 3v18M16 3v18"/></symbol>
 </defs></svg>
 <canvas id="world" aria-label="Killhouse 3D training floor" tabindex="-1"></canvas>
-<section id="selection" hidden>
-  <div class="pickFrame">
-    <div class="pickTitle"><button id="back" aria-label="Return to menu"><svg style="transform:rotate(180deg)"><use href="#next"/></svg></button><span>Killhouse &nbsp; / &nbsp; 5v5</span></div>
-    <h2>Choose operator</h2>
-    <div id="sides"><button data-side="0">Attack</button><button data-side="1">Defend</button></div>
-    <div id="cards"></div>
-    <div id="profile">
-      <div id="role"></div><h3 id="gadgetName"></h3><p id="description"></p>
-      <div class="loadout"><span id="weapon"></span><span id="capacity"></span></div>
+<section id="selection" data-step="0" hidden>
+  <div class="prepFrame">
+    <div class="pickTitle"><button id="back" aria-label="Return to menu"><svg style="transform:rotate(180deg)"><use href="#next"/></svg></button><span>Killhouse / 5v5</span><div id="prepTeams"></div></div>
+    <div class="stepTabs"><button>Locations</button><button>Operators</button><button>Loadout</button><button>Ready</button></div>
+    <div id="setupBody">
+      <div class="setupLeft">
+        <div id="sides"><button data-side="0">Attack</button><button data-side="1">Defend</button></div>
+        <div id="locations">
+          <h3>Choose map</h3>
+          <div id="mapButtons"></div>
+          <select id="arena" hidden><option value="0">Killhouse</option><option value="1">Cold Store</option><option value="2">Switchyard</option></select>
+          <h3>Starting position</h3>
+          <div id="startPoints"></div>
+          <p id="mapNote"></p>
+        </div>
+        <div id="opSelection" hidden>
+          <div class="pickTools"><label id="opCount" for="findOp">42 operators</label><input id="findOp" placeholder="Find operator or gadget" type="search" autocomplete="off"></div>
+          <div id="cards"></div>
+        </div>
+        <div id="kitGrid" hidden>
+          <h3>Primary weapon</h3><div id="gunChoices"></div>
+          <label>Optic<select id="opticKit"><option value="0">Reflex</option><option value="1">1.5× scope</option><option value="2">2.5× scope</option></select></label>
+          <label>Utility<select id="utilityKit"><option value="0">Motion sensor</option><option value="1">Med patch</option><option value="2">Disruptor</option><option value="3">Breach kit</option></select></label>
+          <select hidden id="primaryKit"><option value="0">Signature</option><option value="1">Kestrel AR</option><option value="2">Vapor SMG</option><option value="3">Quartz DMR</option><option value="4">Talon LMG</option></select>
+          <p id="kitNote"></p>
+        </div>
+        <div id="brief" hidden><h2>Deployment</h2><div id="briefRows"></div></div>
+      </div>
+      <div class="setupRight">
+        <div id="planPreview"><canvas id="mapPreview" width="960" height="780"></canvas><div class="legend"><span>Start</span><span>Objective</span><span>Drywall</span></div></div>
+        <div id="profile" hidden>
+          <div id="teamName"></div><strong id="callSign"></strong>
+          <div id="role"></div><h3 id="gadgetName"></h3><p id="description"></p>
+          <div class="loadout"><span id="weapon"></span><span id="capacity"></span></div>
+        </div>
+      </div>
     </div>
-    <button id="ready"><svg><use href="#fast"/></svg> Deploy <kbd>Enter</kbd></button>
+    <div id="pickFooter"><span id="selectionStatus" role="status"></span><button id="ready"><svg><use href="#fast"/></svg><span>Continue</span><kbd>Enter</kbd></button></div>
   </div>
-  <div class="portraitLabel"><div class="eyebrow"><i></i> <span id="teamName"></span></div><strong id="callSign"></strong></div>
 </section>
 <section id="summary" hidden>
   <div class="eyebrow"><i></i><span id="resultTeam"></span></div>
@@ -1960,7 +2714,7 @@ THE SOFTWARE.
   <div id="teams"><div id="attackers" class="squad"></div>
     <div id="clockBox"><div id="clock"></div><div id="phase"></div></div>
     <div id="defenders" class="squad"></div></div>
-  <div id="objective"></div><div id="pointA" hidden><b>A</b><span></span></div>
+  <div id="dazzle"></div><div id="performance"></div><div id="objective"></div><div id="pointA" hidden><b>A</b><span></span></div><div id="pointB" hidden><b>B</b><span></span></div><div id="pingMarker" hidden>◆</div>
   <div id="tags"></div>
   <div id="feed"></div><div id="hitmark"></div>
   <div id="vitals"><div><strong id="health"></strong><span id="hpMax"></span></div><div id="life"><i></i></div></div>
@@ -1970,7 +2724,7 @@ THE SOFTWARE.
   <div id="interaction" hidden><span></span><div><i></i></div></div>
   <div id="observe"></div>
   <div id="scoutBar" hidden></div>
-  <div class="touch"><button id="skip" data-tap="Enter">Skip prep</button><button id="trigger" data-hold="Fire">Fire</button>
+  <div class="touch"><button id="feedExit" data-tap="Digit5" hidden>Exit view</button><button id="feedUse" data-tap="KeyG" hidden>Activate</button><button id="skip" data-tap="Enter">Skip prep</button><button id="trigger" data-hold="Fire">Fire</button>
     <button id="aimTouch" data-tap="Aim">ADS</button><button id="jumpTouch" data-tap="Space">Jump</button></div>
   <div id="readout"><i></i><span id="area"></span><b></b><span id="stance"></span></div>
   <div id="reticle"></div>
@@ -1981,13 +2735,14 @@ THE SOFTWARE.
     <div id="stick"><div></div></div>
     <div id="actions"><button data-hold="KeyQ">Lean L</button><button data-hold="KeyE">Lean R</button>
       <button data-tap="KeyC">Crouch</button><button data-tap="ControlLeft">Prone</button>
-      <button data-hold="ShiftLeft">Sprint</button><button id="breakBtn" data-tap="KeyV">Break</button><button data-tap="KeyR">Reload</button><button data-hold="KeyF">Use</button><button data-tap="KeyG">Gadget</button></div>
+      <button data-hold="ShiftLeft">Sprint</button><button id="breakBtn" data-tap="KeyV">Break</button><button data-tap="KeyR">Reload</button><button data-hold="KeyF">Use</button><button data-tap="KeyG">Gadget</button><button data-tap="Secondary">Utility</button><button data-tap="Digit5">Intel</button><button data-tap="KeyZ">Ping</button><button data-tap="Space">Vault</button></div>
   </div>
 </div>
 <main id="menu">
   <header>
     <div class="brand"><svg><use href="#logo"/></svg><span>FAULTLINE</span></div>
     <nav>
+      <button class="socialButton" id="socialNav"><svg><use href="#person"/></svg> Friends <span class="alerts"></span></button>
       <button id="fullscreen" title="Toggle fullscreen" aria-label="Toggle fullscreen"><svg><use href="#expand"/></svg></button>
       <button data-open="settings" title="Settings" aria-label="Settings"><svg><use href="#gear"/></svg></button>
     </nav>
@@ -1995,12 +2750,12 @@ THE SOFTWARE.
   <section class="intro">
     <div class="eyebrow"><i></i> Tactical operations</div>
     <h1>Killhouse</h1>
-    <div class="meta"><svg><use href="#person"/></svg>5 vs 5<b></b><svg><use href="#infinite"/></svg>Bomb site</div>
+    <div class="meta"><svg><use href="#person"/></svg>1v1 – 5v5<b></b><svg><use href="#infinite"/></svg>Bomb site</div>
     <div class="deployRow">
       <button id="deploy" disabled><svg><use href="#fast"/></svg><span>Loading</span><kbd>Enter</kbd></button>
       <button id="reset" hidden title="Leave round and return to menu" aria-label="Leave round"><svg><use href="#reload"/></svg></button>
     </div>
-    <button id="practice">Free roam <svg><use href="#next"/></svg></button>
+    <div class="alternates"><button id="solo">Solo vs bots</button><button id="practice">Free roam</button></div>
     <div id="error" role="alert"></div>
   </section>
   <footer>
@@ -2016,6 +2771,36 @@ THE SOFTWARE.
     </div>
   </footer>
 </main>
+<dialog id="rooms" aria-labelledby="roomTitle">
+  <div class="dialogHead"><h2 id="roomTitle">Online rooms</h2><button id="roomClose" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+  <section id="roomHome">
+    <p>Friends only. Pick either team, with 1–5 players per side. Uneven matches are welcome.</p>
+    <button class="prime" id="createRoom">Create room</button>
+    <form id="joinForm">
+      <label for="roomInput">Join with a room code</label>
+      <div class="inlineRow"><input id="roomInput" placeholder="XXXXXXXX" maxlength="8" spellcheck="false" autocomplete="off" required><button>Join</button></div>
+    </form>
+    <button class="flat socialButton">Friends &amp; invites <span class="alerts"></span></button>
+  </section>
+  <section id="lobby" hidden>
+    <div class="inlineRow"><strong id="roomCode"></strong><button id="copyRoom">Copy link</button></div>
+    <div class="lineups"><div><h3>Attack</h3><div id="redTeam"></div></div><div><h3>Defend</h3><div id="blueTeam"></div></div></div>
+    <div class="inlineRow"><span id="occupancy"></span><button class="socialButton" id="inviteFriends">Invite friends</button></div>
+    <p id="roomHint"></p>
+    <button class="prime" id="startRoom">Start round</button>
+    <button class="flat" id="leaveRoom">Leave room</button>
+  </section>
+  <section id="social" hidden>
+    <label>Your friend code</label>
+    <div class="inlineRow"><strong id="friendCode">Connecting…</strong><button id="copyFriend">Copy</button></div>
+    <p>Keep this browser’s site data to keep your code and friends.</p>
+    <form id="addForm"><label for="friendInput">Send friend request</label><div class="inlineRow"><input id="friendInput" placeholder="FAULT-XXXXXX" maxlength="12" autocomplete="off" spellcheck="false" required><button>Add</button></div></form>
+    <div id="people"></div>
+    <button class="flat" id="roomBack">Back</button>
+  </section>
+  <div id="roomMessage" role="status"></div>
+</dialog>
+</dialog>
 <dialog id="drawer" aria-labelledby="heading">
   <div class="dialogHead"><h2 id="heading">Controls</h2><button aria-label="Close" id="closeBtn"><svg><use href="#close"/></svg></button></div>
   <section id="controls">
@@ -2024,8 +2809,12 @@ THE SOFTWARE.
       <p>Look around <kbd>Mouse</kbd></p><p>Fire / aim down sights <span><kbd>LMB</kbd><kbd>RMB</kbd></span></p>
       <p>Reload <kbd>R</kbd></p><p>Operator gadget <kbd>G</kbd></p>
       <p>Plant, disable, armor or reinforce <small>hold</small><kbd>F</kbd></p>
-      <p>Drone jump / switch spectator <kbd>Space</kbd></p>
+      <p>Vault / drone jump / spectate <kbd>Space</kbd></p>
       <p>Skip preparation <kbd>Enter</kbd></p>
+      <p>Quiet walk <kbd>Alt</kbd></p>
+      <p>Ping <kbd>Z</kbd></p>
+      <p>Observation / cycle camera <span><kbd>5</kbd><kbd>6</kbd></span></p>
+      <p>Secondary gadget <kbd>MMB</kbd></p>
       <p>Sprint <small>hold while moving forward</small> <kbd>Shift</kbd></p>
       <p>Lean <small>hold left or right</small> <span><kbd>Q</kbd><kbd>E</kbd></span></p>
       <p>Crouch <small>toggle</small><kbd>C</kbd></p>
@@ -2036,6 +2825,7 @@ THE SOFTWARE.
     </div>
     <div class="note">Look for the painted X on barricades. Face striped drywall to reinforce it as a defender. Tap Ctrl and release before moving. If pointer lock is unavailable, drag to look and press J to fire or K to aim. On touchscreens, use the left stick and swipe the scene to look.</div>
   </section>
+  <section id="bindings" hidden><div id="bindList"></div><button id="resetBinds">Restore bindings</button></section>
   <section id="map" hidden>
     <canvas id="blueprint" width="960" height="780" aria-label="Top view of the current wall layout"></canvas>
     <div class="legend"><span>Player</span><span>Barricade</span><span>Drywall</span><span>Low passage</span></div>
@@ -2045,7 +2835,9 @@ THE SOFTWARE.
     <label>Look sensitivity <output></output><input id="sensitivity" type="range" min="20" max="240" step="5"></label>
     <label>Field of view <output></output><input id="fov" type="range" min="60" max="100"></label>
     <label>Camera bob <output></output><input id="bob" type="range" min="0" max="100" step="5"></label>
+    <label>Graphics · reloads game <select id="quality"><option value="auto">Auto</option><option value="fast">Performance</option><option value="full">Detailed</option></select></label>
     <label>Render scale <output></output><input id="scale" type="range" min="50" max="125" step="5"></label>
+    <button data-open="bindings" id="bindMenu">Edit key bindings</button>
     <button id="defaults"><svg><use href="#reload"/></svg> Reset settings</button>
   </section>
 </dialog>
@@ -5749,7 +6541,7 @@ globalThis.FL = globalThis.FL || {};
 (() => {
   // Dimensions are in metres. +Z is south. The same boxes drive rendering,
   // player collision, the floor plan, targeting and Cannon's static shapes.
-  function createLayout() {
+  function createLayout(arena = 0) {
     const solids = [],
       openings = [],
       blocks = [],
@@ -5861,44 +6653,106 @@ globalThis.FL = globalThis.FL || {};
     );
     wall('z', 2.95, -3.48, 0.65, 'oxide', [[-1.8, 1.65, 'crouch', 1.38]]);
     wall('x', 0.65, 2.95, 5.85, 'stone');
-    // West annex and low service cut-through.
-    wall('x', 5, -15.98, -6.4, 'slate', [
-      [-13.5, 2.3, 'soft'],
-      [-8.2, 1.84, 'open'],
-    ]);
-    wall('z', -6.4, -4, 5, 'stone', [
-      [-1.95, 1.86, 'door'],
-      [2.6, 1.9, 'crawl', 0.76],
-    ]);
-    wall('x', -4, -15.98, -6.4, 'stone', [
-      [-13.1, 1.85, 'open'],
-      [-9, 2.45, 'soft'],
-    ]);
-    wall('z', -11, -1.9, 5, 'oxide', [[1.5, 1.95, 'open']]);
-    // North loading area and maintenance route.
-    wall('x', -7, -9.8, 3.3, 'slate', [
-      [-7.2, 1.92, 'door'],
-      [-3.75, 2.45, 'soft'],
-      [1.2, 1.96, 'open'],
-    ]);
-    wall('z', 3.3, -13, -7, 'stone', [[-10, 2, 'crouch', 1.39]]);
-    wall('z', 10.8, -8.8, 2.65, 'slate', [
-      [-6.55, 2.1, 'open'],
-      [-2.85, 2.65, 'soft'],
-      [1, 1.76, 'door'],
-    ]);
-    wall('x', -8.8, 10.8, 16, 'oxide', [[13.54, 2.04, 'open']]);
-    wall('x', 6.55, 9.85, 16, 'stone', [
-      [12, 1.66, 'open'],
-      [14.6, 1.68, 'crawl', 0.74],
-    ]);
+    if (arena === 1) {
+      wall('x', -5.18, -15.98, -3.45, 'stone', [
+        [-11.6, 2.3, 'open'],
+        [-6.08, 1.9, 'soft'],
+      ]);
+      wall('z', -5.35, -4.8, 4.8, 'slate', [
+        [-2, 2.1, 'open'],
+        [1.8, 2.4, 'soft'],
+      ]);
+      wall('z', -10, -4.9, 4.1, 'oxide', [
+        [-1.5, 1.9, 'door'],
+        [2, 1.77, 'open'],
+      ]);
+      wall('x', 4.9, -15.9, -5.35, 'slate', [
+        [-13.2, 2, 'open'],
+        [-8.15, 1.9, 'door'],
+      ]);
+      wall('x', -7.15, -3.5, 15.9, 'slate', [
+        [0.15, 2.52, 'open'],
+        [7.8, 2.6, 'soft'],
+        [13.3, 1.82, 'open'],
+      ]);
+      wall('z', 11.55, -6.9, 6.37, 'stone', [
+        [-3.5, 2.45, 'door'],
+        [1.3, 2.73, 'soft'],
+        [4.6, 2.09, 'open'],
+      ]);
+      wall('x', 6.37, 11.55, 15.98, 'oxide', [[13.8, 1.86, 'open']]);
+    } else if (arena === 2) {
+      wall('x', 5, -15.98, -6.4, 'oxide', [
+        [-13, 1.82, 'door'],
+        [-8, 1.91, 'open'],
+      ]);
+      wall('x', -2.5, -15.98, -6.4, 'stone', [
+        [-11.9, 2.05, 'soft'],
+        [-8.6, 1.92, 'open'],
+      ]);
+      wall('z', -6.4, -9, 4.99, 'slate', [
+        [-6.7, 1.96, 'open'],
+        [-1, 2.4, 'soft'],
+        [2.4, 1.86, 'open'],
+      ]);
+      wall('x', -9, -14, 3.7, 'slate', [
+        [-10.9, 2.2, 'door'],
+        [-4.3, 2.6, 'soft'],
+        [1.24, 2.1, 'open'],
+      ]);
+      wall('x', -5.5, 4.5, 15.98, 'stone', [
+        [8.72, 1.9, 'open'],
+        [13.75, 2.5, 'soft'],
+      ]);
+      wall('z', 10.54, -5.39, 5.85, 'oxide', [
+        [-2.85, 2.35, 'soft'],
+        [1, 1.86, 'door'],
+        [4.37, 1.84, 'open'],
+      ]);
+      wall('x', 5.85, 10.54, 15.98, 'slate', [
+        [12, 1.93, 'open'],
+        [14.73, 1.66, 'crawl', 0.75],
+      ]);
+    } else {
+      // West annex and low service cut-through.
+      wall('x', 5, -15.98, -6.4, 'slate', [
+        [-13.5, 2.3, 'soft'],
+        [-8.2, 1.84, 'open'],
+      ]);
+      wall('z', -6.4, -4, 5, 'stone', [
+        [-1.95, 1.86, 'door'],
+        [2.6, 1.9, 'crawl', 0.76],
+      ]);
+      wall('x', -4, -15.98, -6.4, 'stone', [
+        [-13.1, 1.85, 'open'],
+        [-9, 2.45, 'soft'],
+      ]);
+      wall('z', -11, -1.9, 5, 'oxide', [[1.5, 1.95, 'open']]);
+      // North loading area and maintenance route.
+      wall('x', -7, -9.8, 3.3, 'slate', [
+        [-7.2, 1.92, 'door'],
+        [-3.75, 2.45, 'soft'],
+        [1.2, 1.96, 'open'],
+      ]);
+      wall('z', 3.3, -13, -7, 'stone', [[-10, 2, 'crouch', 1.39]]);
+      wall('z', 10.8, -8.8, 2.65, 'slate', [
+        [-6.55, 2.1, 'open'],
+        [-2.85, 2.65, 'soft'],
+        [1, 1.76, 'door'],
+      ]);
+      wall('x', -8.8, 10.8, 16, 'oxide', [[13.54, 2.04, 'open']]);
+      wall('x', 6.55, 9.85, 16, 'stone', [
+        [12, 1.66, 'open'],
+        [14.6, 1.68, 'crawl', 0.74],
+      ]);
+    }
     const cases = [
       [-10.5, 8.6, 1.9, 0.97, 1.22, 2],
       [-13.8, 10.45, 2.3, 1.2, 1.6, 1],
       [-6.7, 7.6, 1.7, 0.84, 1.08, 1],
-      [5.9, 5.22, 1.76, 0.78, 1.2, 2],
+      [5.9, 5.78, 1.76, 0.78, 1.2, 2],
       [7.82, 5.46, 1.6, 0.94, 1.19, 1],
-      [6.57, 6.6, 1.1, 0.67, 0.79, 1],
+      [6.57, 6.98, 1.1, 0.67, 0.79, 1],
       [10.2, 10.7, 2.36, 1.08, 1.48, 2],
       [12.9, 10.9, 2.1, 1.14, 1.55, 1],
       [14.75, 3, 1.55, 0.88, 1.25, 2],
@@ -5916,6 +6770,35 @@ globalThis.FL = globalThis.FL || {};
       [6.41, -1.66, 1.5, 0.89, 1.34, 2],
       [4.6, 2.7, 1.2, 0.67, 1.08, 1],
     ];
+    if (arena) {
+      cases.splice(
+        8,
+        11,
+        ...(arena === 1
+          ? [
+              [-13, -7, 1.6, 0.9, 1.22, 2],
+              [-7.9, -9.6, 2, 1, 1.3, 1],
+              [-10.8, -11.33, 1.7, 0.87, 1.25, 1],
+              [-12.87, 0.58, 2, 1.01, 1.38, 2],
+              [-8.08, -0.97, 1.7, 0.99, 1.3, 1],
+              [13, -1.24, 1.53, 0.88, 1.24, 2],
+              [14, 8.49, 1.5, 0.98, 1.22, 2],
+              [5.1, -10.3, 1.71, 1.1, 1.36, 1],
+              [5, -4.58, 1.6, 0.77, 1.05, 1],
+            ]
+          : [
+              [12.3, 2.73, 1.32, 0.94, 1.26, 2],
+              [14.56, -3.6, 1.8, 0.85, 1.32, 1],
+              [12.88, 10.66, 1.7, 0.93, 1, 2],
+              [-12, -6.5, 1.65, 1.18, 1.15, 2],
+              [-3.19, -6.3, 2, 0.97, 1.18, 1],
+              [4.2, -9.84, 1.34, 0.86, 1.1, 2],
+              [-10.3, 1.21, 1.5, 0.83, 1.6, 1],
+              [-13.81, 0.28, 1.67, 1.05, 1.7, 2],
+              [8.9, -8.77, 2.16, 0.84, 1.32, 1],
+            ])
+      );
+    }
     for (const [x, z, w, h, d, count] of cases) {
       const b = box(
         x,
@@ -5941,7 +6824,21 @@ globalThis.FL = globalThis.FL || {};
       [1, 2.75, -12.87, 0, 'N', 2],
       [-4, 2.35, 12.87, Math.PI, 'S', 2]
     );
-    return { solids, openings, blocks, markings, spawn: { x: -3.8, z: 10.8, yaw: -0.714, pitch: -0.032 } };
+    if (arena) markings.splice(1, 3);
+    const siteB = [
+      { x: -8.72, z: -1.54 },
+      { x: -2.51, z: -10.42 },
+      { x: 13.21, z: -0.36 },
+    ][arena];
+    return {
+      arena,
+      siteB,
+      solids,
+      openings,
+      blocks,
+      markings,
+      spawn: { x: -3.8, z: 10.8, yaw: -0.714, pitch: -0.032 },
+    };
   }
   function zone(x, z) {
     if (z > 5) return 'South entry';
@@ -6071,20 +6968,64 @@ globalThis.FL = globalThis.FL || {};
         }
       }
     }
+    tryVault() {
+      if (this.vault || this.mode === 'prone' || this.use || this.stun) return false;
+      const d = { x: -Math.sin(this.yaw), z: -Math.cos(this.yaw), y: 0 };
+      const start = { x: this.x, z: this.z, y: 0.42 };
+      const obstacle = pick(this.solids, start, d, 1.27);
+      if (!obstacle || !['sill', 'case'].includes(obstacle.kind) || obstacle.y1 > 1.23) return false;
+      let length = rayBox(start, d, obstacle) + 0.1;
+      while (
+        length < 3.45 &&
+        overlap(obstacle, start.x + d.x * length, start.z + d.z * length, this.r + 0.05)
+      )
+        length += 0.055;
+      if (length >= 3.45) return false;
+      for (let t = 0; t <= length + 0.075; t += 0.075) {
+        const x = start.x + d.x * t,
+          z = start.z + d.z * t;
+        if (
+          this.solids.some(
+            (b) => b.active && b !== obstacle && b.y0 < obstacle.y1 + 1.22 && overlap(b, x, z, this.r)
+          )
+        )
+          return false;
+      }
+      this.vault = { start, d, length, h: obstacle.y1, t: 0 };
+      this.stun = 0.55;
+      return true;
+    }
     step(dt, bob = 75) {
+      if (this.vault) {
+        const v = this.vault,
+          t = (v.t = Math.min(1, v.t + dt / 0.55));
+        this.vx = this.vz = 0;
+        const f = clamp((t - 0.1) / 0.8, 0, 1);
+        this.x = v.start.x + f * v.d.x * v.length;
+        this.z = v.start.z + f * v.d.z * v.length;
+        const lift = Math.sin(t * Math.PI);
+        this.view = { x: this.x, z: this.z, y: this.eye + (v.h + 0.98 - this.eye) * lift, roll: 0.13 * lift };
+        if (t >= 1) this.vault = null;
+        return this.view;
+      }
       const pressed = (key) => Number(this.keys.has(key));
       const strafe = pressed('KeyD') - pressed('KeyA') + this.stickX;
       const forward = pressed('KeyW') - pressed('KeyS') + this.stickZ;
       const tilt = pressed('KeyE') - pressed('KeyQ');
       const profile = profiles[this.mode];
+      this.quiet = !!(pressed('AltLeft') || pressed('AltRight'));
       this.sprinting =
+        !this.quiet &&
         !(this.ads > 0.1) &&
         this.mode === 'stand' &&
         forward > 0.1 &&
         !tilt &&
         !!(pressed('ShiftLeft') || pressed('ShiftRight'));
       const speed =
-        ((this.sprinting ? 6.05 : profile.speed) * (1 - (this.ads || 0) * 0.4)) /
+        ((this.sprinting ? 6.05 : profile.speed) *
+          (this.quiet ? 0.44 : 1) *
+          (this.slow ? 0.32 : this.boost ? 1.37 : 1) *
+          (1 - (this.ads || 0) * 0.4)) /
         Math.max(1, Math.hypot(strafe, forward));
       const c = Math.cos(this.yaw),
         s = Math.sin(this.yaw);
@@ -6161,7 +7102,7 @@ globalThis.FL = globalThis.FL || {};
     const texture = (el, tile = false) => {
       const t = new T.CanvasTexture(el);
       t.colorSpace = T.SRGBColorSpace;
-      t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      t.anisotropy = FL.fast ? 1 : Math.min(4, renderer.capabilities.getMaxAnisotropy());
       if (tile) t.wrapS = t.wrapT = T.RepeatWrapping;
       return t;
     };
@@ -6209,17 +7150,19 @@ globalThis.FL = globalThis.FL || {};
     const mats = {};
     for (const k of ['slab', 'wood', 'steel']) {
       const map = texture(noisy(k), true);
-      mats[k] = new T.MeshStandardMaterial({
-        vertexColors: true,
-        map,
-        roughness: k === 'steel' ? 0.68 : 0.91,
-        metalness: k === 'steel' ? 0.25 : 0.02,
-        bumpMap: map,
-        bumpScale: k === 'slab' ? 0.017 : 0.006,
-      });
+      mats[k] = FL.fast
+        ? new T.MeshBasicMaterial({ vertexColors: true, map })
+        : new T.MeshStandardMaterial({
+            vertexColors: true,
+            map,
+            roughness: k === 'steel' ? 0.68 : 0.91,
+            metalness: k === 'steel' ? 0.25 : 0.02,
+            bumpMap: map,
+            bumpScale: k === 'slab' ? 0.017 : 0.006,
+          });
     }
     mats.light = new T.MeshBasicMaterial({ vertexColors: true });
-    mats.flat = new T.MeshLambertMaterial({ vertexColors: true });
+    mats.flat = FL.fast ? mats.light : new T.MeshLambertMaterial({ vertexColors: true });
     function art(name, w, h, paint, blend = 'cut', unlit = false) {
       const map = texture(sheet(w, h, paint));
       const soft = blend === 'blend';
@@ -6233,7 +7176,8 @@ globalThis.FL = globalThis.FL || {};
         polygonOffsetFactor: -1,
         polygonOffsetUnits: -2,
       };
-      mats[name] = unlit ? new T.MeshBasicMaterial(properties) : new T.MeshLambertMaterial(properties);
+      mats[name] =
+        unlit || FL.fast ? new T.MeshBasicMaterial(properties) : new T.MeshLambertMaterial(properties);
       return mats[name];
     }
     function abrade(ctx, w, h, count = 6000) {
@@ -6406,7 +7350,7 @@ globalThis.FL = globalThis.FL || {};
     const buckets = new Map(),
       cube = new T.BoxGeometry(),
       quad = new T.PlaneGeometry(),
-      tube = new T.CylinderGeometry(0.5, 0.5, 1, 10);
+      tube = new T.CylinderGeometry(0.5, 0.5, 1, FL.fast ? 6 : 10);
     const rot = new T.Euler(),
       mat = new T.Matrix4(),
       q = new T.Quaternion();
@@ -6415,6 +7359,10 @@ globalThis.FL = globalThis.FL || {};
       v = new T.Vector3(),
       tint = new T.Color();
     function append(source, name, color, x, y, z, w, h, d, ry = 0, rx = 0, rz = 0) {
+      if (FL.fast && source !== quad) {
+        if (name === 'steel' && Math.max(w, h, d) < 0.36) return;
+        if (name === 'shell' && Math.max(w, h, d) < 0.055) return;
+      }
       if (!buckets.has(name)) buckets.set(name, { p: [], n: [], u: [], c: [], i: [] });
       const data = buckets.get(name),
         offset = data.p.length / 3;
@@ -6440,7 +7388,12 @@ globalThis.FL = globalThis.FL || {};
         data.u.push(u, t);
         const shade =
           source === cube ? 0.75 + 0.25 * Math.min(1, Math.max(0, data.p[data.p.length - 2] / 1.5)) : 1;
-        data.c.push(tint.r * shade, tint.g * shade, tint.b * shade);
+        const light =
+          FL.fast && source !== quad && name !== 'glow' && name !== 'light'
+            ? (0.67 + Math.max(0, v.x * 0.37 + v.y * 0.82 + v.z * 0.42) * 0.82) *
+              (name === 'shell' ? 1.48 : 1)
+            : 1;
+        data.c.push(tint.r * shade * light, tint.g * shade * light, tint.b * shade * light);
       }
       for (const idx of source.index.array) data.i.push(idx + offset);
     }
@@ -6522,6 +7475,25 @@ globalThis.FL = globalThis.FL || {};
       [-0.7, -5.25, half],
     ]) {
       face('arrow', 0xf7d6a2, x, 0.009, z, 1.08, 1.47, turn, -half);
+    }
+    if (FL.fast) {
+      box('light', 0xc8dbef, 0, 10.8, 0, 33, 0.12, 27);
+      for (let x = -12; x <= 12; x += 6) {
+        box('steel', steel, x, 9.57, 0, 0.21, 0.42, 26);
+        for (const sign of [-1, 1]) {
+          box('light', 0xc8def1, x, 7.9, sign * 12.9, 5.8, 2.1, 0.08);
+          box('steel', dark, x, 5.2, sign * 12.8, 5.98, 0.18, 0.43);
+        }
+      }
+      for (let z = -12; z < 13; z += 4) {
+        box('steel', dark, 0, 9.1, z, 32, 0.37, 0.25);
+        for (const sign of [-1, 1]) {
+          box('light', 0xcfdeec, sign * 15.91, 7.8, z, 0.09, 2.1, 3.8);
+          box('steel', steel, sign * 15.5, 5.3, z, 0.8, 0.26, 4.05);
+          box('light', 0xffebc9, sign * 6, 8.89, z, 2.54, 0.05, 0.2);
+        }
+      }
+      return;
     }
     for (const x of [-6.13, 10.78]) {
       for (let z = 7.85; z < 13; z += 1.32) {
@@ -6693,6 +7665,10 @@ globalThis.FL = globalThis.FL || {};
       orange = 0xff5b1b,
       yellow = 0xffb735;
     const palette = { slate: 0x677786, oxide: 0xf25322, perimeter: 0x86919a, stone: 0xcac8bd };
+    if (layout.arena === 1)
+      Object.assign(palette, { slate: 0x405d76, oxide: 0x1987a0, stone: 0xb5cedc, perimeter: 0x5f7990 });
+    if (layout.arena === 2)
+      Object.assign(palette, { slate: 0x515846, oxide: 0xcb941f, stone: 0xd1bba3, perimeter: 0x77634b });
     const wallBatches = new Map(),
       bodies = new Map(),
       debris = [];
@@ -6901,6 +7877,25 @@ globalThis.FL = globalThis.FL || {};
         d = b.d,
         h = b.h / b.count;
       const paint = b.style === 'army' ? 0x596052 : 0x58636e;
+      if (FL.fast) {
+        for (let i = 0; i < b.count; i++) {
+          box('steel', paint, b.x, i * h + h * 0.5, b.z, w, h - 0.008, d);
+          for (const dy of [0.09, 0.86])
+            box('steel', black, b.x, i * h + h * dy, b.z, w + 0.013, 0.064, d + 0.015);
+          for (const s of [-1, 1])
+            face(
+              'caseID',
+              bone,
+              b.x + 0.175 * w,
+              i * h + 0.5 * h,
+              b.z + s * (d / 2 + 0.015),
+              0.26 * w,
+              0.13,
+              s === 1 ? 0 : pi
+            );
+        }
+        return;
+      }
       face('ao', bone, b.x, 0.016, b.z, w * 1.85, d * 2.2, 0, -half);
       for (let i = 0; i < b.count; i++) {
         const bottom = i * h,
@@ -6985,6 +7980,65 @@ globalThis.FL = globalThis.FL || {};
     box('light', 0xff602c, 3.93, 1.85, 4.354, 0.17, 0.057, 0.02);
     for (let i = 0; i < 4; i++) box('steel', black, 3.93, 1.45 + i * 0.038, 4.351, 0.24, 0.018, 0.021);
     cylinder('steel', steel, 3.93, 3.28, 4.213, 0.057, 2.23, 0.057);
+    // Annex battery room. Bake service hardware and the cable trays into the static mesh.
+    if (!layout.arena) face(art.plate('WEST  /  B'), 0xb9eaff, -8.22, 3.17, 5.161, 1.72, 0.4);
+    if (!layout.arena) face(art.plate('B'), 0xa3eaff, -9.9, 1.87, -3.862, 1.38, 1.38);
+    face(art.plate('A'), 0xffc043, 1.83, 1.91, -3.362, 1.39, 1.39);
+    for (let i = 0; i < 4; i++) {
+      const z = 2.21 + i * 0.645;
+      box('steel', black, -15.837, 1.21, z, 0.32, 2.42, 0.591);
+      box('steel', steel, -15.66, 1.234, z, 0.052, 2.21, 0.553);
+      for (let j = 0; j < 10; j++) {
+        const y = 0.36 + j * 0.191;
+        box('steel', black, -15.62, y, z, 0.029, 0.151, 0.482);
+        box('light', j % 3 ? 0x5fd1ff : orange, -15.597, y, z + 0.174, 0.012, 0.026, 0.064);
+        for (let k = 0; k < 3; k++)
+          box('steel', trim, -15.598, y - 0.034 + k * 0.035, z - 0.057, 0.011, 0.011, 0.227);
+      }
+    }
+    for (const [x, z, yaw] of [
+      [7.34, 3.45, 0.9],
+      [-10.56, -3.57, -2.32],
+      [9.93, -7.9, 0.86],
+      [2.65, -12.35, 2.64],
+    ]) {
+      cylinder('steel', black, x, 3.78, z, 0.055, 1, 0.055);
+      box('steel', trim, x, 3.26, z, 0.274, 0.184, 0.36, yaw, -0.35);
+      cylinder(
+        'steel',
+        black,
+        x - 0.185 * Math.sin(yaw),
+        3.18,
+        z - 0.185 * Math.cos(yaw),
+        0.138,
+        0.119,
+        0.138,
+        yaw,
+        half - 0.35
+      );
+      box('light', 0xff6839, x - 0.24 * Math.sin(yaw), 3.15, z - 0.24 * Math.cos(yaw), 0.036, 0.027, 0.036);
+    }
+    if (!layout.arena)
+      for (let k = 0; k < 3; k++) {
+        const y = 3.02 + 0.128 * k;
+        cylinder('steel', k === 0 ? 0x2c95bd : steel, -11.14, y, 0.514, 0.061, 8.7, 0.061, 0, half);
+        for (let i = 0; i < 5; i++) box('steel', trim, -11.14, y, -3.24 + i * 1.73, 0.135, 0.092, 0.062);
+      }
+    if (layout.arena === 1) {
+      for (const x of [-12, -7, -2, 3, 8, 13]) {
+        box('steel', steel, x, 5.95, -9.5, 3.6, 1.05, 1.18);
+        box('light', 0x58e8ff, x, 5.42, -9.5, 3.5, 0.045, 1.07);
+        for (const s of [-1, 1])
+          cylinder('steel', black, x + s * 0.94, 5.94, -8.875, 0.85, 0.16, 0.85, 0, half);
+      }
+      face(art.plate('COLD  /  B'), 0x88dfff, -2.51, 2.21, -12.88, 3.4, 0.88);
+    } else if (layout.arena === 2) {
+      for (let z = -10; z < 12; z += 3) {
+        for (const x of [9, 9.8, 13.8, 14.6]) box('steel', 0xaf9c78, x, 0.014, z, 0.07, 0.026, 3);
+        box('steel', 0x394450, 13, 5.55, z, 5.86, 0.19, 0.26);
+      }
+      face(art.plate('RELAY  /  B'), yellow, 15.84, 2.25, 0.2, 3, 0.88, -half);
+    }
     scene.add(batch.finish());
     // Soft daylight spilling in front of the clerestory.
     const hazeMap = art.mats.glow.map;
@@ -7026,7 +8080,7 @@ globalThis.FL = globalThis.FL || {};
         blending: T.AdditiveBlending,
       })
     );
-    scene.add(dust);
+    if (!FL.fast) scene.add(dust);
     const chipGeometry = new T.BoxGeometry();
     const chips = [0x8b5533, 0xbc875c, 0xede1c4, 0xbfa77a].map(
       (color, i) => new T.MeshLambertMaterial({ color, map: (i < 2 ? art.mats.wood : art.mats.slab).map })
@@ -7102,7 +8156,7 @@ globalThis.FL = globalThis.FL || {};
         cols = small ? 2 : wood ? 2 : 4;
       for (let j = 0; j < rows; j++)
         for (let i = 0; i < cols; i++) {
-          if (debris.length >= 64) discard(0);
+          if (debris.length >= (FL.fast ? 14 : 44)) discard(0);
           const len = (length / cols) * (0.64 + rng() * 0.31),
             height = (b.h / rows) * 0.82;
           const w = xAxis ? len : depth,
@@ -7389,10 +8443,11 @@ globalThis.FL = globalThis.FL || {};
     match.revision++;
     return true;
   }
-  function reinforce(match, panel) {
+  function reinforce(match, panel, replicated = false) {
     panel = panel?.parent || panel;
     if (!panel || panel.gone || panel.kind !== 'drywall' || panel.metal) return false;
     if (
+      !replicated &&
       match.units.some(
         (a) =>
           a.hp > 0 &&
@@ -7426,6 +8481,8 @@ globalThis.FL = globalThis.FL || {};
       this.kills = 0;
       this.armored = false;
       this.charges = this.op.charges;
+      this.sensors = 2;
+      this.guard = this.thermal = this.cloak = this.boost = this.focusTime = this.dazzle = this.slow = 0;
       this.plates = this.side ? 2 : 0;
       this.ammo = this.op.mag;
       this.reserve = this.ammo * 5;
@@ -7460,7 +8517,20 @@ globalThis.FL = globalThis.FL || {};
       return false;
     }
     tick(dt) {
-      for (const k of ['cool', 'gadgetTime', 'flash', 'stun', 'strideTime'])
+      for (const k of [
+        'cool',
+        'gadgetTime',
+        'flash',
+        'stun',
+        'strideTime',
+        'guard',
+        'thermal',
+        'cloak',
+        'boost',
+        'focusTime',
+        'dazzle',
+        'slow',
+      ])
         this[k] = Math.max(0, this[k] - dt);
       if (this.reloadTime) {
         this.reloadTime = Math.max(0, this.reloadTime - dt);
@@ -7521,29 +8591,43 @@ globalThis.FL = globalThis.FL || {};
       }
     }
     for (const item of match.items) {
-      if (!item.active || item.owner.side === a.side) continue;
+      if (
+        !item.active ||
+        (!item.block && item.owner.side === a.side) ||
+        ['gas', 'smoke', 'fire', 'swarm'].includes(item.kind)
+      )
+        continue;
       const t = rayBox(o, d, item.box);
-      if (t < hit.t) {
+      if (t < hit.t || (item.block && t === hit.t && Number.isFinite(t))) {
         target = null;
         device = item;
         hit.t = t;
       }
     }
+    a.guard = 0;
     a.ammo--;
     a.cool = bot ? 0.34 + Math.random() * 0.31 : op.interval;
     a.flash = 0.055;
     a.kick = 1;
     a.burst++;
     if (!bot) {
-      a.ky += 0.009 + (a.ads < 0.5 ? 0.013 : 0.005) + Math.min(a.burst, 12) * 0.00075;
+      a.ky +=
+        (a.focusTime ? 0.28 : 1) * (0.009 + (a.ads < 0.5 ? 0.013 : 0.005) + Math.min(a.burst, 12) * 0.00075);
       a.kx += Math.sin(a.burst * 0.82 + op.id) * 0.007;
     }
     const end = along(o, d, hit.t);
     match.emit('shot', { a, o, end });
+    if (target?.guard && Math.sin(target.yaw) * d.x + Math.cos(target.yaw) * d.z > 0.32) {
+      match.emit('burst', { point: end });
+      return true;
+    }
     if (target) match.hurt(target, head ? Infinity : bot ? 14 : op.damage, a, head ? 'Headshot' : op.weapon);
     else if (device) {
-      device.active = false;
-      match.emit('burst', { point: end });
+      if (FL.destroy) FL.destroy(match, device, a, op.damage);
+      else {
+        device.active = false;
+        match.emit('burst', { point: end });
+      }
     } else if (hit.box?.breakable && !(hit.box.parent || hit.box).metal) damagePanel(match, hit.box, end, d);
     else if (hit.t < 55) match.emit('decal', hit);
     if (a.ammo === 0 && a.reload()) match.emit('reload', { a });
@@ -7562,6 +8646,718 @@ globalThis.FL = globalThis.FL || {};
     Unit,
     shoot,
   });
+})();
+
+</script>
+<script>
+'use strict';
+(() => {
+  // Six operators per group, three on each side. ID modulo six also determines team on the relay.
+  const lineup = [
+    ['Slate', 'Flex kit', 'flex', 'Restock utility and gain a spare breach kit.'],
+    ['Volt', 'Static pulse', 'emp', 'Suppress enemy devices within 9 m for 12 seconds.'],
+    ['Wisp', 'Arc rover', 'shock', 'Send out a scout. Press G again to zap the nearest device.'],
+    ['Rivet', 'Field supply', 'reserve', 'Refill utility and receive two extra reinforcement plates.'],
+    ['Fume', 'Vapor pod', 'gas', 'Deploy a short-lived damage field at the point of aim.'],
+    ['Lock', 'Steel curtain', 'gate', 'Seal a nearby doorway with a destructible armored panel.'],
+
+    [
+      'Wall',
+      'Tower shield',
+      'guard',
+      'Block incoming frontal fire for 12 seconds. Firing lowers the shield.',
+    ],
+    ['Ochre', 'Thermal optic', 'heat', 'See enemy signatures through smoke while aiming for 14 seconds.'],
+    ['Scatter', 'Cascade', 'cluster', 'Target a wall to send three shock pulses to its far side.'],
+    ['Drum', 'Life scanner', 'pulse', 'Locate the closest opponent within 13 m through walls.'],
+    ['Patch', 'Rescue beam', 'heal', 'Restore 45 health to the most injured ally, including yourself.'],
+    ['Kiln', 'Cinder field', 'fire', 'Ignite a small area for 9 seconds.'],
+
+    ['Beacon', 'Flash guard', 'flashguard', 'Raise a frontal shield and dazzle opponents facing you.'],
+    ['Trace', 'Signal lens', 'detect', 'Reveal the nearest enemy device through cover for 9 seconds.'],
+    ['Chisel', 'Break barrel', 'short', 'Clear a soft wall or barricade within 6 m.'],
+    ['Crown', 'Interceptor', 'intercept', 'Place a unit that intercepts two enemy projectiles within 5 m.'],
+    ['Coil', 'Live metal', 'wire', 'Electrify nearby reinforcement. Destroy attached charges.'],
+    ['Vale', 'Floor clamp', 'mat', 'Drop a pressure trap that stops and damages the first enemy.'],
+
+    ['Bulwark', 'Ram guard', 'ram', 'Break a close soft wall and raise a shield for 6 seconds.'],
+    ['Pyre', 'Ember bolt', 'bolt', 'Fire a lingering incendiary patch at a visible surface.'],
+    ['Pixel', 'Breach nodes', 'pellet', 'Attach remote cutting nodes to a distant panel, including metal.'],
+    ['Finch', 'Lookout', 'cam', 'Place a camera where aimed. Open observation and press 6 to cycle.'],
+    ['Mink', 'Soft step', 'sneak', 'Silence your footsteps and evade motion scans for 16 seconds.'],
+    ['Hum', 'Sonic relay', 'sonic', 'Disorient opponents near your aim point and slow their movement.'],
+
+    ['Lynx', 'Track reader', 'track', 'Mark the nearest moving opponent for 8 seconds.'],
+    ['Flare', 'Triple strobe', 'strobe', 'Send three delayed flashes to the point of aim.'],
+    ['Rift', 'Shock round', 'impact', 'Breach soft cover or stagger nearby enemies with an impact pulse.'],
+    ['Glass', 'View port', 'mirror', 'Mount a camera on the far side of a wall. Use 5 and 6 to inspect.'],
+    ['Briar', 'Needle trap', 'poison', 'Plant a concealed snare that causes lingering damage.'],
+    ['Kite', 'Daze mine', 'daze', 'Trigger distortion and slow movement in a small radius.'],
+
+    ['Chime', 'Signal call', 'call', 'Reveal an enemy and disrupt gadgets around them.'],
+    ['Radar', 'Motion sweep', 'scan', 'Mark the nearest moving enemy, even across the map.'],
+    ['Bloom', 'Squad boost', 'surge', 'Heal the team and reduce recoil for 12 seconds.'],
+    ['Null', 'Ghost mesh', 'cloak', 'Hide from drones, cameras and electronic scans for 15 seconds.'],
+    ['Watch', 'Beam turret', 'turret', 'Deploy an automated sentry with six pulses of charge.'],
+    ['Veil', 'Projector', 'decoy', 'Deploy a decoy that reveals the opponent who hits it.'],
+
+    ['Etch', 'Hot cutter', 'cut', 'Cut an opening through metal or soft cover within 3 m.'],
+    ['Gust', 'Repulsion pod', 'push', 'Plant a device that pushes the first nearby enemy back.'],
+    ['Burr', 'Spike field', 'spikes', 'Leave a patch of spikes that slows and hurts opponents.'],
+    ['Storm', 'Shock shield', 'shockshield', 'Block frontal hits and slow nearby enemies for 8 seconds.'],
+    ['Arc', 'Induction field', 'coil', 'Disable enemy electronics in a small area for 25 seconds.'],
+    ['Tint', 'Clear lens', 'clear', 'Resist flashes and see through smoke for 17 seconds.'],
+
+    ['Shade', 'Quiet veil', 'hidden', 'Move silently and disappear from surveillance for 12 seconds.'],
+    ['Cable', 'Quick winch', 'winch', 'Travel rapidly toward a clear point ahead, up to 7 m.'],
+    ['Pike', 'Piercing lance', 'lance', 'Disable devices on both sides of the targeted surface.'],
+    ['Cask', 'Heat canister', 'can', 'Deploy a tank that ignites when an opponent shoots it.'],
+    ['Orbit', 'Catch array', 'catch', 'Catch an incoming projectile and turn it into a team ping.'],
+    ['Rush', 'Shoulder drive', 'dash', 'Rush forward, breaking soft cover and staggering nearby enemies.'],
+
+    ['Echoic', 'False image', 'holo', 'Send a decoy a few metres ahead. It marks whoever shoots it.'],
+    ['Delta', 'Fold charge', 'fold', 'Attach a fast breaching charge to soft or metal cover.'],
+    ['Pin', 'Needle camera', 'needle', 'Mount a camera on the far side of a surface. Use 5 to view.'],
+    ['Peal', 'Alarm field', 'alarm', 'Deploy a slowing alarm that broadcasts enemy positions.'],
+    ['Arch', 'Light beam', 'beam', 'Place a doorway beam that damages the first enemy crossing it.'],
+    ['Oasis', 'Recovery station', 'station', 'Place a station that restores nearby teammates over time.'],
+
+    [
+      'Fusebox',
+      'Blast rover',
+      'blast',
+      'Drive a scout, then press G again to burst and clear nearby soft walls.',
+    ],
+    ['Pane', 'Clear guard', 'panel', 'Place a transparent barrier in front of you.'],
+    ['Spectra', 'Light curtain', 'smoke', 'Project an opaque cloud to conceal a crossing for 11 seconds.'],
+    ['Thistle', 'Delay trap', 'delay', 'Place a proximity device with a short warning before it triggers.'],
+    ['Clay', 'Repair screen', 'patch', 'Create a temporary barrier across a gap where aimed.'],
+    ['Vector', 'Signal sweep', 'tech', 'Find a hostile device or the defuser carrier through walls.'],
+
+    ['Buzz', 'Tracker cloud', 'swarm', 'Create a tracking zone that marks opponents walking through it.'],
+    ['Cipher', 'Override scout', 'hack', 'Drive a rover. Press G again to convert a nearby hostile device.'],
+    ['Roller', 'Clearance bot', 'plow', 'Clear nearby soft surfaces and disable nearby utility.'],
+    ['Murk', 'Blind zone', 'blind', 'Plant a zone that narrows enemy vision while inside.'],
+    ['Rime', 'Freeze field', 'freeze', 'Pause nearby electronics and slow enemies for 12 seconds.'],
+    ['Twin', 'Spare shell', 'swap', 'Place a spare shell at your feet. Press G again to swap positions.'],
+
+    [
+      'Seeker',
+      'Reciprocal mark',
+      'hunt',
+      'Track an opponent for 10 seconds while revealing your own location.',
+    ],
+    ['Port', 'Shutter', 'shutter', 'Place a doorway barricade. Press G again nearby to retract it.'],
+    ['Scout', 'Recon pulse', 'radar', 'Mark the closest opponent or device and replenish a sensor.'],
+    ['Trip', 'Wire node', 'trip', 'Mount a door beam that slows, damages and reveals its target.'],
+    ['Coal', 'Heat spike', 'spike', 'Cancel nearby shields and leave a burning patch where aimed.'],
+    ['Cove', 'Cover kit', 'cover', 'Place a low shield in front of you for cover.'],
+
+    ['Tempo', 'Sprint relay', 'speed', 'Boost squad movement for 9 seconds.'],
+    ['Mender', 'Aid pulse', 'aid', 'Heal nearby teammates and cleanse slowing effects.'],
+    ['Quill', 'Supply link', 'ammo', 'Refill squad ammunition and reduce recoil for 8 seconds.'],
+    ['Nest', 'Trap network', 'nest', 'Drop a motion sensor and replenish a secondary device.'],
+    ['Fjord', 'Fortifier', 'fort', 'Instantly reinforce a soft wall within 5 m.'],
+    ['Lumen', 'Curtain pod', 'fog', 'Launch a dense smoke cloud to conceal a rotation.'],
+  ];
+  const guns = [
+    ['Kestrel AR', 30, 31, 0.097, 2.16],
+    ['Vapor SMG', 36, 23, 0.071, 1.86],
+    ['Quartz DMR', 15, 53, 0.225, 2.22],
+    ['Talon LMG', 60, 28, 0.115, 3.6],
+  ];
+  const badges = [
+    'M4 3H20L17 17 12 21 7 17Z M9 7L12 15 15 7Z',
+    'M2 11L12 2 22 11 17 11 12 7 7 11ZM2 20L12 11 22 20H16L12 17 8 20Z',
+    'M11 1H14V9H22V13H14V22H10V13H2V9H10Z',
+    'M1 12L8 5H16L23 12 16 19H8ZM7 12L12 16 17 12 12 8Z',
+    'M3 2H8V12L12 16 16 12V2H21V14L12 23 3 14Z',
+    'M12 1L15 8 23 9 17 14 19 22 12 18 5 22 7 14 1 9 9 8Z',
+    'M3 3H21V8H14V22H10V8H3Z',
+    'M4 2H20V22H4ZM7 6V10H17V6ZM7 14V18H17V14Z',
+    'M11 1L21 7V17L11 23 3 17V7ZM8 9V15L12 17 16 15V9L12 7Z',
+    'M2 4H22L12 22ZM8 8L12 15 16 8Z',
+    'M5 2L12 8 19 2 22 5 15 12 22 19 19 22 12 15 5 22 2 19 9 12 2 5Z',
+    'M1 6L12 1 23 6 12 11ZM1 12L6 9 12 14 18 9 23 12 12 18ZM4 17L12 21 20 17 12 24Z',
+  ];
+  for (const [name, gadget, skill, description] of lineup) {
+    const id = FL.roster.length,
+      side = +(id % 6 >= 3);
+    const [base, mag, damage, interval, reload] = guns[(id + Math.floor(id / 6)) % 4];
+    const hue = (id * 137.508) % 360;
+    FL.roster.push({
+      id,
+      side,
+      name,
+      gadget,
+      skill,
+      description,
+      weapon: base,
+      mag,
+      damage,
+      interval,
+      reload,
+      charges: [
+        'fold',
+        'pellet',
+        'shutter',
+        'swap',
+        'shock',
+        'hack',
+        'blast',
+        'cut',
+        'station',
+        'lance',
+      ].includes(skill)
+        ? 2
+        : 3,
+      color: 'hsl(' + Math.floor(hue) + ',82%,65%)',
+      icon: badges[(id + Math.floor(id / 6)) % badges.length],
+    });
+  }
+  const maps = ['Killhouse', 'Cold Store', 'Switchyard'];
+  function equipped(op, kit) {
+    const gun = kit % 5,
+      scope = Math.floor(kit / 5) % 3,
+      utility = Math.floor(kit / 15);
+    const [weapon, mag, damage, interval, reload] = guns[gun - 1] || [
+      op.weapon,
+      op.mag,
+      op.damage,
+      op.interval,
+      op.reload,
+    ];
+    return { ...op, weapon, mag, damage, interval, reload, scope, utility, gun };
+  }
+  function equipKit(a, kit) {
+    a.op = equipped(FL.roster[a.op.id], kit);
+    a.ammo = a.op.mag;
+    a.reserve = a.ammo * 5;
+  }
+  function chosenKit() {
+    const val = (id) => +document.getElementById(id + 'Kit').value;
+    return val('primary') + val('optic') * 5 + val('utility') * 15;
+  }
+  Object.assign(FL, { maps, equipKit, equipped, chosenKit });
+})();
+
+</script>
+<script>
+'use strict';
+(() => {
+  const { distance, vec, pick, trace, along, damagePanel, reinforce, facing } = FL;
+  const known = (list, v) => list.split(' ').includes(v);
+  const hostile = (a, b) => b.hp > 0 && a.side !== b.side;
+  const nearest = (list, p) => list.sort((a, b) => distance(a, p) - distance(b, p))[0];
+  const members = (m, a, r = 100) => m.units.filter((b) => a.side === b.side && b.hp && distance(a, b) <= r);
+  const heal = (a, n) => (a.hp = Math.min(a.maxHp, a.hp + n));
+  const pulse = (m, p) => m.emit('burst', { point: p });
+  const visible = (m, p, a) =>
+    !pick(
+      m.layout.solids,
+      p,
+      vec(p, a.view),
+      Math.hypot(p.x - a.view.x, p.y - a.view.y, p.z - a.view.z) - 0.1
+    );
+  function mark(m, side, v, t = 6) {
+    if (!v) return;
+    m.pings[side] = { x: v.x, y: v.eye || v.y || 0.3, z: v.z, until: m.elapsed + t, track: v.id };
+    m.emit('scan', {});
+  }
+  function disable(m, a, p, r, t) {
+    for (const item of m.items)
+      if (item.active && item.owner.side !== a.side && distance(p, item) < r)
+        item.paused = Math.max(item.paused || 0, m.elapsed + t);
+  }
+  function push(m, b, p) {
+    const d = vec({ ...p, y: 0 }, { x: b.x, y: 0, z: b.z });
+    b.vx = d.x * 8;
+    b.vz = d.z * 8;
+    b.slide(0.24, 1.83);
+    b.vx = b.vz = 0;
+  }
+  function make(m, a, kind, p, secs = 240, radius = 2.5, door = null, panel = null) {
+    const i = m.place(a, kind, p, door, panel);
+    i.expires = m.elapsed + secs;
+    i.radius = radius;
+    i.power = 6;
+    i.next = 0;
+    return i;
+  }
+  function blocked(m, a, p) {
+    const i = m.items.find(
+      (i) =>
+        i.active &&
+        i.owner.side !== a.side &&
+        i.paused <= m.elapsed &&
+        known('catch intercept', i.kind) &&
+        distance(i, p) < 5
+    );
+    if (!i) return false;
+    if (i.kind === 'catch') mark(m, i.owner.side, p);
+    if (--i.power <= 0) i.active = false;
+    pulse(m, i);
+    return true;
+  }
+  function utility(m, a) {
+    if (a.sensors <= 0 || a.gadgetTime) return;
+    switch (a.flex ? 3 : a.op.utility) {
+      case 1:
+        if (a.hp === a.maxHp) return m.notify('Health full');
+        heal(a, 34);
+        break;
+      case 2:
+        disable(m, a, a, 6, 8);
+        m.emit('scan', {});
+        break;
+      case 3: {
+        const h = trace(m.layout.solids, a.origin(), a.direction(), 3);
+        if (!damagePanel(m, h.box, h.point, a.direction(), true)) return m.notify('Face nearby soft cover');
+        pulse(m, h.point);
+        if (a.flex) a.flex--;
+        break;
+      }
+      default:
+        make(m, a, 'sensor', { x: a.x, z: a.z, y: 0.095 }, 240, 3.2);
+    }
+    a.sensors--;
+    a.gadgetTime = 0.7;
+    m.emit('equip', { a });
+  }
+  function ability(m, a) {
+    const skill = a.op.skill,
+      o = a.origin(),
+      d = a.direction(),
+      hit = trace(m.layout.solids, o, d, 16),
+      wall = hit.box?.parent || hit.box,
+      ground = { x: a.x, z: a.z, y: 0.12 };
+    const target = along(o, d, Math.max(0.1, Math.min(12, hit.t - 0.22)));
+    target.y = 0.14;
+    const fail = (t) => {
+      m.notify(t);
+      return false;
+    };
+    const enemies = m.units.filter((b) => hostile(a, b) && !(b.cloak > 0));
+    const enemy = nearest(enemies.slice(), a);
+    const devices = m.items.filter((i) => i.active && i.owner.side !== a.side);
+    const ping = (v, t) => {
+      if (v) mark(m, a.side, v, t);
+      else m.notify('No signal detected');
+    };
+    const area = (kind, secs, r) => make(m, a, kind, target, secs, r);
+    const strike = (p, r, n) => {
+      for (const b of enemies) if (distance(b, p) < r && visible(m, p, b)) m.hurt(b, n, a, a.op.gadget);
+      pulse(m, p);
+    };
+    const place = (kind) => make(m, a, kind, ground);
+    const behind = along(hit.point, d, 0.48);
+    behind.y = 0.37;
+    if (
+      known('bolt gas fire smoke fog impact swarm strobe spike pellet fold cluster sonic', skill) &&
+      blocked(m, a, target)
+    )
+      return true;
+    switch (skill) {
+      case 'flex':
+        a.sensors += 2;
+        a.flex = (a.flex || 0) + 1;
+        break;
+      case 'reserve':
+        a.sensors += 2;
+        a.plates += 2;
+        break;
+      case 'emp':
+        disable(m, a, a, 9, 12);
+        m.emit('scan', {});
+        break;
+      case 'guard':
+      case 'shockshield':
+      case 'flashguard':
+        a.guard = skill === 'guard' ? 12 : 8;
+        for (const b of enemies)
+          if (distance(a, b) < 7 && visible(m, o, b)) {
+            if (skill === 'shockshield') b.slow = 6;
+            if (skill === 'flashguard' && (a.x - b.x) * -Math.sin(b.yaw) + (a.z - b.z) * -Math.cos(b.yaw) > 0)
+              b.dazzle = 2;
+          }
+        break;
+      case 'heat':
+      case 'clear':
+        a.thermal = skill === 'heat' ? 14 : 17;
+        a.dazzle = 0;
+        break;
+      case 'cluster':
+        if (!wall) return fail('Aim at a wall');
+        make(m, a, 'cascade', behind, 2.5, 3.2).power = 3;
+        break;
+      case 'detect':
+        ping(nearest(devices, a), 9);
+        break;
+      case 'tech':
+        ping(nearest(devices, a) || m.bySlot[m.carrier], 8);
+        break;
+      case 'short':
+      case 'ram':
+      case 'cut':
+      case 'fold':
+      case 'pellet':
+      case 'fort':
+      case 'wire': {
+        const range = { short: 6, ram: 2.5, cut: 3, fold: 9, pellet: 16, fort: 5, wire: 3 }[skill];
+        if (!wall?.breakable || hit.t > range) return fail('Face a panel within ' + range + ' m');
+        if (skill === 'wire') {
+          if (!wall.metal) return fail('Face a reinforced panel');
+          make(m, a, 'wire', along(hit.point, hit.normal, 0.12), 240, 1, null, wall);
+        } else if (skill === 'fort') {
+          if (!reinforce(m, wall)) return fail('Aim at clear drywall');
+        } else if (skill === 'fold' || skill === 'pellet') {
+          const charge = make(m, a, 'charge', along(hit.point, hit.normal, 0.14), 240, 1, null, wall);
+          charge.fuse = skill === 'fold' ? 1.4 : 3.5;
+        } else {
+          if (!damagePanel(m, wall, hit.point, d, true, skill === 'cut')) return fail('Requires soft cover');
+          if (skill === 'ram') a.guard = 6;
+          pulse(m, hit.point);
+        }
+        break;
+      }
+      case 'bolt':
+      case 'fire':
+      case 'gas':
+      case 'spike':
+        area(skill === 'gas' ? 'gas' : 'fire', skill === 'bolt' ? 7 : 9, skill === 'gas' ? 3 : 2.25);
+        if (skill === 'spike') for (const b of enemies) if (distance(b, target) < 3) b.guard = 0;
+        break;
+      case 'track':
+      case 'scan':
+        ping(
+          nearest(
+            enemies.filter((b) => b.wave > 0.12),
+            a
+          ),
+          skill === 'track' ? 8 : 5
+        );
+        break;
+      case 'pulse':
+        ping(enemy && distance(a, enemy) < 13 ? enemy : null, 5);
+        break;
+      case 'radar':
+        ping(enemy || nearest(devices, a), 5);
+        a.sensors++;
+        break;
+      case 'hunt':
+        ping(enemy, 10);
+        mark(m, 1 - a.side, a, 10);
+        break;
+      case 'strobe':
+        area('strobe', 2.5, 5).power = 3;
+        break;
+      case 'impact':
+        if (!damagePanel(m, wall, hit.point, d, true))
+          for (const b of enemies) if (distance(target, b) < 3.4) b.stun = 1.3;
+        pulse(m, target);
+        break;
+      case 'call':
+        ping(enemy, 6);
+        if (enemy) disable(m, a, enemy, 4, 10);
+        break;
+      case 'surge':
+      case 'ammo':
+      case 'speed':
+      case 'aid':
+        for (const b of members(m, a, skill === 'aid' ? 7 : 100)) {
+          if (skill === 'speed') b.boost = 9;
+          if (skill === 'ammo') {
+            b.reserve = b.op.mag * 5;
+            b.focusTime = 8;
+          }
+          if (skill === 'aid') {
+            heal(b, 42);
+            b.slow = 0;
+          }
+          if (skill === 'surge') {
+            heal(b, 22);
+            b.focusTime = 12;
+          }
+        }
+        break;
+      case 'heal':
+        heal(members(m, a).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0], 45);
+        break;
+      case 'sneak':
+      case 'hidden':
+      case 'cloak':
+        a.cloak = skill === 'hidden' ? 12 : skill === 'sneak' ? 16 : 15;
+        break;
+      case 'winch':
+      case 'dash': {
+        if (skill === 'dash' && hit.t < 3) damagePanel(m, wall, hit.point, d, true);
+        const dir = facing(a.yaw);
+        a.vx = dir.x * 10;
+        a.vz = dir.z * 10;
+        a.slide(skill === 'winch' ? 0.7 : 0.35, 1.83);
+        a.vx = a.vz = 0;
+        if (skill === 'dash') for (const b of enemies) if (distance(a, b) < 2.3) b.stun = 1.25;
+        break;
+      }
+      case 'lance':
+        for (const i of devices) if (distance(i, hit.point) < 3) i.active = false;
+        pulse(m, hit.point);
+        break;
+      case 'decoy':
+      case 'holo':
+        make(m, a, 'decoy', skill === 'decoy' ? ground : target, 50);
+        break;
+      case 'cam':
+      case 'needle':
+      case 'mirror': {
+        if (!wall) return fail('Aim at a surface');
+        const p = skill === 'cam' ? along(hit.point, hit.normal, 0.22) : along(hit.point, d, 0.44);
+        make(m, a, 'camera', p);
+        break;
+      }
+      case 'shock':
+      case 'blast':
+      case 'hack': {
+        const drone = a.rover;
+        if (!drone) {
+          a.rover = { ...ground };
+          if (a !== m.player) {
+            a.rover = new FL.Scout(m.layout);
+            Object.assign(a.rover, { x: a.x, z: a.z, yaw: a.yaw });
+          }
+          if (a === m.player) {
+            m.fieldDrone = null;
+            m.observe(false);
+            m.notify('Drive the rover · G to activate');
+          }
+          return 'armed';
+        }
+        const near = nearest(devices, drone);
+        if (skill === 'blast') {
+          for (const b of m.panels) if (distance(drone, b) < 2.65) damagePanel(m, b, b, d, true);
+          strike(drone, 3.2, 49);
+        } else {
+          if (!near || distance(near, drone) > 4) return fail('Move within 4 m of a device');
+          if (skill === 'shock') near.active = false;
+          else near.owner = a;
+        }
+        a.rover = null;
+        if (a === m.player) {
+          m.cameraFeed = null;
+          m.fieldDrone = null;
+        }
+        break;
+      }
+      case 'plow':
+        for (const b of m.panels) if (distance(a, b) < 3.4) damagePanel(m, b, b, d, true);
+        disable(m, a, a, 4, 16);
+        pulse(m, ground);
+        break;
+      case 'smoke':
+      case 'fog':
+        area('smoke', skill === 'fog' ? 9 : 11, 2.8);
+        break;
+      case 'swarm':
+        area('swarm', 18, 3);
+        break;
+      case 'sonic':
+        for (const b of enemies)
+          if (distance(target, b) < 4) {
+            b.dazzle = 1.3;
+            b.slow = 4;
+          }
+        pulse(m, target);
+        break;
+      case 'intercept':
+      case 'catch':
+        place(skill).power = skill === 'catch' ? 1 : 2;
+        break;
+      case 'coil':
+      case 'freeze':
+        make(m, a, skill, ground, skill === 'coil' ? 25 : 12, 3.6);
+        break;
+      case 'mat':
+      case 'poison':
+      case 'daze':
+      case 'push':
+      case 'spikes':
+      case 'can':
+      case 'alarm':
+      case 'delay':
+      case 'blind':
+      case 'turret':
+      case 'station':
+        place(skill).radius = skill === 'turret' ? 10 : 2.5;
+        break;
+      case 'nest':
+        place('sensor');
+        a.sensors++;
+        break;
+      case 'swap': {
+        const spare = m.items.find((i) => i.active && i.kind === 'shell' && i.owner === a);
+        if (spare) {
+          a.x = spare.x;
+          a.z = spare.z;
+          spare.active = false;
+        } else place('shell');
+        break;
+      }
+      case 'trip':
+      case 'beam':
+      case 'shutter':
+      case 'gate':
+      case 'cover':
+      case 'panel':
+      case 'patch': {
+        const own = m.items.find((i) => i.active && i.owner === a && i.kind === 'shutter');
+        if (own && distance(own, a) < 3) {
+          own.active = false;
+          break;
+        }
+        if (known('trip beam shutter gate', skill)) {
+          const door = m.nearestDoor(a);
+          if (!door) return fail('Face an unused doorway');
+          if (known('beam trip', skill)) {
+            const wire = m.setLaser(a, door);
+            wire.effect = skill;
+          } else make(m, a, skill, { x: door.x, y: 1.12, z: door.z }, 240, 1, door);
+        } else {
+          const pos = along(o, facing(a.yaw), skill === 'patch' ? Math.min(hit.t - 0.08, 6) : 1.02);
+          pos.y = skill === 'cover' ? 0.49 : 0.94;
+          const axis = Math.abs(d.x) > Math.abs(d.z) ? 'z' : 'x';
+          make(m, a, skill, pos, skill === 'patch' ? 45 : 240, 1, { axis, width: 1.46 });
+        }
+        break;
+      }
+      default:
+        return false;
+    }
+    m.notify(a.op.gadget + ' active');
+    return true;
+  }
+  function buildDevice(m, i) {
+    const block = known('panel cover gate shutter patch', i.kind);
+    if (block) {
+      const w = i.door.width,
+        x = i.door.axis === 'x';
+      const b = FL.bounds(i.x, i.y, i.z, x ? w : 0.14, i.y * 2, x ? 0.14 : w);
+      i.health = 220;
+      i.block = i.box = Object.assign(b, { active: true, id: m.layout.solids.length, kind: 'barrier' });
+      m.layout.solids.push(i.block);
+    } else if (known('decoy shell', i.kind)) i.box = FL.bounds(i.x, 0.86, i.z, 0.52, 1.7, 0.42);
+  }
+  function destroy(m, i, a, damage) {
+    if (i.block) {
+      i.health -= damage;
+      if (i.health > 0) return;
+      i.block.active = false;
+      m.revision++;
+    }
+    i.active = false;
+    if (i.kind === 'decoy') mark(m, i.owner.side, a, 7);
+    if (i.kind === 'can') make(m, i.owner, 'fire', i, 10, 3);
+    pulse(m, i);
+  }
+  function devices(m, i, dt) {
+    const k = i.kind,
+      a = i.owner,
+      now = m.elapsed;
+    if (i.block) i.block.active = i.active;
+    if (!i.active) return;
+    if (i.expires <= now || i.panel?.gone) {
+      i.active = false;
+      if (i.block) i.block.active = false;
+      return;
+    }
+    if (i.paused > now) return;
+    if (k === 'wire') {
+      for (const x of m.items) if (x.active && x.kind === 'charge' && x.panel === i.panel) x.active = false;
+    }
+    if (
+      now < (i.next || 0) ||
+      m.phase === 'prep' ||
+      !known(
+        'station coil freeze cascade strobe delay turret alarm swarm mat poison daze push blind gas fire spikes',
+        k
+      )
+    )
+      return;
+    i.next = now + 0.25;
+    const foes = m.units
+      .filter(
+        (b) =>
+          hostile(a, b) &&
+          (!b.cloak || !known('alarm swarm turret', k)) &&
+          distance(i, b) < i.radius &&
+          visible(m, i, b)
+      )
+      .sort((a, b) => distance(a, i) - distance(b, i));
+    const b = foes[0];
+    if (k === 'station') for (const t of members(m, a)) if (distance(i, t) < 2.5) heal(t, 1.5);
+    if (k === 'coil' || k === 'freeze') disable(m, a, i, 3.6, 0.55);
+    if (k === 'cascade' || k === 'strobe') {
+      pulse(m, i);
+      i.next = now + 0.55;
+      for (const t of foes)
+        if (k === 'cascade') m.hurt(t, 23, a, a.op.gadget);
+        else if (!t.thermal) t.dazzle = 1.25;
+      if (--i.power <= 0) i.active = false;
+    }
+    if (k === 'delay' && i.trigger && now >= i.trigger) {
+      for (const t of foes) m.hurt(t, 67, a, a.op.gadget);
+      pulse(m, i);
+      i.active = false;
+      return;
+    }
+    if (!b) return;
+    if (k === 'turret') {
+      m.hurt(b, 15, a, a.op.gadget);
+      i.next = now + 0.84;
+      if (--i.power <= 0) i.active = false;
+    }
+    if (k === 'alarm' || k === 'swarm') {
+      mark(m, a.side, b, 2);
+      i.next = now + 1.25;
+    }
+    if (k === 'delay' && !i.trigger) {
+      i.trigger = now + 1.25;
+      mark(m, a.side, b, 2);
+    }
+    if (known('mat poison daze push', k) && distance(b, i) < 1.2) {
+      if (k === 'mat') {
+        m.hurt(b, 40, a, a.op.gadget);
+        b.stun = 1.6;
+        b.slow = 5;
+      }
+      if (k === 'poison') {
+        m.hurt(b, 18, a, a.op.gadget);
+        make(m, a, 'gas', i, 5, 1.8);
+        b.slow = 3;
+      }
+      if (k === 'daze') {
+        b.dazzle = 2;
+        b.slow = 5;
+      }
+      if (k === 'push') push(m, b, i);
+      i.active = false;
+      pulse(m, i);
+    }
+    for (const t of foes) {
+      if (k === 'blind' && !t.thermal) t.dazzle = 0.49;
+      if (known('spikes freeze alarm', k)) t.slow = 0.65;
+      if (known('gas fire spikes', k)) m.hurt(t, k === 'fire' ? 7 : k === 'gas' ? 5 : 3, a, a.op.gadget);
+    }
+  }
+  function obscured(m, eye, p) {
+    const dx = p.x - eye.x,
+      dz = p.z - eye.z;
+    return m.items.some((i) => {
+      if (!i.active || i.kind !== 'smoke') return false;
+      const f = FL.clamp(((i.x - eye.x) * dx + (i.z - eye.z) * dz) / (dx * dx + dz * dz || 1), 0, 1);
+      return Math.hypot(i.x - eye.x - dx * f, i.z - eye.z - dz * f) < 2.6;
+    });
+  }
+  Object.assign(FL, { markTeam: mark, ability, utility, buildDevice, destroy, devices, obscured, blocked });
 })();
 
 </script>
@@ -7763,6 +9559,7 @@ globalThis.FL = globalThis.FL || {};
         score = 24;
       for (const e of m.units) {
         if (!e.hp || e.side === a.side) continue;
+        if (FL.obscured?.(m, origin, e.view)) continue;
         const range = distance(e, a);
         if (range > score) continue;
         if (
@@ -7872,7 +9669,17 @@ globalThis.FL = globalThis.FL || {};
         }
         if (!a.target?.hp) a.target = null;
         // One runner commits to the objective while allies engage nearby contacts.
-        const runner = a.id === 1 || (!a.side && !m.units[1].hp && a.id === 2);
+        const runner = a.id === m.carrier;
+        if (
+          !a.side &&
+          m.dropped &&
+          this.bots
+            .filter((b) => b.hp && !b.side)
+            .sort((u, v) => distance(u, m.dropped) - distance(v, m.dropped))[0] === a
+        ) {
+          this.move(a, m.dropped, dt, 3.25);
+          continue;
+        }
         if (
           runner &&
           !m.planted &&
@@ -7930,7 +9737,7 @@ globalThis.FL = globalThis.FL || {};
         const bag = m.items.find((i) => i.kind === 'armor' && i.active);
         if (bag && a.side && !a.armored && distance(a, bag) < 1.45) m.armor(a, bag);
         let goal;
-        if (m.planted) goal = a.side ? m.site : this.point((a.id + 1) % 5);
+        if (m.planted) goal = a.side ? m.site : m.site.name === 'B' ? m.sites[1] : this.point((a.id + 1) % 5);
         else if (a.track > m.elapsed) goal = a.memory;
         else if (!a.side) {
           const route = this.attackPaths[a.id];
@@ -7955,7 +9762,7 @@ globalThis.FL = globalThis.FL || {};
             [6, 8, 9],
             [5, 9, 6],
           ][a.id % 5];
-          goal = this.point(patrol[(a.patrol + 2) % 3]);
+          goal = a.id === 9 ? m.sites[1] : this.point(patrol[(a.patrol + 2) % 3]);
         }
         this.move(a, goal, dt, a.side ? 1.6 : runner ? 3.25 : 2.35);
         if (distance(a, goal) < 0.42) a.yaw += dt * 0.86;
@@ -7974,7 +9781,8 @@ globalThis.FL = globalThis.FL || {};
 'use strict';
 (() => {
   const { clamp, distance, bounds, trace, along, damagePanel, reinforce } = FL;
-  const site = { x: 1.45, y: 0.68, z: -0.68 };
+  const site = { x: 1.45, y: 0.68, z: -0.68, name: 'A' };
+  const annex = { x: -8.72, y: 0.68, z: -1.54, name: 'B' };
   const spawns = [
     [-3.8, 10.8, -0.714],
     [1.95, 11.52, 0],
@@ -7983,7 +9791,7 @@ globalThis.FL = globalThis.FL || {};
     [12, 8.55, 0.2],
     [-0.86, 2.32, 1.11],
     [2.2, -2, Math.PI],
-    [5.12, 2.32, -1.3],
+    [5.75, 2.32, -1.3],
     [0.39, -0.69, 1.52],
     [4.85, -1.61, 0.1],
   ];
@@ -8048,30 +9856,38 @@ globalThis.FL = globalThis.FL || {};
       this.slide(dt, this.y + 0.27, this.y);
       this.view = { x: this.x, y: this.y + 0.205, z: this.z, roll: -r * 0.032 };
       this.stride += Math.hypot(this.vx, this.vz) * dt * 7;
-      const dir = FL.vec(this.view, site);
-      const forward = FL.facing(this.yaw, this.pitch);
-      const range = Math.hypot(this.x - site.x, this.view.y - site.y, this.z - site.z);
-      if (
-        !match.found &&
-        range < 9 &&
-        dir.x * forward.x + dir.z * forward.z + dir.y * forward.y > 0.55 &&
-        !FL.pick(this.solids, this.view, dir, range - 0.1)
-      ) {
-        match.found = true;
-        match.notify('Site A located  /  Unit 01');
-        match.emit('scan', {});
+      for (const site of match.sites) {
+        const dir = FL.vec(this.view, site);
+        const forward = FL.facing(this.yaw, this.pitch);
+        const range = Math.hypot(this.x - site.x, this.view.y - site.y, this.z - site.z);
+        if (
+          !(match.online ? match.scanned : match.found) &&
+          range < 9 &&
+          dir.x * forward.x + dir.z * forward.z + dir.y * forward.y > 0.55 &&
+          !FL.pick(this.solids, this.view, dir, range - 0.1)
+        ) {
+          match.scanned = match.found = true;
+          match.notify('Site ' + site.name + ' located  /  Objectives marked');
+          match.emit('scan', {});
+        }
       }
     }
   }
   class Match {
-    constructor(layout, opId, emit = () => {}, practice = false) {
+    constructor(layout, opId, emit = () => {}, practice = false, room = null) {
       this.layout = layout;
       this.emit = emit;
       this.practice = practice;
       this.revision = 0;
       this.items = [];
       this.units = [];
-      this.site = { ...site };
+      this.sites = [{ ...site }, { ...annex, ...layout.siteB }];
+      this.site = this.sites[0];
+      this.pings = [null, null];
+      this.carrier = 0;
+      this.dropped = null;
+      this.cameraFeed = null;
+      this.cameraIndex = 0;
       this.phase = practice ? 'range' : 'prep';
       this.time = practice ? Infinity : 30;
       this.elapsed = 0;
@@ -8087,11 +9903,16 @@ globalThis.FL = globalThis.FL || {};
         .map((o) => ({ ...o, ...gate(o) }));
       this.panels = layout.solids.filter((b) => b.breakable && !b.parent);
       for (let id = 0; id < 10; id++) {
-        const human = id === this.side * 5;
+        if (room && room.roster[id] === null) continue;
+        const human = room ? id === room.host : id === this.side * 5;
         if (practice && !human) continue;
         const side = id < 5 ? 0 : 1;
-        const role = human ? opId : side * 3 + (((id % 5) + (this.side === side ? opId : 0)) % 3);
-        const u = new FL.Unit(layout, id, role, spawns[practice ? 0 : id], !human);
+        const role = room
+          ? room.roster[id]
+          : human
+            ? opId
+            : side * 3 + (((id % 5) + (this.side === side ? opId : 0)) % 3);
+        const u = new FL.Unit(layout, id, role, spawns[practice ? 0 : id], !room && !human);
         if (human) {
           this.player = u;
           this.focus = u;
@@ -8099,20 +9920,100 @@ globalThis.FL = globalThis.FL || {};
         }
         this.units.push(u);
       }
+      this.bySlot = Array(10).fill(null);
+      for (const u of this.units) this.bySlot[u.id] = u;
+      if (this.side) this.carrier = 1;
       if (!practice && !this.side) this.scout = new Scout(layout);
       this.ai = new FL.Squad(this);
     }
     get control() {
-      return this.scout || this.player;
+      return this.cameraFeed || this.scout || this.player;
     }
     get view() {
-      return this.scout || this.focus;
+      return this.cameraFeed || this.scout || this.focus;
+    }
+    observe(cycle = false) {
+      if (!this.player.hp || this.phase === 'prep' || this.phase === 'end') return;
+      const a = this.player;
+      a.release();
+      this.cameraFeed?.release();
+      if (this.cameraFeed && !cycle) {
+        this.cameraFeed = null;
+        return;
+      }
+      const placed = this.items.filter(
+        (i) => i.active && i.kind === 'camera' && i.owner.side === a.side && i.paused <= this.elapsed
+      );
+      if (!a.side && (!placed.length || a.rover || (cycle && this.cameraFeed?.fixed))) {
+        if (!this.fieldDrone) {
+          this.fieldDrone = new Scout(this.layout);
+          Object.assign(this.fieldDrone, {
+            x: a.x,
+            z: a.z,
+            yaw: a.yaw,
+            pitch: 0,
+            view: { x: a.x, y: 0.205, z: a.z, roll: 0 },
+          });
+        }
+        this.cameraFeed = this.fieldDrone;
+        this.notify('Recon drone  /  5 to exit');
+      } else {
+        const feeds = [
+          [7.34, 3.45, 0.9],
+          [-10.56, -3.57, -2.32],
+          [9.93, -7.9, 0.86],
+          [2.65, -12.35, 2.64],
+        ];
+        if (!a.side) feeds.length = 0;
+        for (const i of placed) feeds.push([i.x, i.z, i.owner.yaw, i.y]);
+        if (cycle && this.cameraFeed) this.cameraIndex = (this.cameraIndex + 1) % feeds.length;
+        this.cameraIndex %= feeds.length;
+        const [x, z, yaw, height = 3.21] = feeds[this.cameraIndex],
+          f = new FL.Motion(this.layout);
+        Object.assign(f, { x, z, yaw, pitch: -0.4, fixed: true, view: { x, z, y: height, roll: 0 } });
+        this.cameraFeed = f;
+        this.notify('Camera ' + (this.cameraIndex + 1) + '  /  6 to switch  /  5 to exit');
+      }
+    }
+    updateFeed(dt) {
+      if (!this.player.hp) this.cameraFeed = null;
+      if (this.cameraFeed && !this.cameraFeed.fixed) this.cameraFeed.tick(dt, this);
+    }
+    pingAt(a, p) {
+      if (!p || this.elapsed < (a.nextPing || 0) || !a.hp) return;
+      a.nextPing = this.elapsed + 1;
+      this.pings[a.side] = {
+        x: clamp(p.x, -16, 16),
+        y: clamp(p.y, 0.2, 6),
+        z: clamp(p.z, -13, 13),
+        until: this.elapsed + 5,
+      };
+      this.emit('scan', {});
+    }
+    pingPoint() {
+      const f = this.control;
+      if (f.jammed) return null;
+      return trace(this.layout.solids, f.view, FL.facing(f.yaw, f.pitch), 28).point;
+    }
+    siteFor(a) {
+      return this.sites.find(
+        (s) =>
+          distance(a, s) < 1.6 &&
+          !FL.pick(
+            this.layout.solids,
+            a.origin(),
+            FL.vec(a.origin(), s),
+            Math.hypot(a.x - s.x, a.z - s.z, a.eye - s.y) - 0.05
+          )
+      );
     }
     notify(text) {
       this.emit('notice', { text });
     }
     jammed(p) {
-      return this.items.some((i) => i.active && i.kind === 'jammer' && distance(i, p) < 3.6);
+      return this.items.some(
+        (i) => i.active && i.paused <= this.elapsed && i.kind === 'jammer' && distance(i, p) < 3.6
+      );
     }
     place(a, kind, p, door = null, panel = null) {
       const item = {
@@ -8134,6 +10035,9 @@ globalThis.FL = globalThis.FL || {};
           kind === 'laser' ? 0.17 : 0.44
         ),
       };
+      item.paused = 0;
+      FL.buildDevice?.(this, item);
+      if (item.block) this.revision++;
       this.items.push(item);
       this.emit('device', { item });
       return item;
@@ -8159,9 +10063,26 @@ globalThis.FL = globalThis.FL || {};
       );
     }
     useGadget(a = this.player) {
-      if (a.hp <= 0 || this.scout || a.gadgetTime || a.reloadTime || a.use || this.phase === 'end') return;
+      if (
+        a.hp <= 0 ||
+        (this.phase === 'prep' && !a.side) ||
+        a.gadgetTime ||
+        a.reloadTime ||
+        a.use ||
+        this.phase === 'end'
+      )
+        return;
       if (!a.charges) {
         if (!a.bot) this.notify('No charges left');
+        return;
+      }
+      if (a.op.skill) {
+        if (a.rover && a === this.player && this.fieldDrone)
+          Object.assign(a.rover, { x: this.fieldDrone.x, y: this.fieldDrone.y + 0.13, z: this.fieldDrone.z });
+        if (FL.ability(this, a) !== true) return;
+        a.charges--;
+        a.gadgetTime = 1.25;
+        this.emit('equip', { a });
         return;
       }
       const id = a.op.id,
@@ -8172,6 +10093,10 @@ globalThis.FL = globalThis.FL || {};
       const fail = (text) => {
         if (!a.bot) this.notify(text);
       };
+      if (id === 2 && FL.blocked?.(this, a, hit.point)) {
+        a.charges--;
+        return;
+      }
       if (id < 3) {
         if (!b?.breakable)
           return fail(id === 2 ? 'Aim at a soft surface' : 'Move closer and face a breakable panel');
@@ -8217,10 +10142,10 @@ globalThis.FL = globalThis.FL || {};
       return true;
     }
     interaction(a = this.player) {
-      if (a.hp <= 0 || this.scout || this.phase === 'end') return null;
+      if (a.hp <= 0 || (this.phase === 'prep' && !a.side) || this.phase === 'end') return null;
       if (a.side === 1) {
-        if (this.planted && distance(a, this.site) < 1.65)
-          return { kind: 'disable', label: 'Disable defuser', duration: 4 };
+        if (this.planted && this.siteFor(a) === this.site)
+          return { kind: 'disable', label: 'Disable defuser', duration: 7.5 };
         const bag = this.items.find(
           (i) =>
             i.active &&
@@ -8239,12 +10164,14 @@ globalThis.FL = globalThis.FL || {};
         const wall = b?.parent || b;
         if (wall?.kind === 'drywall' && !wall.metal && a.plates > 0)
           return { kind: 'reinforce', label: 'Reinforce wall', duration: 2.15, object: wall };
-      } else if (this.phase === 'action' && !this.planted && this.inSite(a))
-        return { kind: 'plant', label: 'Plant defuser', duration: 3.2 };
+      } else if (this.phase === 'action' && !this.planted && this.carrier === a.id && this.inSite(a)) {
+        const object = this.siteFor(a);
+        return { kind: 'plant', label: 'Plant at ' + object.name, duration: 7.5, object };
+      }
       return null;
     }
     inSite(a) {
-      return distance(a, this.site) < 1.6 && a.x < 2.8 && a.x > -0.65;
+      return !!this.siteFor(a);
     }
     interact(a, task, dt) {
       if (!task) {
@@ -8254,7 +10181,8 @@ globalThis.FL = globalThis.FL || {};
       }
       if (a.task?.kind !== task.kind || a.task?.object !== task.object) {
         a.use = 0;
-        if (a.bot && task.kind === 'plant' && a.side === this.side) this.notify('Teammate planting at A');
+        if (a.bot && task.kind === 'plant' && a.side === this.side)
+          this.notify('Teammate planting at ' + task.object.name);
         if (a.bot && task.kind === 'disable' && a.side === this.side)
           this.notify('Teammate disabling defuser');
       }
@@ -8270,11 +10198,12 @@ globalThis.FL = globalThis.FL || {};
         if (task.kind === 'armor') this.armor(a, task.object);
         if (task.kind === 'plant' && !this.planted) {
           this.planted = true;
-          this.time = 35;
+          this.site = task.object;
+          this.time = 45;
           this.phase = 'linked';
           this.age = 0;
           this.emit('scan', {});
-          this.notify('Defuser active  /  35 seconds');
+          this.notify('Defuser active at ' + this.site.name + '  /  45 seconds');
         }
         if (task.kind === 'disable' && this.planted) this.end(1, 'Defuser disabled');
         a.use = 0;
@@ -8291,6 +10220,11 @@ globalThis.FL = globalThis.FL || {};
       if (!v.hp) {
         attacker.kills++;
         v.release();
+        if (v === this.player) this.cameraFeed = null;
+        if (!this.planted && v.id === this.carrier) {
+          this.dropped = { x: v.x, z: v.z, y: 0.18 };
+          this.carrier = -1;
+        }
         v.task = null;
         v.use = 0;
         this.emit('kill', { v, attacker, method });
@@ -8325,28 +10259,44 @@ globalThis.FL = globalThis.FL || {};
       this.time = 150;
       this.found = true;
       this.emit('scan', {});
-      this.notify(this.side ? 'Defend site A' : 'Plant at A or eliminate all defenders');
+      this.notify(this.side ? 'Defend A and B' : 'Plant at A or B, or eliminate all defenders');
     }
-    command(code) {
+    command(code, a = this.player, scout = this.scout) {
       if (this.phase === 'end') return;
+      if (code === 'KeyZ' && a === this.player) {
+        this.pingAt(a, this.pingPoint());
+        return;
+      }
+      if ((code === 'Digit5' || code === 'Digit6') && a === this.player) {
+        this.observe(code === 'Digit6');
+        return;
+      }
+      if (this.cameraFeed && a === this.player) {
+        if (code === 'KeyG' && a.rover && !this.cameraFeed.jammed) this.useGadget(a);
+        if (code === 'Space' && !this.cameraFeed.fixed) this.cameraFeed.jump = true;
+        return;
+      }
       if (code === 'Enter' && this.phase === 'prep') {
         this.action();
         return;
       }
-      if (this.scout) {
-        if (code === 'Space') this.scout.jump = true;
+      if (scout) {
+        if (code === 'Space') scout.jump = true;
         return;
       }
-      const a = this.player;
       if (!a.hp) {
-        if (code === 'Space') this.spectate();
+        if (a === this.player && code === 'Space') this.spectate();
         return;
       }
       if (code === 'KeyC' || code.startsWith('Control')) {
         if (!a.toggle(code === 'KeyC' ? 'crouch' : 'prone')) this.notify('Low clearance');
       }
       if (code === 'KeyR' && a.reload()) this.emit('reload', { a });
-      if (code === 'KeyG') this.useGadget();
+      if (code === 'Space') a.tryVault();
+      if (code === 'KeyG') this.useGadget(a);
+      if (code === 'Secondary' && a.sensors > 0 && !a.gadgetTime) {
+        FL.utility(this, a);
+      }
       if (code === 'KeyV') {
         const o = a.origin(),
           d = a.direction(),
@@ -8363,8 +10313,37 @@ globalThis.FL = globalThis.FL || {};
       }
     }
     tickDevices(dt) {
+      for (const p of this.pings)
+        if (p && p.track != null && p.until > this.elapsed) {
+          const t = this.bySlot[p.track];
+          if (t?.hp && !t.cloak) {
+            p.x = t.x;
+            p.z = t.z;
+            p.y = t.eye;
+          }
+        }
       for (const item of this.items) {
-        if (!item.active) continue;
+        FL.devices?.(this, item, dt);
+        if (!item.active || this.elapsed < item.paused) continue;
+        if (item.kind === 'sensor' && this.phase !== 'prep' && this.elapsed >= (item.next || 0)) {
+          item.next = this.elapsed + 0.4;
+          const enemy = this.units.find(
+            (a) =>
+              a.hp &&
+              a.side !== item.owner.side &&
+              distance(a, item) < 3.2 &&
+              !FL.pick(
+                this.layout.solids,
+                item,
+                FL.vec(item, a.origin()),
+                Math.hypot(a.x - item.x, a.eye - item.y, a.z - item.z)
+              )
+          );
+          if (enemy) {
+            this.pingAt(item.owner, enemy);
+            item.active = false;
+          }
+        }
         if (item.kind === 'charge') {
           if (item.panel.gone) {
             item.active = false;
@@ -8388,10 +10367,27 @@ globalThis.FL = globalThis.FL || {};
             if ((o.axis === 'x' ? x : z) < o.width / 2 && (o.axis === 'x' ? z : x) < 0.24) {
               item.active = false;
               this.emit('burst', { point: item });
-              this.hurt(a, 78, item.owner, 'Tripwire');
+              if (item.effect === 'trip') {
+                a.slow = 6;
+                FL.markTeam?.(this, item.owner.side, a);
+              }
+              this.hurt(a, item.effect === 'trip' ? 45 : 78, item.owner, 'Tripwire');
               break;
             }
           }
+        }
+      }
+    }
+    moveHuman(a, dt, bob) {
+      if (a.hp) {
+        a.ads = FL.damp(a.ads, Number(a.keys.has('Aim') && !a.reloadTime && !a.use), 17, dt);
+        a.step(dt, bob);
+        const task = a.keys.has('KeyF') && !a.reloadTime ? this.interaction(a) : null;
+        this.interact(a, task, dt);
+        if (a.keys.has('Fire') && !task) FL.shoot(this, a);
+        if (a.wave > 0.33 && !a.strideTime && !a.quiet && !a.cloak) {
+          this.emit('foot', { a });
+          a.strideTime = a.sprinting ? 0.24 : a.mode === 'stand' ? 0.36 : 0.56;
         }
       }
     }
@@ -8404,20 +10400,21 @@ globalThis.FL = globalThis.FL || {};
         if (this.phase === 'prep') this.action();
         else return this.end(this.planted ? 0 : 1, this.planted ? 'Site secured' : 'Time expired');
       }
+      this.updateFeed(dt);
+      if (this.dropped) {
+        const runner = this.units.find((u) => !u.side && u.hp && distance(u, this.dropped) < 0.95);
+        if (runner) {
+          this.carrier = runner.id;
+          this.dropped = null;
+          this.emit('scan', {});
+        }
+      }
       if (this.scout) this.scout.tick(dt, this);
       const a = this.player;
       for (const u of this.units) if (u.hp) u.tick(dt);
-      if (!this.scout && a.hp) {
-        a.ads = FL.damp(a.ads, Number(a.keys.has('Aim') && !a.reloadTime && !a.use), 17, dt);
-        a.step(dt, bob);
-        const task = a.keys.has('KeyF') && !a.reloadTime ? this.interaction(a) : null;
-        this.interact(a, task, dt);
-        if (a.keys.has('Fire') && !task) FL.shoot(this, a);
-        if (a.wave > 0.33 && !a.strideTime) {
-          this.emit('foot', { a });
-          a.strideTime = a.sprinting ? 0.24 : a.mode === 'stand' ? 0.36 : 0.56;
-        }
-      }
+      if (!this.scout && !this.cameraFeed) this.moveHuman(a, dt, bob);
+      else if (this.cameraFeed) this.interact(a, null, dt);
+      if (this.remoteStep) this.remoteStep(dt, bob);
       if (!this.practice) this.ai.tick(dt);
       this.tickDevices(dt);
       if (!this.focus.hp && this.player.hp === 0) this.spectate();
@@ -8440,7 +10437,9 @@ globalThis.FL = globalThis.FL || {};
       grey = 0x344453;
     const mats = {
       mats: {
-        shell: new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.22, roughness: 0.51 }),
+        shell: FL.fast
+          ? new T.MeshBasicMaterial({ vertexColors: true })
+          : new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.22, roughness: 0.51 }),
         glow: new T.MeshBasicMaterial({ vertexColors: true }),
       },
     };
@@ -8461,6 +10460,15 @@ globalThis.FL = globalThis.FL || {};
     function pulse(op, held) {
       const accent = op.color;
       return build((b, c, e) => {
+        if (op.gun === 1) b(rim, 0, -0.069, -0.235, 0.096, 0.064, 0.192);
+        if (op.gun === 2) c(black, 0, 0.025, -0.231, 0.071, 0.202, 0.071, 0, Math.PI / 2);
+        if (op.gun === 3) c(ink, 0, 0, -0.55, 0.052, 0.355, 0.052, 0, Math.PI / 2);
+        if (op.gun === 4) b(grey, 0, -0.116, -0.065, 0.203, 0.19, 0.18);
+        if (op.scope) {
+          for (const x of [-1, 1])
+            b(grey, x * 0.053, 0.16, -0.045, 0.024, 0.118, op.scope === 1 ? 0.17 : 0.25);
+          b(grey, 0, 0.212, -0.045, 0.114, 0.018, op.scope === 1 ? 0.17 : 0.25);
+        }
         const top = op.side ? 0x8497a2 : 0x64717a;
         b(ink, 0, 0, 0, 0.095, 0.123, 0.565);
         b(black, 0, -0.016, 0.133, 0.111, 0.107, 0.224);
@@ -8515,7 +10523,7 @@ globalThis.FL = globalThis.FL || {};
       const root = new T.Group(),
         torso = add(root, new T.Group(), 0, 0.88, 0),
         accent = op.color;
-      const armor = op.side ? 0x526777 : 0x655d53;
+      const armor = [0x806846, 0x636e58, 0x675a52, 0x405661, 0x39496a, 0x566679][op.id % 6];
       add(
         torso,
         build((b, c, e) => {
@@ -8579,6 +10587,30 @@ globalThis.FL = globalThis.FL || {};
                 -0.78
               );
           }
+          // Stitched load-bearing harness, belt fittings and individual equipment silhouettes.
+          for (const s of [-1, 1]) {
+            b(black, 0.138 * s, 0.385, 0.307, 0.033, 0.37, 0.019, 0, 0, s * 0.085);
+            for (let j = 0; j < 5; j++) b(rim, 0.137 * s, 0.269 + j * 0.059, 0.322, 0.048, 0.009, 0.011);
+            b(grey, 0.224 * s, 0.414, 0.132, 0.081, 0.276, 0.126, 0, -0.09);
+            for (let j = 0; j < 3; j++) b(ink, 0.258 * s, 0.36 + j * 0.044, 0.135, 0.031, 0.021, 0.141);
+            b(black, 0.326 * s, 0.54, 0.004, 0.139, 0.102, 0.195, 0, 0.08, s * 0.21);
+            b(armor, 0.33 * s, 0.554, -0.005, 0.127, 0.098, 0.167, 0, 0.08, s * 0.21);
+          }
+          if (op.id === 0) {
+            c(ink, -0.258, 0.36, 0.289, 0.046, 0.88, 0.046, 0, 0, -0.31);
+            b(rim, -0.145, 0.754, 0.287, 0.313, 0.131, 0.119, 0, 0, -0.31);
+            b(accent, -0.252, 0.792, 0.289, 0.029, 0.143, 0.13, 0, 0, -0.31);
+          } else if (op.id === 2 || op.id === 5) {
+            for (const s of [-1, 1]) {
+              c(grey, s * 0.155, 0.394, 0.296, 0.115, 0.52, 0.115);
+              c(accent, s * 0.155, 0.589, 0.296, 0.117, 0.026, 0.117);
+              c(ink, s * 0.155, 0.678, 0.296, 0.079, 0.055, 0.079);
+            }
+          } else {
+            b(ink, 0, 0.52, 0.306, 0.261, 0.212, 0.098);
+            for (let j = 0; j < 4; j++)
+              b(j === 1 ? accent : rim, 0, 0.464 + j * 0.036, 0.363, 0.19, 0.014, 0.016);
+          }
           if (op.id === 3 || op.id === 1) {
             for (let s of [-1, 1]) {
               c(black, s * 0.192, 0.711, 0.21, 0.022, 0.568, 0.022);
@@ -8613,6 +10645,26 @@ globalThis.FL = globalThis.FL || {};
           if (op.id === 2 || op.id === 4)
             for (let k = -1; k <= 1; k++)
               c(k ? black : accent, k * 0.076, 0.124, -0.206, 0.058, 0.075, 0.058, 0, Math.PI / 2);
+          for (const s of [-1, 1]) {
+            c(black, s * 0.096, -0.105, -0.185, 0.068, 0.067, 0.068, 0, Math.PI / 2);
+            c(rim, s * 0.096, -0.105, -0.221, 0.051, 0.011, 0.051, 0, Math.PI / 2);
+            c(ink, s * 0.096, -0.105, -0.228, 0.037, 0.012, 0.037, 0, Math.PI / 2);
+            b(ink, s * 0.166, 0.091, 0.013, 0.061, 0.045, 0.214);
+            b(rim, s * 0.184, 0.101, -0.003, 0.017, 0.021, 0.146);
+            for (let j = 0; j < 3; j++) b(black, s * (0.064 + j * 0.026), 0.155, 0.019, 0.01, 0.036, 0.131);
+          }
+          b(light, -0.081, 0.039, -0.218, 0.081, 0.007, 0.006, 0, 0, 0.08);
+          if (op.id === 1 || op.id === 3) b(rim, 0, 0.12, -0.156, 0.33, 0.021, 0.118, 0.0, 0.13);
+          if (op.id >= 6) {
+            const style = op.id % 7;
+            if (style < 3) b(armor, 0, 0.105, -0.18, 0.32, 0.025, 0.19);
+            if (style === 1 || style === 4) c(ink, 0, 0.2, 0, 0.21, 0.071, 0.225);
+            for (let k = 0; k < 1 + (op.id % 4); k++)
+              b(accent, -0.079 + k * 0.045, 0.145, -0.123, 0.021, 0.06, 0.13);
+            if (style > 3)
+              for (const sign of [-1, 1])
+                c(black, sign * 0.112, 0.011, -0.195, 0.09, 0.067, 0.09, 0, Math.PI / 2);
+          }
           if (op.id === 0) b(accent, 0, 0.162, 0, 0.05, 0.066, 0.32);
         }),
         0,
@@ -8631,6 +10683,10 @@ globalThis.FL = globalThis.FL || {};
             b(ink, 0, -0.386, 0, 0.194, 0.16, 0.217);
             b(rim, 0, -0.387, -0.106, 0.158, 0.146, 0.08);
             c(ink, 0, -0.604, 0, 0.164, 0.358, 0.178);
+            b(armor, s * 0.096, -0.183, 0.02, 0.086, 0.142, 0.164);
+            for (let i = 0; i < 3; i++)
+              b(black, 0, -0.696 - i * 0.039, -0.11, 0.124, 0.015, 0.071, 0, 0.22, s * 0.08);
+            b(black, 0, -0.859, -0.044, 0.194, 0.048, 0.31);
             b(black, 0, -0.791, -0.039, 0.184, 0.186, 0.296);
             b(grey, 0, -0.71, -0.028, 0.189, 0.046, 0.23);
           }),
@@ -8645,7 +10701,23 @@ globalThis.FL = globalThis.FL || {};
     }
     function device(item) {
       return build((b, c, e) => {
-        if (item.kind === 'laser') {
+        if (item.block) {
+          const w = item.door.width,
+            h = item.y * 2;
+          for (const s of [-1, 1]) {
+            b(ink, s * (w / 2 - 0.052), 0, 0, 0.104, h, 0.14);
+            b(rim, 0, s * (h / 2 - 0.06), 0, w, 0.12, 0.14);
+          }
+          if (item.kind !== 'panel') b(grey, 0, 0, 0, w - 0.08, h - 0.14, 0.088);
+          for (const s of [-1, 1]) e(item.owner.op.color, 0, 0.31 * h * s, 0, w, 0.033, 0.144);
+        } else if (item.kind === 'camera') {
+          c(black, 0, 0, 0, 0.23, 0.15, 0.23);
+          e(0xff6050, 0, 0, 0.113, 0.047, 0.037, 0.035);
+        } else if (item.kind === 'sensor') {
+          c(ink, 0, 0, 0, 0.32, 0.14, 0.32);
+          c(rim, 0, 0.067, 0, 0.27, 0.034, 0.27);
+          e(item.owner.side ? 0x68caff : 0xff8351, 0, 0.088, 0, 0.16, 0.02, 0.05);
+        } else if (item.kind === 'laser') {
           const w = item.door.width - 0.17;
           b(black, 0, 0, 0, 0.135, 0.191, 0.153);
           e(0xff4237, w / 2, 0, 0, w, 0.014, 0.013);
@@ -8757,6 +10829,11 @@ globalThis.FL = globalThis.FL || {};
       new T.MeshBasicMaterial({ color: 0xffad39, side: T.DoubleSide })
     );
     ring.rotation.x = -Math.PI / 2;
+    const ringB = ring.clone(),
+      siteB = site.clone(),
+      drop = beacon.clone();
+    ringB.material = ring.material.clone();
+    ringB.material.color.setHex(0x6ddffa);
     const glow = new T.Mesh(new T.OctahedronGeometry(0.073), new T.MeshBasicMaterial({ color: 0xffbd55 }));
     hands.add(glow);
     const stamp = new T.CircleGeometry(0.042, 10),
@@ -8781,8 +10858,18 @@ globalThis.FL = globalThis.FL || {};
     });
     hands.add(hammer);
     function clear() {
-      for (const mesh of inventory.values()) mesh.traverse((n) => n.geometry?.dispose());
+      for (const mesh of inventory.values())
+        if (!mesh.userData.shared)
+          mesh.traverse((n) => {
+            n.geometry?.dispose();
+            if (n.userData.special) n.material?.dispose();
+          });
       inventory.clear();
+      for (const g of actors.values()) {
+        g.userData.shield.traverse((n) => n.geometry?.dispose());
+        g.userData.heat.geometry.dispose();
+        g.userData.heat.material.dispose();
+      }
       actors.clear();
       propShadow.clear();
       decals.length = 0;
@@ -8794,16 +10881,18 @@ globalThis.FL = globalThis.FL || {};
       view = null;
     }
     function outfit(op) {
-      if (!viewCache.has(op.id)) viewCache.set(op.id, kit.pulse(op, true));
-      const next = viewCache.get(op.id);
+      const key = [op.id, op.gun, op.scope].join('-');
+      if (!viewCache.has(key)) viewCache.set(key, kit.pulse(op, true));
+      const next = viewCache.get(key);
       if (next === view) return;
       if (view) hands.remove(view);
       view = next;
       hands.add(view);
     }
     function actor(op) {
-      if (!opCache.has(op.id)) opCache.set(op.id, kit.unit(op));
-      const source = opCache.get(op.id);
+      const key = [op.id, op.gun, op.scope].join('-');
+      if (!opCache.has(key)) opCache.set(key, kit.unit(op));
+      const source = opCache.get(key);
       // Clone meshes while keeping role-specific geometry shared.
       const g = new T.Group(),
         torso = source.children[0].clone(),
@@ -8816,6 +10905,24 @@ globalThis.FL = globalThis.FL || {};
       clear();
       for (const a of m.units) {
         const g = actor(a.op);
+        const shield = kit.build((b, c, e) => {
+          b(0x2a3542, 0, 0, 0, 0.755, 1.03, 0.107);
+          b(0x354851, 0, 0.41, 0, 0.755, 0.25, 0.15);
+          e(a.op.color, 0, 0.372, -0.08, 0.45, 0.035, 0.03);
+        });
+        shield.position.set(0, 1.04, -0.6);
+        shield.visible = false;
+        g.add(shield);
+        g.userData.shield = shield;
+        const heat = new T.Mesh(
+          new T.SphereGeometry(0.31, 8, 6),
+          new T.MeshBasicMaterial({ color: 0xffd74d })
+        );
+        heat.position.y = 1.21;
+        heat.scale.y = 2;
+        heat.visible = false;
+        g.add(heat);
+        g.userData.heat = heat;
         actors.set(a, g);
         space.add(g);
         const shade = shadow.clone();
@@ -8823,7 +10930,9 @@ globalThis.FL = globalThis.FL || {};
         propShadow.set(a, shade);
       }
       if (!m.practice) {
-        space.add(site, ring, beacon);
+        space.add(site, ring, beacon, siteB, ringB, drop);
+        siteB.position.set(m.sites[1].x, 0, m.sites[1].z);
+        ringB.position.set(m.sites[1].x, 0.021, m.sites[1].z);
         site.position.set(m.site.x, 0, m.site.z);
         ring.position.set(m.site.x, 0.021, m.site.z);
         beacon.position.set(m.site.x - 0.45, 0.018, m.site.z + 0.38);
@@ -8832,8 +10941,39 @@ globalThis.FL = globalThis.FL || {};
     }
     function event(name, data, m) {
       if (name === 'device') {
-        const i = data.item,
-          mesh = kit.device(i);
+        const i = data.item;
+        let mesh;
+        if (['decoy', 'shell'].includes(i.kind)) {
+          mesh = actor(i.owner.op);
+          mesh.userData.shared = true;
+        } else if (
+          ['gas', 'fire', 'smoke', 'swarm', 'blind', 'freeze', 'spikes', 'coil', 'alarm'].includes(i.kind)
+        ) {
+          const colors = {
+            smoke: 0x85909b,
+            fire: 0xff622e,
+            gas: 0xb7d855,
+            swarm: 0xffc344,
+            blind: 0x7a4abb,
+            freeze: 0x4db6e3,
+            spikes: 0xbbc3cc,
+            coil: 0x53ffef,
+            alarm: 0xffda7b,
+          };
+          const mist = i.kind === 'smoke';
+          mesh = new T.Mesh(
+            new T.SphereGeometry(mist ? 2.7 : 2.35, 16, 10),
+            new T.MeshBasicMaterial({
+              color: colors[i.kind],
+              transparent: true,
+              opacity: mist ? 0.97 : 0.36,
+              side: T.DoubleSide,
+              depthWrite: false,
+            })
+          );
+          mesh.userData.special = true;
+          mesh.scale.y = mist ? 1 : i.kind === 'gas' ? 0.58 : i.kind === 'fire' ? 0.32 : 0.043;
+        } else mesh = kit.device(i);
         mesh.position.set(i.x, i.y, i.z);
         if (i.door?.axis === 'z' || i.panel?.axis === 'z') mesh.rotation.y = -Math.PI / 2;
         space.add(mesh);
@@ -8892,7 +11032,7 @@ globalThis.FL = globalThis.FL || {};
       lens.aspect = camera.aspect;
       lens.updateProjectionMatrix();
       lens.position.set(0, 1.325, 1.91);
-      studio.position.x = lens.aspect * 0.29;
+      studio.position.x = lens.aspect * 0.35;
       studio.rotation.y = 2.68 + 0.13 * Math.sin(t * 0.49);
       studio.position.y = 0.007 * Math.sin(t * 2);
       select.userData.head.rotation.y = 0.08 * Math.sin(t * 0.73);
@@ -8912,26 +11052,43 @@ globalThis.FL = globalThis.FL || {};
       }
       const focus = m.view;
       beacon.visible = m.planted;
+      if (m.planted) beacon.position.set(m.site.x - 0.45, 0.018, m.site.z + 0.38);
+      drop.visible = !!m.dropped;
+      if (m.dropped) drop.position.set(m.dropped.x, 0.025, m.dropped.z);
+      ring.visible = !m.planted || m.site === m.sites[0];
+      ringB.visible = !m.planted || m.site === m.sites[1];
       for (const [a, g] of actors) {
         const u = g.userData,
           walk = a.wave * Math.sin(a.stride);
-        g.visible = focus !== a && (!m.scout || FL.distance(focus, a) > 0.53);
+        g.visible = focus !== a && (!(m.scout || m.cameraFeed) || (!a.cloak && FL.distance(focus, a) > 0.53));
+        u.shield.visible = !!a.guard && a.hp > 0;
+        u.heat.visible = !!focus.thermal && focus.ads > 0.35 && focus.side !== a.side && a.hp > 0;
         g.rotation.y = a.yaw;
         g.position.set(a.x, 0, a.z);
         const shade = propShadow.get(a);
         shade.visible = g.visible;
         shade.position.set(a.x, 0.024, a.z);
-        g.scale.y = a.eye / 1.66;
+        const low = FL.clamp((1.1 - a.eye) / 0.7, 0, 1);
+        g.scale.y = Math.max(0.56, a.eye / 1.66);
         if (!a.hp) g.scale.y = 0.102;
+        u.torso.rotation.x = -low * 1.29;
         u.torso.rotation.z = a.view.roll;
-        u.head.rotation.x = a.pitch;
-        u.legs[0].rotation.x = walk * 0.53;
-        u.legs[1].rotation.x = -walk * 0.53;
-        u.torso.position.y = 0.88 + Math.abs(walk) * 0.045;
+        u.head.rotation.x = a.pitch + low * 1.12;
+        u.legs[0].rotation.x = walk * 0.53 - low * 1.37;
+        u.legs[1].rotation.x = -walk * 0.53 - low * 1.37;
+        u.torso.position.y = 0.88 + Math.abs(walk) * 0.045 - low * 0.445;
+        u.torso.position.z = low * 0.54;
+        for (const leg of u.legs) {
+          leg.position.y = 0.895 - low * 0.468;
+          leg.position.z = low * 0.54;
+        }
         u.held.rotation.y = a.target?.hp ? -0.33 : -0.79;
-        u.held.rotation.x = a.reloadTime ? -0.64 : -0.06 + a.kick * 0.13;
+        u.held.rotation.x = (a.reloadTime ? -0.64 : -0.06 + a.kick * 0.13) + low * 1.13;
       }
-      for (const [item, g] of inventory) g.visible = item.active;
+      for (const [item, g] of inventory) {
+        g.visible = item.active && !(item.kind === 'smoke' && focus.thermal);
+        if (g.userData.special && item.kind === 'fire') g.scale.y = 0.28 + Math.sin(t * 14) * 0.041;
+      }
       for (const decal of decals) if (decal.userData.box && !decal.userData.box.active) decal.visible = false;
       for (let i = lines.length - 1; i >= 0; i--) {
         const line = lines[i],
@@ -8950,8 +11107,8 @@ globalThis.FL = globalThis.FL || {};
       renderer.clearDepth();
       pov.aspect = camera.aspect;
       pov.updateProjectionMatrix();
-      const scout = !!m.scout;
-      wheel.visible = scout;
+      const scout = !!(m.scout || m.cameraFeed);
+      wheel.visible = scout && !focus.fixed;
       if (scout) {
         wheel.rotation.z = Math.sin(focus.stride) * 0.018;
         wheel.position.y = -0.025;
@@ -8995,7 +11152,17 @@ globalThis.FL = globalThis.FL || {};
       }
       renderer.render(hands, pov);
     }
-    return { start, clear, event, preview, render };
+    return {
+      start,
+      clear,
+      event,
+      preview,
+      render,
+      setWorld(scene) {
+        world = scene;
+        world.add(space);
+      },
+    };
   }
   FL.visuals = visuals;
 })();
@@ -9071,6 +11238,11 @@ globalThis.FL = globalThis.FL || {};
       if (a && a !== f) {
         const r = FL.distance(a, f);
         v = 1 / (1 + r * 0.36);
+        if (r > 1.1 && f.view) {
+          const target = a.view || { x: a.x, y: a.y ?? 1, z: a.z };
+          const barrier = FL.pick(m.layout.solids, f.view, FL.vec(f.view, target), r - 0.1);
+          if (barrier) v *= barrier.breakable && !barrier.metal ? 0.56 : 0.23;
+        }
         p = FL.clamp(((a.x - f.x) * Math.cos(f.yaw) - (a.z - f.z) * Math.sin(f.yaw)) / (r + 0.002), -1, 1);
       }
       const play = (shape, start, end, len, vol, delay = 0) =>
@@ -9135,6 +11307,290 @@ globalThis.FL = globalThis.FL || {};
 'use strict';
 (() => {
   const $ = (id) => document.getElementById(id);
+  const titles = ['Locations', 'Operators', 'Loadout', 'Ready'];
+  const spawns = [
+    [
+      [-3.8, 10.8, -0.714],
+      [-8.1, 11.5, 0],
+      [12, 8.55, 0.2],
+    ],
+    [
+      [-0.86, 2.32, 1.11],
+      [2.2, -2, Math.PI],
+      [5.75, 2.32, -1.3],
+    ],
+  ];
+  const spawnNames = [
+    ['South entry', 'West aisle', 'East service'],
+    ['West door', 'Control room', 'East door'],
+  ];
+  const options = [
+    'Detect a crossing and ping an opponent.',
+    'Restore 34 health to yourself.',
+    'Pause nearby enemy gear for eight seconds.',
+    'Break soft cover within three metres.',
+  ];
+  function spawn(u, choice, m) {
+    if (!choice) return;
+    const [x, z, yaw] = spawns[u.side][choice - 1];
+    u.yaw = yaw;
+    const avoid = m.units.filter((a) => a !== u && (a.bot || a.spawned));
+    for (let i = 0; i < 65; i++) {
+      const theta = i * 2.4,
+        r = i === 0 ? 0 : 0.69 + 0.17 * Math.sqrt(i);
+      u.x = x + Math.cos(theta) * r;
+      u.z = z + Math.sin(theta) * r;
+      if (u.canStand(1.83) && avoid.every((a) => FL.distance(u, a) > 0.66)) break;
+    }
+    u.spawned = true;
+    u.step(0);
+  }
+  function plan() {
+    const map = FL.createLayout(+$('arena').value),
+      canvas = $('mapPreview'),
+      c = canvas.getContext('2d');
+    c.fillStyle = '#121e27';
+    c.fillRect(0, 0, 960, 780);
+    c.save();
+    c.translate(480, 390);
+    c.scale(27, 27);
+    c.fillStyle = '#233643';
+    c.fillRect(-16, -13, 32, 26);
+    for (let i = -16; i <= 16; i++) {
+      c.fillStyle = '#ffffff0c';
+      c.fillRect(i, -13, 0.027, 26);
+      c.fillRect(-16, i, 32, 0.027);
+    }
+    for (const b of map.solids) {
+      if (b.kind === 'lintel') continue;
+      c.fillStyle = { case: '#556873', drywall: '#ffca5b', boards: '#d67f56' }[b.kind] || '#a6b7c3';
+      c.fillRect(b.x0, b.z0, Math.max(0.22, b.w), Math.max(0.22, b.d));
+    }
+    c.restore();
+    c.textAlign = 'center';
+    c.font = '25px Plex';
+    for (const [name, x, z] of [
+      ['SOUTH ENTRY', 0, 12.4],
+      ['SERVICE', 13, 1],
+      ['WEST', -13, 1],
+      ['NORTH', 0, -11.6],
+    ]) {
+      c.fillStyle = '#a2afba';
+      c.fillText(name, 480 + x * 27, 390 + z * 27);
+    }
+    function dot(x, z, label, color) {
+      c.fillStyle = color;
+      c.beginPath();
+      c.arc(480 + x * 27, 390 + z * 27, 23, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#0c1822';
+      c.font = '700 28px Barlow';
+      c.fillText(label, 480 + x * 27, 399 + z * 27);
+    }
+    dot(1.45, -0.68, 'A', '#ffbf53');
+    dot(map.siteB.x, map.siteB.z, 'B', '#ffbf53');
+    const [x, z] = spawns[FL.roster[state.id].side][state.spawn - 1];
+    dot(x, z, 'S', '#5bffe2');
+  }
+  let state;
+  const btn = (label, fn, active) => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.onclick = fn;
+    b.classList.toggle('selected', active);
+    b.setAttribute('aria-pressed', String(active));
+    return b;
+  };
+  function setup({ pick, commit }) {
+    const ui = $('selection'),
+      tabs = [...ui.querySelectorAll('.stepTabs button')];
+    const label = () => ($('arena').disabled ? 'Join room' : state.online ? 'Create room' : 'Deploy');
+    const name = () => $('arena').options[$('arena').selectedIndex].text;
+    function info(op) {
+      const kit = FL.equipped(op, FL.chosenKit());
+      $('role').textContent =
+        op.charges + ' uses   /   ' + (state.used.includes(op.id) ? 'Taken' : 'G · Gadget');
+      $('gadgetName').textContent = op.gadget;
+      $('description').textContent = op.description;
+      $('weapon').textContent = kit.weapon;
+      $('capacity').textContent = kit.mag + ' rounds · ' + kit.damage + ' damage';
+      $('teamName').textContent = op.side ? 'Defender' : 'Attacker';
+      $('callSign').textContent = op.name;
+    }
+    function drawCards() {
+      const cards = $('cards'),
+        op = FL.roster[state.id],
+        text = $('findOp').value.toLowerCase();
+      cards.replaceChildren();
+      const filtered = FL.roster.filter(
+        (a) => a.side === op.side && (a.name + ' ' + a.gadget).toLowerCase().includes(text)
+      );
+      $('opCount').textContent = filtered.length + ' operators';
+      for (const a of filtered) {
+        const taken = state.used.includes(a.id);
+        const b = btn('', () => pick(a.id), op === a);
+        b.disabled = taken;
+        b.style.setProperty('--tone', a.color);
+        b.title = a.name + ' · ' + a.gadget + (taken ? ' · Taken' : '');
+        b.setAttribute('aria-label', b.title);
+        b.innerHTML =
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="' +
+          a.icon +
+          '"/></svg><span>' +
+          (taken ? 'Taken' : a.name) +
+          '</span>';
+        b.onmouseenter = () => info(a);
+        b.onmouseleave = () => info(FL.roster[state.id]);
+        b.onfocus = () => info(a);
+        b.onblur = () => info(FL.roster[state.id]);
+        cards.append(b);
+      }
+      if (!filtered.length) cards.textContent = 'No matches';
+    }
+    function draw() {
+      const op = FL.roster[state.id],
+        side = op.side,
+        step = state.step;
+      ui.dataset.step = step;
+      ui.style.setProperty('--side', side ? '#69d6ff' : '#ff834b');
+      tabs.forEach((b, i) => b.classList.toggle('selected', step === i));
+      ['locations', 'opSelection', 'kitGrid', 'brief'].forEach((id, i) => ($(id).hidden = step !== i));
+      $('planPreview').hidden = step !== 0;
+      $('profile').hidden = step === 0;
+      for (const b of ui.querySelectorAll('[data-side]')) {
+        b.classList.toggle('selected', side === +b.dataset.side);
+        b.disabled = state.sizes[+b.dataset.side] >= 5;
+        b.textContent =
+          (+b.dataset.side ? 'Defend' : 'Attack') +
+          (state.online ? '  ' + state.sizes[+b.dataset.side] + '/5' : '');
+        b.onclick = () => {
+          const next = FL.roster.find((a) => a.side === +b.dataset.side && !state.used.includes(a.id));
+          $('findOp').value = '';
+          pick(next.id);
+        };
+      }
+      $('mapButtons').replaceChildren(
+        ...FL.maps.map((title, i) => {
+          const b = btn(
+            title,
+            () => {
+              $('arena').value = String(i);
+              draw();
+            },
+            i === +$('arena').value
+          );
+          b.disabled = $('arena').disabled;
+          return b;
+        })
+      );
+      $('startPoints').replaceChildren(
+        ...spawnNames[side].map((title, i) =>
+          btn(
+            title,
+            () => {
+              state.spawn = i + 1;
+              draw();
+            },
+            state.spawn === i + 1
+          )
+        )
+      );
+      $('mapNote').textContent = $('arena').disabled
+        ? 'The host selected this map. Choose a team and starting position.'
+        : [
+            'Central warehouse with branching passages.',
+            'Cross the freezer aisles to reach the north objective.',
+            'Fight through split lanes and the east maintenance bay.',
+          ][+$('arena').value];
+      if (step === 0) plan();
+      if (step === 1) drawCards();
+      if (step === 2) {
+        $('gunChoices').replaceChildren(
+          ...[...$('primaryKit').options].map((v, i) => {
+            const gun = FL.equipped(op, i);
+            const b = btn(
+              i ? gun.weapon : 'Signature · ' + gun.weapon,
+              () => {
+                $('primaryKit').value = i;
+                draw();
+              },
+              i === +$('primaryKit').value
+            );
+            b.append(
+              Object.assign(document.createElement('small'), {
+                textContent: gun.mag + ' RDS   /   ' + gun.damage + ' DMG',
+              })
+            );
+            return b;
+          })
+        );
+        $('kitNote').textContent = 'Middle mouse  /  ' + options[+$('utilityKit').value];
+      }
+      info(op);
+      $('briefRows').replaceChildren();
+      for (const [key, value] of [
+        ['Match', state.online ? 'Friends only' : 'Solo vs bots'],
+        ['Map', name()],
+        ['Entry', spawnNames[side][state.spawn - 1]],
+        ['Operator', op.name],
+        ['Primary', $('weapon').textContent],
+        ['Optic', $('opticKit').selectedOptions[0].text],
+        ['Utility', $('utilityKit').selectedOptions[0].text],
+      ]) {
+        const row = document.createElement('div');
+        row.textContent = key;
+        row.append(Object.assign(document.createElement('span'), { textContent: value }));
+        $('briefRows').append(row);
+      }
+      if (!state.online) ui.querySelector('.pickTitle span').textContent = name() + '  /  Bomb';
+      const sizes = state.sizes.slice();
+      sizes[side]++;
+      $('prepTeams').textContent = state.online
+        ? 'Private room   /   ' + sizes.join(' v ')
+        : 'Solo   /   5 v 5';
+      $('selectionStatus').textContent = name() + '  /  ' + op.name + '  /  ' + (step + 1) + ' of 4';
+      ui.querySelector('#ready span').textContent = step === 3 ? label() : 'Next · ' + titles[step + 1];
+    }
+    tabs.forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          state.step = i;
+          draw();
+        })
+    );
+    $('findOp').oninput = drawCards;
+    $('opticKit').onchange = $('utilityKit').onchange = draw;
+    $('ready').onclick = () => {
+      if (state.step < 3) {
+        state.step++;
+        draw();
+      } else commit();
+    };
+    return function select(id, begin, online, room) {
+      if (begin) {
+        state = { id, step: 0, spawn: 1, online, used: room?.used || [], sizes: room?.sizes || [0, 0] };
+        $('findOp').value = '';
+        $('arena').disabled = !!room;
+      }
+      const op = FL.roster[id];
+      if (state.used.includes(id) || state.sizes[op.side] >= 5) {
+        id =
+          FL.roster.find((a) => a.side === op.side && !state.used.includes(a.id) && state.sizes[a.side] < 5)
+            ?.id ?? state.id;
+      }
+      state.id = id;
+      draw();
+      return id;
+    };
+  }
+  Object.assign(FL, { setupPicker: setup, spawnChoice: () => state?.spawn || 0, placeSpawn: spawn });
+})();
+
+</script>
+<script>
+'use strict';
+(() => {
+  const $ = (id) => document.getElementById(id);
   const icon = (op) =>
     '<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none" aria-hidden="true"><path fill-rule="evenodd" d="' +
     op.icon +
@@ -9142,31 +11598,6 @@ globalThis.FL = globalThis.FL || {};
   const write = (el, t) => {
     if (el.textContent !== String(t)) el.textContent = t;
   };
-  function choose(index, onPick) {
-    const op = FL.roster[index],
-      sel = $('selection');
-    sel.style.setProperty('--side', op.side ? '#6cdcff' : '#ff7338');
-    document.querySelectorAll('[data-side]').forEach((b) => {
-      b.classList.toggle('selected', +b.dataset.side === op.side);
-      b.onclick = () => onPick(+b.dataset.side * 3);
-    });
-    $('cards').replaceChildren();
-    for (const candidate of FL.roster.filter((o) => o.side === op.side)) {
-      const el = document.createElement('button');
-      el.innerHTML = icon(candidate) + candidate.name;
-      el.onclick = () => onPick(candidate.id);
-      el.classList.toggle('selected', op === candidate);
-      el.style.setProperty('--tone', candidate.color);
-      $('cards').append(el);
-    }
-    write($('role'), op.charges + (op.charges === 1 ? ' use' : ' uses') + '   /   Unique gadget');
-    write($('gadgetName'), op.gadget);
-    write($('description'), op.description);
-    write($('weapon'), op.weapon);
-    write($('capacity'), op.mag + ' rounds  ·  ' + op.damage + ' damage');
-    write($('callSign'), op.name);
-    write($('teamName'), op.side ? 'Defender' : 'Attacker');
-  }
   function hud(T, camera) {
     const tags = new Map(),
       icons = new Map(),
@@ -9195,10 +11626,10 @@ globalThis.FL = globalThis.FL || {};
         if (a === m.player) s.classList.add('self');
         $(a.side ? 'defenders' : 'attackers').append(s);
         icons.set(a, s);
-        if (a.side === m.side && a.bot) {
+        if (a.side === m.side && a !== m.player) {
           const el = document.createElement('div');
           el.className = 'tag';
-          write(el, a.op.name);
+          write(el, a.bot ? a.op.name : a.name);
           $('tags').append(el);
           tags.set(a, el);
         }
@@ -9215,9 +11646,13 @@ globalThis.FL = globalThis.FL || {};
       }
       if (name === 'kill') {
         const el = document.createElement('div');
-        const who = (a) =>
-          '<span class="' + (a.side ? 'defend' : 'attack') + '">' + (a.bot ? a.name : 'You') + '</span>';
-        el.innerHTML = who(data.attacker) + ' &nbsp; ' + data.method + ' &nbsp; ' + who(data.v);
+        const who = (a) => {
+          const tag = document.createElement('span');
+          tag.className = a.side ? 'defend' : 'attack';
+          tag.textContent = a === m.player ? 'You' : a.name;
+          return tag;
+        };
+        el.append(who(data.attacker), '  ' + data.method + '  ', who(data.v));
         $('feed').prepend(el);
         feed.push({ el, t: m.elapsed });
       }
@@ -9239,10 +11674,13 @@ globalThis.FL = globalThis.FL || {};
       const a = m.focus,
         p = m.player,
         v = m.view,
-        scout = m.scout,
+        scout = m.cameraFeed || m.scout,
         spectate = !p.hp,
         live = !scout && !spectate;
       const timer = Math.ceil(m.time);
+      $('feedExit').hidden = !m.cameraFeed;
+      $('feedUse').hidden = !m.cameraFeed || !p.rover;
+      $('dazzle').style.opacity = a.thermal ? '0' : String(Math.min(0.92, (a.dazzle || 0) * 1.4));
       for (const [actor, el] of icons) el.classList.toggle('dead', !actor.hp);
       for (const [actor, el] of tags) {
         if (actor === a || !actor.hp || scout) el.hidden = true;
@@ -9270,40 +11708,60 @@ globalThis.FL = globalThis.FL || {};
           ? 'Practice   /   Unlimited gadgets'
           : m.phase === 'prep'
             ? scout
-              ? 'Locate site A  ·  Unit 01'
-              : 'Fortify site A  ·  Unit 01'
+              ? 'Locate sites A + B'
+              : 'Fortify sites A + B'
             : m.planted
               ? m.side
                 ? 'Disable the defuser'
                 : 'Guard the defuser'
               : m.side
-                ? 'Defend site A'
-                : 'Plant the defuser at A'
+                ? 'Defend A + B'
+                : m.dropped
+                  ? 'Recover the defuser'
+                  : m.carrier === p.id
+                    ? 'Plant the defuser at A or B'
+                    : 'Escort ' + m.bySlot[m.carrier]?.name
       );
-      $('pointA').hidden = !m.found || m.practice;
-      if (!$('pointA').hidden) {
-        locate($('pointA'), { ...m.site, y: 1.43 }, true);
-        write($('pointA').querySelector('span'), Math.round(FL.distance(v, m.site)) + ' m');
+      for (const site of m.sites) {
+        const el = $('point' + site.name);
+        el.hidden = !m.found || m.practice || (m.planted && site !== m.site);
+        if (!el.hidden) {
+          locate(el, { ...site, y: 1.43 }, true);
+          write(el.querySelector('span'), Math.round(FL.distance(v, site)) + ' m');
+        }
+      }
+      const ping = m.pings[m.side],
+        drop = !m.side && m.dropped;
+      $('pingMarker').hidden = !drop && (!ping || m.elapsed > ping.until);
+      if (!$('pingMarker').hidden) {
+        write($('pingMarker'), drop ? '▣' : '◆');
+        locate($('pingMarker'), drop || ping, true);
       }
       $('droneTint').hidden = !scout;
       $('droneTint').classList.toggle('jammed', !!scout?.jammed);
       $('gearBox').hidden = $('vitals').hidden = !!scout;
       $('reticle').hidden = !!scout || !!a.reloadTime;
       $('reticle').classList.toggle('ads', a.ads > 0.5);
-      $('scoutBar').hidden = m.phase !== 'prep';
+      $('scoutBar').hidden = m.phase !== 'prep' && !m.cameraFeed;
       write(
         $('scoutBar'),
-        (scout
+        m.cameraFeed
           ? scout.jammed
             ? 'Signal lost'
-            : m.found
-              ? 'Site located'
+            : scout.fixed
+              ? '6 · Cycle camera   /   5 · Exit'
+              : '5 · Exit drone   /   Z · Ping'
+          : (scout
+              ? scout.jammed
+                ? 'Signal lost'
+                : m.found
+                  ? 'Site located'
+                  : touch
+                    ? 'Scout drone'
+                    : 'Space · Jump'
               : touch
-                ? 'Scout drone'
-                : 'Space · Jump'
-          : touch
-            ? 'Fortify'
-            : 'G · Gadget   F · Reinforce') + (touch ? '' : '     /     Enter · Skip')
+                ? 'Fortify'
+                : 'G · Gadget   F · Reinforce') + (touch || m.guest ? '' : '     /     Enter · Skip')
       );
       write(
         $('observe'),
@@ -9316,7 +11774,7 @@ globalThis.FL = globalThis.FL || {};
       for (const k of ['actions', 'aimTouch', 'trigger']) $(k).hidden = !live;
       $('jumpTouch').hidden = live;
       write($('jumpTouch'), scout ? 'Jump' : 'Switch');
-      $('skip').hidden = m.phase !== 'prep';
+      $('skip').hidden = m.phase !== 'prep' || !!m.guest;
       $('stick').hidden = spectate;
       write($('health'), a.hp);
       write($('hpMax'), '/ ' + a.maxHp);
@@ -9334,7 +11792,14 @@ globalThis.FL = globalThis.FL || {};
         $('charge'),
         (touch ? '' : 'G  ·  ') + (a.gadgetTime ? a.gadgetTime.toFixed(1) + ' s' : a.charges + ' ×')
       );
-      write($('gearName'), a.op.gadget);
+      write(
+        $('gearName'),
+        a.guard
+          ? 'Shield · ' + Math.ceil(a.guard) + ' s'
+          : a.thermal
+            ? 'Optic · ' + Math.ceil(a.thermal) + ' s'
+            : a.op.gadget + (touch ? '' : ' · MMB ×' + a.sensors)
+      );
       const task = live ? m.interaction(a) : null;
       const barrier = live ? FL.pick(m.layout.solids, a.origin(), a.direction(), 2.15) : null;
       let label = '',
@@ -9361,7 +11826,20 @@ globalThis.FL = globalThis.FL || {};
       write($('interaction').firstElementChild, a.reloadTime ? 'Reloading' : a.task?.label || '');
       $('interaction').querySelector('i').style.width = 100 * progress + '%';
       write($('area'), FL.zone(v.x, v.z));
-      write($('stance'), scout ? 'Drone' : a.sprinting ? 'Sprint' : a.mode === 'stand' ? 'Standing' : a.mode);
+      write(
+        $('stance'),
+        scout
+          ? scout.fixed
+            ? 'Camera'
+            : 'Drone'
+          : a.sprinting
+            ? 'Sprint'
+            : a.quiet
+              ? 'Quiet'
+              : a.mode === 'stand'
+                ? 'Standing'
+                : a.mode
+      );
       const heading = ((((-v.yaw * 180) / Math.PI) % 360) + 360) % 360;
       $('scaleBand').style.transform = 'translateX(' + (-720 - heading * 2) + 'px)';
       damage = Math.max(0, damage - dt);
@@ -9372,7 +11850,1081 @@ globalThis.FL = globalThis.FL || {};
     }
     return { start, event, step };
   }
-  Object.assign(FL, { choose, hud });
+  Object.assign(FL, { hud });
+})();
+
+</script>
+<script>
+'use strict';
+(() => {
+  const xyz = (p) => p && [p.x, p.y, p.z];
+  const point = (v) => v && { x: v[0], y: v[1], z: v[2] };
+  const fields =
+    'x z yaw pitch eye lean wave stride ads fovLift vx vz mode sprinting hp maxHp kills armored charges plates ammo reserve reloadTime gadgetTime use kx ky kick flash bot sensors quiet guard thermal cloak boost focusTime dazzle slow'.split(
+      ' '
+    );
+  const events = new Set([
+    'shot',
+    'launch',
+    'burst',
+    'hit',
+    'kill',
+    'swing',
+    'equip',
+    'reload',
+    'foot',
+    'decal',
+    'scan',
+    'beep',
+  ]);
+  const commands = new Set([
+    'Secondary',
+    'KeyG',
+    'KeyR',
+    'KeyC',
+    'ControlLeft',
+    'ControlRight',
+    'KeyV',
+    'Space',
+    'Fire',
+  ]);
+  const smooth = ['x', 'z', 'pitch', 'eye', 'lean', 'wave', 'stride', 'ads', 'fovLift'];
+  // Keep dynamic references (scene objects, collision meshes, navigation and audio) out of packets.
+  class OnlineRound extends FL.Match {
+    constructor(layout, room, slot, emit = () => {}) {
+      super(layout, room.roster[room.host], undefined, false, room);
+      this.online = true;
+      this.guest = slot !== room.host;
+      this.local = slot;
+      this.host = room.host;
+      this.scouts = [];
+      this.actions = [];
+      this.counter = 0;
+      this.changes = [];
+      this.history = [];
+      this.serial = 0;
+      this.ack = Array(10).fill(0);
+      this.lastInput = Array(10).fill(0);
+      this.lastSeq = 0;
+      this.lastEvent = 0;
+      this.applied = 0;
+      this.recipient = null;
+      this.aimTargets = new Map();
+      for (const a of this.units) {
+        const role = room.roster[a.id];
+        if (role === null) continue;
+        a.bot = false;
+        a.op = FL.roster[role];
+        a.pitch = -0.032;
+        a.name = a.op.name + ' P' + (a.id + 1);
+        a.charges = a.op.charges;
+        a.ammo = a.op.mag;
+        a.reserve = a.ammo * 5;
+        FL.equipKit(a, room.kits?.[a.id] || 0);
+        FL.placeSpawn(a, room.entries?.[a.id] || 0, this);
+        if (!a.side) {
+          const d = new FL.Scout(layout);
+          d.x = a.x;
+          d.z = a.z - 0.93;
+          d.yaw = a.yaw;
+          d.view = { x: d.x, y: 0.205, z: d.z, roll: 0 };
+          this.scouts[a.id] = d;
+        }
+      }
+      this.carrier = this.units.find((u) => !u.bot && !u.side)?.id ?? 1;
+      this.player = this.focus = this.bySlot[slot];
+      this.side = this.player.side;
+      this.scout = this.scouts[slot] || null;
+      this.found = !!this.side;
+      this.scanned = false;
+
+      this.emit = (name, data) => {
+        if (!this.guest) {
+          if (name === 'panel' || name === 'metal')
+            this.changes.push([
+              this.panels.indexOf(data.panel),
+              name === 'metal' ? -2 : data.whole ? -1 : data.panel.grid.indexOf(data.cell),
+            ]);
+          if (events.has(name))
+            this.record([
+              name,
+              data.a?.id,
+              xyz(data.o),
+              xyz(data.end),
+              xyz(data.point),
+              xyz(data.normal),
+              data.box?.id,
+              data.attacker?.id,
+              data.v?.id,
+              data.method,
+            ]);
+          if (name === 'notice' && this.recipient !== null) {
+            this.record(['notice', this.recipient, String(data.text)]);
+            return;
+          }
+        }
+        emit(name, data);
+      };
+    }
+    record(event) {
+      this.history.push([++this.serial, ...event]);
+      if (this.history.length > 24) this.history.shift();
+    }
+    action() {
+      if (this.phase !== 'prep') return;
+      super.action();
+      this.scouts = [];
+      for (const a of this.units) if (!a.bot) a.release();
+    }
+    command(code, a = this.player, scout = this.scout) {
+      if (!this.guest) return super.command(code, a, scout);
+      if (code === 'KeyZ') {
+        this.pendingPing = this.pingPoint();
+        return;
+      }
+      if (
+        code === 'KeyG' &&
+        ['blast', 'hack', 'shock'].includes(a.op.skill) &&
+        !scout &&
+        a.hp &&
+        a.charges &&
+        !a.gadgetTime
+      ) {
+        if (!a.rover) {
+          a.rover = {};
+          this.fieldDrone = null;
+          this.observe(false);
+        }
+      } else if (code === 'Digit5' || code === 'Digit6' || this.cameraFeed)
+        return super.command(code, a, scout);
+      if (!a.hp) {
+        if (code === 'Space') this.spectate();
+        return;
+      }
+      if (!commands.has(code) || this.actions.length >= 16) return;
+      if (scout && code !== 'Space') return;
+      if (scout) scout.jump = true;
+      else if (code === 'Space') a.tryVault();
+      this.actions.push([++this.counter, code]);
+    }
+    controls() {
+      const d = this.scout || (this.player.rover && this.cameraFeed) || this.player;
+      return {
+        keys: [...d.keys],
+        yaw: d.yaw,
+        pitch: d.pitch,
+        sx: d.stickX,
+        sz: d.stickZ,
+        drone: !!this.scout,
+        drive: !!(this.cameraFeed && this.player.rover),
+        actions: this.actions,
+        ping: this.pendingPing,
+      };
+    }
+    disconnect(a) {
+      if (!a.hp) return;
+      a.hp = 0;
+      a.release();
+      a.task = null;
+      a.use = 0;
+      delete this.scouts[a.id];
+      if (this.carrier === a.id && !this.planted) {
+        if (this.phase === 'prep') this.carrier = this.units.find((b) => !b.side && b.hp)?.id ?? -1;
+        else {
+          this.carrier = -1;
+          this.dropped = { x: a.x, z: a.z, y: 0.18 };
+        }
+      }
+      this.notify(a.name + ' disconnected');
+      this.check();
+    }
+    receive(inputs) {
+      if (this.guest || this.phase === 'end') return;
+      for (const [slot, seq, age, data] of inputs) {
+        const a = this.bySlot[slot],
+          scout = this.scouts[slot],
+          control = scout || (a?.rover && data?.drive ? a.rover : a);
+        if (!a || a.bot || a === this.player || !a.hp) continue;
+        if (age > 12000) {
+          this.disconnect(a);
+          continue;
+        }
+        if (age > 650) {
+          control.release();
+          continue;
+        }
+        if (!data || seq <= this.lastInput[slot]) continue;
+        this.lastInput[slot] = seq;
+        if (data.ping) this.pingAt(a, data.ping);
+        if (data.drone !== !!scout) continue;
+        a.driving = !!data.drive;
+        if (control !== a) a.release();
+        else a.rover?.release?.();
+        control.keys = new Set(data.keys);
+        control.stickX = data.sx;
+        control.stickZ = data.sz;
+        control.yaw = data.yaw;
+        control.pitch = data.pitch;
+        this.recipient = slot;
+        for (const [id, code] of data.actions) {
+          if (id <= this.ack[slot] || !commands.has(code)) continue;
+          this.ack[slot] = id;
+          if (code === 'Fire') {
+            if (!scout && !data.drive) FL.shoot(this, a);
+          } else super.command(code, a, scout || null);
+        }
+        this.recipient = null;
+      }
+    }
+    remoteStep(dt, bob) {
+      for (const a of this.units) {
+        if (a.bot || a === this.player || !a.hp) continue;
+        this.recipient = a.id;
+        if (this.scouts[a.id]) this.scouts[a.id].tick(dt, this);
+        else if (a.driving && a.rover?.keys) {
+          a.rover.tick(dt, this);
+        } else this.moveHuman(a, dt, bob);
+        this.recipient = null;
+      }
+    }
+    snapshot() {
+      const units = this.bySlot.map(
+        (a) =>
+          a && [
+            fields.map((k) => a[k]),
+            [...xyz(a.view), a.view.roll],
+            a.task && [a.task.label, a.task.duration],
+            !!a.rover,
+          ]
+      );
+      const items = this.items.map((i) => [
+        i.kind,
+        i.owner.id,
+        xyz(i),
+        this.doors.indexOf(i.door),
+        this.panels.indexOf(i.panel),
+        i.active,
+        i.fuse,
+        i.jammed,
+        i.used,
+        i.paused,
+        i.door?.axis,
+        i.door?.width,
+      ]);
+      const drones = this.scouts.map((d) => d && [d.x, d.y, d.z, d.vx, d.vy, d.vz, d.jammed, d.grounded]);
+      const { phase, time, elapsed, planted, scanned, winner, reason, changes, history, ack } = this;
+      return {
+        phase,
+        time,
+        elapsed,
+        planted,
+        scanned,
+        winner,
+        reason,
+        units,
+        drones,
+        items,
+        changes,
+        history,
+        ack,
+        site: this.sites.indexOf(this.site),
+        carrier: this.carrier,
+        dropped: this.dropped,
+        pings: this.pings,
+      };
+    }
+    applyWall([id, index]) {
+      const b = this.panels[id];
+      if (!b || b.gone) return;
+      if (index === -2) {
+        FL.reinforce(this, b, true);
+        return;
+      }
+      const d = b.axis === 'x' ? { x: 0, y: 0, z: -1 } : { x: 1, y: 0, z: 0 };
+      if (index === -1) {
+        FL.damagePanel(this, b, b, d, true, true);
+        return;
+      }
+      const cols = b.kind === 'boards' ? 4 : 6,
+        rows = cols === 4 ? 9 : Math.ceil(b.h / 0.38);
+      if (index < 0 || index >= cols * rows || b.metal || (b.grid && !b.grid[index]?.active)) return;
+      const t = ((index % cols) + 0.5) / cols;
+      const p = {
+        x: b.axis === 'x' ? b.x0 + b.w * t : b.x,
+        y: b.y0 + ((Math.floor(index / cols) + 0.5) * b.h) / rows,
+        z: b.axis === 'z' ? b.z0 + b.d * t : b.z,
+      };
+      FL.damagePanel(this, b.grid?.[index] || b, p, d);
+    }
+    replay([id, name, i, o, end, p, n, box, attacker, v, method]) {
+      if (id <= this.lastEvent) return;
+      this.lastEvent = id;
+      if (name === 'notice') {
+        if (i === this.local) this.notify(String(o).slice(0, 90));
+        return;
+      }
+      if (!events.has(name)) return;
+      const a = this.bySlot[i];
+      if (name === 'shot' && a) {
+        a.kick = 1;
+        a.flash = 0.055;
+      }
+      this.emit(name, {
+        a,
+        o: point(o),
+        end: point(end),
+        point: point(p),
+        normal: point(n),
+        box: this.layout.solids[box],
+        attacker: this.bySlot[attacker],
+        v: this.bySlot[v],
+        method: String(method || '').slice(0, 32),
+      });
+    }
+    reconcile(a, data, lag) {
+      // Predict short movement between host frames, then pull drift back through movement collision.
+      const x = data.x + data.vx * lag,
+        z = data.z + data.vz * lag;
+      const delta = Math.hypot(a.x - x, a.z - z);
+      if (delta > 1.6) {
+        a.x = data.x;
+        a.z = data.z;
+        a.vx = data.vx;
+        a.vz = data.vz;
+        a.correction = null;
+      } else a.correction = { x: (x - a.x) * 0.42, z: (z - a.z) * 0.42 };
+    }
+    sync(frame, seq, lag = 0.1) {
+      if (!this.guest || !frame || seq <= this.lastSeq || this.phase === 'end') return;
+      const first = !this.lastSeq,
+        before = this.phase;
+      this.lastSeq = seq;
+      const f = frame;
+      this.site = this.sites[f.site];
+      this.carrier = f.carrier;
+      this.dropped = f.dropped;
+      this.pings = f.pings;
+      this.phase = f.phase;
+      this.time = f.time;
+      this.elapsed = f.elapsed;
+      this.planted = f.planted;
+      this.scanned = f.scanned;
+      this.found = !!this.side || f.scanned || f.phase !== 'prep';
+      if (before === 'prep' && this.phase !== 'prep') {
+        this.scout = null;
+        this.scouts = [];
+        this.player.release();
+        this.actions = [];
+        this.notify(this.side ? 'Defend A and B' : 'Plant at A or B, or eliminate all defenders');
+      }
+      this.actions = this.actions.filter(([id]) => id > f.ack[this.local]);
+      while (this.applied < f.changes.length) this.applyWall(f.changes[this.applied++]);
+      for (let i = 0; i < f.items.length; i++) {
+        const [kind, owner, pos, door, panel, active, fuse, jammed, used, paused, axis, width] = f.items[i];
+        const item =
+          this.items[i] ||
+          this.place(
+            this.bySlot[owner],
+            kind,
+            point(pos),
+            this.doors[door] || (axis ? { axis, width } : null),
+            this.panels[panel]
+          );
+        Object.assign(item, { active, fuse, jammed, used, paused, owner: this.bySlot[owner] });
+        if (item.block) item.block.active = active;
+      }
+      for (const a of this.units) {
+        const [values, view, task, rover] = f.units[a.id];
+        const target = Object.fromEntries(fields.map((k, j) => [k, values[j]]));
+        target.view = { ...point(view), roll: view[3] };
+        a.task = task ? { label: String(task[0]), duration: task[1] } : null;
+        if (a === this.player) {
+          if (!rover && a.rover && !this.actions.some((e) => e[1] === 'KeyG')) {
+            a.rover = null;
+            this.cameraFeed = this.fieldDrone = null;
+          }
+          if (target.bot) throw Error('Your seat went offline.');
+          if (!FL.profiles[target.mode]) throw Error('Invalid stance');
+          for (const key of fields)
+            if (
+              ![
+                'x',
+                'z',
+                'yaw',
+                'pitch',
+                'vx',
+                'vz',
+                'wave',
+                'stride',
+                'eye',
+                'ads',
+                'lean',
+                'fovLift',
+              ].includes(key)
+            )
+              a[key] = target[key];
+          if (!this.scout && !a.vault) this.reconcile(a, target, lag);
+        } else {
+          if (first) Object.assign(a, target);
+          else {
+            for (const key of fields) if (!smooth.includes(key) && key !== 'yaw') a[key] = target[key];
+            this.aimTargets.set(a, target);
+          }
+        }
+      }
+      if (this.scout && !f.drones[this.local]) this.scout = null;
+      if (this.scout) {
+        const d = this.scout;
+        const [x, y, z, vx, vy, vz, jammed, grounded] = f.drones[this.local];
+        d.jammed = jammed;
+        if (Math.abs(y - d.y) > 0.65 || jammed) {
+          d.y = y;
+          d.vy = vy;
+          d.grounded = grounded;
+        }
+        this.reconcile(d, { x, z, vx, vz }, lag);
+      }
+      if (!this.player.hp) this.cameraFeed = null;
+      if (!this.focus.hp) this.spectate();
+      for (const event of f.history) this.replay(event);
+      if (this.phase === 'end') {
+        this.winner = f.winner;
+        this.reason = String(f.reason);
+        this.emit('end', { side: this.winner, reason: this.reason });
+      }
+    }
+    tick(dt, bob = 65) {
+      if (!this.guest) return super.tick(dt, bob);
+      if (this.phase === 'end') return;
+      this.time = Math.max(0, this.time - dt);
+      this.elapsed += dt;
+      this.updateFeed(dt);
+      const a = this.scout || this.player,
+        c = a.correction;
+      if (c) {
+        const k = 1 - Math.exp(-19 * dt);
+        a.x += c.x * k;
+        a.z += c.z * k;
+        c.x *= 1 - k;
+        c.z *= 1 - k;
+      }
+      if (this.scout) this.scout.tick(dt, this);
+      else if (a.hp) {
+        a.tick(dt);
+        a.ads = FL.damp(a.ads, Number(a.keys.has('Aim') && !a.reloadTime && !a.use), 17, dt);
+        a.step(dt, bob);
+      }
+      for (const [other, t] of this.aimTargets) {
+        for (const k of smooth) other[k] = FL.damp(other[k], t[k], 22, dt);
+        const diff = t.yaw - other.yaw;
+        other.yaw += Math.atan2(Math.sin(diff), Math.cos(diff)) * (1 - Math.exp(-24 * dt));
+        for (const key of ['x', 'y', 'z', 'roll'])
+          other.view[key] = FL.damp(other.view[key], t.view[key], 22, dt);
+      }
+    }
+  }
+  FL.OnlineRound = OnlineRound;
+})();
+
+</script>
+<script>
+'use strict';
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const hosted = !!document.querySelector('meta[name="faultline-relay"]');
+  const liveURL = 'https://faultline-killhouse.husheddock2.chatgpt.site/';
+  async function request(payload, keepalive = false) {
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), 6500);
+    try {
+      const res = await fetch('/api/room', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload, (_, v) =>
+          typeof v === 'number' && Math.abs(v) < 1e5 ? Math.round(v * 10000) / 10000 : v
+        ),
+        cache: 'no-store',
+        keepalive,
+        signal: abort.signal,
+      });
+      const data = await res.json();
+      if (!res.ok) throw Object.assign(Error(data.error || 'Connection lost'), { status: res.status });
+      return data;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  function node(tag, text, fn) {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    if (fn) el.onclick = fn;
+    return el;
+  }
+  function lobby({ choose, enter, quit, current, notice, enable, advanceHost }) {
+    const panel = $('rooms');
+    let session = null,
+      intent = null,
+      page = 'roomHome',
+      profile = null,
+      book = null,
+      busy = false,
+      attempt = 0,
+      joining = false;
+    const cache = 'faultline.profile.v1';
+    try {
+      profile = JSON.parse(localStorage.getItem(cache));
+    } catch {}
+    const message = (text) => ($('roomMessage').textContent = text);
+    function pageTo(next) {
+      page = next;
+      for (const id of ['roomHome', 'lobby', 'social']) $(id).hidden = id !== page;
+      $('roomTitle').textContent = { roomHome: 'Online rooms', lobby: 'Match lobby', social: 'Friends' }[
+        page
+      ];
+      $('roomClose').hidden = page === 'lobby';
+      message('');
+      if (!panel.open) panel.showModal();
+      panel.scrollTop = 0;
+    }
+    function open() {
+      if (!hosted) {
+        location.assign(liveURL);
+        return;
+      }
+      pageTo('roomHome');
+    }
+    function close() {
+      if (session) {
+        pageTo('lobby');
+        return;
+      }
+      panel.close();
+    }
+    panel.oncancel = (e) => {
+      e.preventDefault();
+      close();
+    };
+    $('roomClose').onclick = close;
+    $('roomBack').onclick = () => pageTo(session ? 'lobby' : 'roomHome');
+    async function select(code = '') {
+      enable();
+      let suggested, info;
+      $('arena').disabled = !!code;
+      if (code) {
+        try {
+          info = await request({ action: 'peek', code });
+          if (info.sizes.every((n) => n === 5)) return message('Room is full.');
+          if (!panel.open || session) return;
+          $('arena').value = info.arena;
+          suggested = info.sizes[0] > info.sizes[1] ? 3 : 0;
+        } catch (e) {
+          message(e.status ? e.message : 'Could not reach the lobby.');
+          return;
+        }
+      }
+      panel.close();
+      intent = code ? 'join' : 'create';
+      $('roomInput').value = code;
+      document.querySelector('#ready span').textContent = code ? 'Join room' : 'Create room';
+      document.querySelector('.pickTitle span').textContent = code ? 'Room  /  ' + code : 'Online  /  Host';
+      choose(suggested, info);
+    }
+    $('joinForm').onsubmit = (e) => {
+      e.preventDefault();
+      const code = $('roomInput').value.trim().toUpperCase();
+      if (!/^[A-Z2-9]{8}$/.test(code)) return message('Enter your eight-character room code.');
+      select(code);
+    };
+    $('createRoom').onclick = () => select();
+    async function copy(value) {
+      try {
+        await navigator.clipboard.writeText(value);
+        message('Copied to clipboard.');
+      } catch {
+        message('Select and copy this code manually.');
+      }
+    }
+    $('copyRoom').onclick = () => session && copy(location.origin + '/#room=' + session.code);
+    $('copyFriend').onclick = () => profile && copy(profile.tag);
+    function displayPeople() {
+      if (!book) return;
+      const list = $('people');
+      list.replaceChildren();
+      const section = (heading) => list.append(node('h3', heading));
+      function row(tag, items) {
+        const div = node('div', '');
+        div.className = 'friendLine';
+        div.append(node('span', tag));
+        for (const [label, fn] of items) div.append(node('button', label, fn));
+        list.append(div);
+      }
+      if (book.invites.length && !session) {
+        section('Match invites');
+        for (const v of book.invites)
+          row(v.sender, [
+            ['Join', () => select(v.code)],
+            ['Decline', () => social('dismiss', v.sender)],
+          ]);
+      }
+      for (const status of ['pending', 'friend', 'sent']) {
+        const group = book.people.filter((x) => x.status === status);
+        if (!group.length) continue;
+        section({ pending: 'Requests', friend: 'Friends', sent: 'Sent requests' }[status]);
+        for (const f of group) {
+          const options = [];
+          if (status === 'pending') options.push(['Accept', () => social('accept', f.tag)]);
+          if (status === 'friend' && session?.host) options.push(['Invite', () => social('invite', f.tag)]);
+          options.push([
+            status === 'friend' ? 'Remove' : status === 'sent' ? 'Cancel' : 'Decline',
+            () => social('remove', f.tag),
+          ]);
+          row(f.tag, options);
+        }
+      }
+      if (!list.children.length) list.append(node('p', 'Share your friend code or add a friend above.'));
+      else if (!session && book.people.some((f) => f.status === 'friend'))
+        list.append(node('p', 'Create a match room to invite your friends.'));
+    }
+    async function social(action = 'friends', other = '') {
+      if (busy && action === 'friends') return;
+      if (busy) {
+        setTimeout(() => social(action, other), 300);
+        return;
+      }
+      busy = true;
+      try {
+        if (!profile) {
+          profile = await request({ action: 'register' });
+          try {
+            localStorage.setItem(cache, JSON.stringify(profile));
+          } catch {
+            message('Storage is off. Your code will last for this tab only.');
+          }
+        }
+        $('friendCode').textContent = profile.tag;
+        const result = await request({
+          action,
+          secret: profile.secret,
+          other,
+          code: session?.code,
+          token: session?.token,
+        });
+        const count = result.invites.length + result.people.filter((p) => p.status === 'pending').length;
+        for (const badge of document.querySelectorAll('.alerts')) badge.textContent = count || '';
+        const changed = JSON.stringify(book) !== JSON.stringify(result);
+        book = result;
+        if (changed || action !== 'friends') displayPeople();
+        if (action === 'add') $('friendInput').value = '';
+        if (action !== 'friends')
+          message(
+            { invite: 'Lobby invite sent.', add: 'Request sent.', accept: 'Friend added.' }[action] ||
+              'Updated.'
+          );
+      } catch (e) {
+        if (e.status === 401) {
+          profile = null;
+          try {
+            localStorage.removeItem(cache);
+          } catch {}
+        }
+        if (page === 'social') message(e.status ? e.message : 'Could not reach friends. Retry in a moment.');
+      } finally {
+        busy = false;
+      }
+    }
+    $('addForm').onsubmit = (e) => {
+      e.preventDefault();
+      let code = $('friendInput').value.toUpperCase().trim();
+      if (code.length === 6) code = 'FAULT-' + code;
+      social('add', code);
+    };
+    for (const btn of document.querySelectorAll('.socialButton'))
+      btn.onclick = () => {
+        if (!hosted) return location.assign(liveURL + '#friends');
+        pageTo('social');
+        displayPeople();
+        social();
+      };
+    function pollFriends() {
+      if (hosted && profile && !current() && !document.hidden) social();
+    }
+    setInterval(pollFriends, 5500);
+    function lineup(s, r) {
+      $('roomCode').textContent = s.code;
+      $('startRoom').hidden = $('inviteFriends').hidden = !s.host;
+      const a = r.roster.slice(0, 5).filter((v) => v !== null).length,
+        d = r.roster.slice(5).filter((v) => v !== null).length;
+      $('startRoom').disabled = s.start || !a || !d;
+      $('startRoom').textContent = a && d ? 'Start ' + a + 'v' + d : 'Waiting for opponent';
+      $('roomHint').textContent = s.host
+        ? 'Keep this tab active while hosting. Starting locks the teams.'
+        : 'Waiting for the host to start the round.';
+      $('occupancy').textContent = FL.maps[r.arena] + ' · ' + a + 'v' + d;
+      const teams = [$('redTeam'), $('blueTeam')];
+      teams.forEach((t) => t.replaceChildren());
+      r.roster.forEach((role, i) => {
+        const row = node('section', role === null ? 'Open' : FL.roster[role].name);
+        if (role === null) row.className = 'vacant';
+        else row.append(node('small', i === s.slot ? 'You' : r.host === i ? 'Host' : 'P' + (i + 1)));
+        teams[+(i >= 5)].append(row);
+      });
+    }
+    function leave() {
+      const s = session;
+      attempt++;
+      session = null;
+      intent = null;
+      joining = false;
+      $('arena').disabled = false;
+      $('ready').disabled = false;
+      $('startRoom').disabled = false;
+      if (panel.open) panel.close();
+      document.querySelector('#ready span').textContent = 'Deploy';
+      document.querySelector('.pickTitle span').textContent = 'Killhouse  /  5v5';
+      if (s) {
+        clearTimeout(s.timer);
+        const final = current();
+        if (s.host && final?.phase === 'end' && !s.done) {
+          request({ ...s.auth, action: 'state', seq: ++s.seq, data: final.snapshot() }, true).catch(() => {});
+        } else request({ ...s.auth, action: 'leave' }, true).catch(() => {});
+      }
+    }
+    $('leaveRoom').onclick = () => quit();
+    window.addEventListener('pagehide', () => {
+      if (session) leave();
+    });
+    $('startRoom').onclick = () => {
+      const s = session;
+      if (!s?.host || s.start) return;
+      enable();
+      s.start = true;
+      $('startRoom').disabled = true;
+      if (!s.inflight) {
+        clearTimeout(s.timer);
+        exchange(s);
+      }
+    };
+    async function join(op) {
+      if (joining || session) return;
+      joining = true;
+      const ticket = ++attempt;
+      $('ready').disabled = true;
+      enable();
+      try {
+        const data = await request({
+          action: intent,
+          code: $('roomInput').value,
+          op,
+          kit: FL.chosenKit(),
+          entry: FL.spawnChoice(),
+          arena: +$('arena').value,
+        });
+        if (ticket !== attempt) {
+          request({ ...data, action: 'leave' }).catch(() => {});
+          return;
+        }
+        session = {
+          ...data,
+          auth: { code: data.code, token: data.token },
+          seq: 0,
+          failures: 0,
+          start: false,
+          last: performance.now(),
+        };
+        $('selection').hidden = true;
+        $('menu').hidden = false;
+        pageTo('lobby');
+        $('roomCode').textContent = session.code;
+        $('redTeam').replaceChildren();
+        $('blueTeam').replaceChildren();
+        $('occupancy').textContent = 'Connecting';
+        $('startRoom').disabled = true;
+        $('roomHint').textContent = '';
+        $('startRoom').hidden = $('inviteFriends').hidden = !session.host;
+        exchange(session);
+      } catch (e) {
+        if (ticket !== attempt) return;
+        if (e.status === 409 && intent === 'join') {
+          const code = $('roomInput').value;
+          quit();
+          open();
+          $('roomInput').value = code;
+          message(e.message);
+          return;
+        }
+        quit();
+        open();
+        message(e.status ? e.message : 'Could not reach the room service. Please try again.');
+      } finally {
+        if (ticket === attempt) {
+          joining = false;
+          $('arena').disabled = false;
+          $('ready').disabled = false;
+        }
+      }
+    }
+    async function exchange(s) {
+      if (s !== session || s.inflight || s.done) return;
+      s.inflight = true;
+      const now = performance.now(),
+        m = current();
+      const action = m ? (s.host ? 'state' : 'input') : s.start ? 'start' : 'poll';
+      const packet = { ...s.auth, action, seq: ++s.seq };
+      if (m && s.host) advanceHost(m);
+      if (m) packet.data = s.host ? m.snapshot() : m.controls();
+      let delay = 850;
+      try {
+        const r = await request(packet);
+        if (s !== session) return;
+        const ping = Math.round(performance.now() - now);
+        if (m?.pendingPing && packet.data.ping === m.pendingPing) m.pendingPing = null;
+        s.failures = 0;
+        s.last = performance.now();
+        if (r.stage === 'lobby') {
+          lineup(s, r);
+          if (s.start) delay = 0;
+        } else {
+          delay = Math.max(0, 74 - ping);
+          if (!m) {
+            if (!s.host && !r.state) {
+              delay = 100;
+              return;
+            }
+            panel.close();
+            enter(r, s.slot);
+          }
+          const match = current();
+          if (!match) return;
+          match.pingMs = ping;
+          if (s.host) match.receive(r.inputs);
+          else if (r.state) match.sync(r.state, r.seq, Math.min(0.28, 0.075 + ping / 1000));
+          if (r.stage === 'done') s.done = true;
+        }
+      } catch (e) {
+        if (s !== session) return;
+        if (action === 'start' && e.status === 409) {
+          s.start = false;
+          message(e.message);
+          return;
+        }
+        if (
+          (e.status && e.status < 500 && e.status !== 429) ||
+          performance.now() - s.last > 16500 ||
+          e.message.includes('seat went offline')
+        ) {
+          const reason =
+            e.status || e.message.includes('seat went offline')
+              ? e.message
+              : 'Connection lost. Create or join a new room.';
+          quit();
+          open();
+          message(reason);
+          return;
+        }
+        delay = Math.min(2000, 250 * ++s.failures);
+        if (m) notice('Reconnecting…');
+        else message('Reconnecting…');
+      } finally {
+        s.inflight = false;
+        if (s === session && !s.done) s.timer = setTimeout(() => exchange(s), delay);
+      }
+    }
+    function init() {
+      pollFriends();
+      const code = /^#room=([A-Z2-9]{8})$/i.exec(location.hash)?.[1];
+      if (hosted && code) {
+        open();
+        $('roomInput').value = code.toUpperCase();
+        $('joinForm').querySelector('button').focus();
+      }
+      if (hosted && location.hash === '#friends') $('socialNav').click();
+    }
+    return {
+      open,
+      join,
+      leave,
+      init,
+      get choosing() {
+        return !!intent;
+      },
+    };
+  }
+  FL.lobby = lobby;
+})();
+
+</script>
+<script>
+'use strict';
+(() => {
+  const actions = [
+    ['KeyW', 'Move forward', 'KeyW', 'ArrowUp'],
+    ['KeyS', 'Move back', 'KeyS', 'ArrowDown'],
+    ['KeyA', 'Move left', 'KeyA', 'ArrowLeft'],
+    ['KeyD', 'Move right', 'KeyD', 'ArrowRight'],
+    ['AltLeft', 'Quiet walk', 'AltLeft', 'AltRight'],
+    ['ShiftLeft', 'Sprint', 'ShiftLeft', 'ShiftRight'],
+    ['KeyQ', 'Lean left', 'KeyQ'],
+    ['KeyE', 'Lean right', 'KeyE'],
+    ['KeyC', 'Crouch', 'KeyC'],
+    ['ControlLeft', 'Prone', 'ControlLeft', 'ControlRight'],
+    ['Space', 'Vault / jump', 'Space'],
+    ['Fire', 'Fire', 'Mouse0', 'KeyJ'],
+    ['Aim', 'Aim', 'Mouse2', 'KeyK'],
+    ['KeyR', 'Reload', 'KeyR'],
+    ['KeyV', 'Break boards', 'KeyV'],
+    ['KeyF', 'Use', 'KeyF'],
+    ['KeyG', 'Gadget', 'KeyG'],
+    ['Secondary', 'Utility', 'Mouse1'],
+    ['Digit5', 'Observation', 'Digit5'],
+    ['Digit6', 'Next camera', 'Digit6'],
+    ['KeyZ', 'Ping', 'KeyZ'],
+    ['KeyM', 'Floor plan', 'KeyM'],
+    ['KeyH', 'Controls', 'KeyH'],
+    ['KeyP', 'Pause', 'KeyP'],
+    ['Enter', 'Skip prep', 'Enter'],
+  ];
+  const label = (s) =>
+    ({
+      Mouse0: 'LMB',
+      Mouse1: 'MMB',
+      Mouse2: 'RMB',
+      ControlLeft: 'L Ctrl',
+      ControlRight: 'R Ctrl',
+      ShiftLeft: 'L Shift',
+      ShiftRight: 'R Shift',
+      AltLeft: 'L Alt',
+      AltRight: 'R Alt',
+    })[s] ||
+    s?.replace(/^(Key|Digit)/, '') ||
+    '—';
+  function bindings() {
+    const key = 'faultline.keys.v1';
+    let map = {},
+      capture = null;
+    function reset() {
+      map = Object.fromEntries(actions.map(([id, , a, b]) => [id, [a, b || '']]));
+    }
+    reset();
+    try {
+      const saved = JSON.parse(localStorage.getItem(key));
+      for (const [id] of actions)
+        if (
+          Array.isArray(saved?.[id]) &&
+          saved[id].length === 2 &&
+          saved[id].every((v) => typeof v === 'string')
+        )
+          map[id] = saved[id];
+    } catch {}
+    const resolve = (k) => actions.find(([id]) => map[id].includes(k))?.[0];
+    function draw() {
+      const list = document.getElementById('bindList');
+      list.replaceChildren();
+      for (const [id, name] of actions) {
+        const row = document.createElement('div');
+        row.className = 'bindRow';
+        const span = document.createElement('span');
+        span.textContent = name;
+        row.append(span);
+        map[id].forEach((code, i) => {
+          const b = document.createElement('button');
+          b.textContent = capture?.id === id && capture.i === i ? 'Press key' : label(code);
+          b.onclick = () => {
+            capture = { id, i };
+            draw();
+          };
+          row.append(b);
+        });
+        list.append(row);
+      }
+    }
+    function save() {
+      try {
+        localStorage.setItem(key, JSON.stringify(map));
+      } catch {}
+      draw();
+    }
+    function assign(e) {
+      if (!capture || document.getElementById('bindings').hidden || !document.getElementById('drawer').open)
+        return;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      const k = e.code || 'Mouse' + e.button;
+      if (k !== 'Escape') {
+        const old = resolve(k),
+          { id, i } = capture;
+        if (old) map[old][map[old].indexOf(k)] = map[id][i];
+        map[id][i] = k === 'Backspace' ? '' : k;
+      }
+      capture = null;
+      save();
+    }
+    window.addEventListener('keydown', assign, true);
+    window.addEventListener('mousedown', assign, true);
+    document.getElementById('drawer').addEventListener('close', () => {
+      capture = null;
+      draw();
+    });
+    document.getElementById('bindings').oncontextmenu = (e) => e.preventDefault();
+    document.getElementById('resetBinds').onclick = () => {
+      capture = null;
+      reset();
+      save();
+    };
+    draw();
+    return resolve;
+  }
+  function controller() {
+    const codes = [
+      'Space',
+      'KeyC',
+      'KeyF',
+      'KeyG',
+      'KeyQ',
+      'KeyE',
+      'Aim',
+      'Fire',
+      'KeyR',
+      'KeyP',
+      'ShiftLeft',
+      'KeyV',
+      'Digit5',
+      'Secondary',
+      'KeyZ',
+      'ControlLeft',
+    ];
+    const held = new Set();
+    let connected = false;
+    const dead = (n) => (Math.abs(n || 0) < 0.16 ? 0 : (Math.sign(n) * (Math.abs(n) - 0.16)) / 0.84);
+    return function (dt, d, down, up, look) {
+      let pad;
+      try {
+        pad = Array.from(navigator.getGamepads?.() || []).find((p) => p?.mapping === 'standard');
+      } catch {}
+      if (!pad && !connected) return;
+      if (!pad) {
+        for (const k of held) up(k);
+        held.clear();
+        connected = false;
+        d.stickX = d.stickZ = 0;
+        return;
+      }
+      connected = true;
+      d.stickX = dead(pad.axes[0]);
+      d.stickZ = -dead(pad.axes[1]);
+      look(dead(pad.axes[2]) * dt * 1250, dead(pad.axes[3]) * dt * 975);
+      codes.forEach((k, i) => {
+        // X is a context-sensitive interact button. Y activates the operator gadget.
+        const code = k;
+        const pressed = pad.buttons[i]?.pressed;
+        if (pressed && !held.has(code)) {
+          held.add(code);
+          down(code);
+        }
+        if (!pressed && held.delete(code)) up(code);
+      });
+    };
+  }
+  Object.assign(FL, { bindings, controller });
 })();
 
 </script>
@@ -9419,9 +12971,11 @@ globalThis.FL = globalThis.FL || {};
     ctx.restore();
     if (match && !match.practice && match.found) {
       ctx.fillStyle = '#ffb635';
-      ctx.beginPath();
-      ctx.arc(match.site.x, match.site.z, 0.47, 0, Math.PI * 2);
-      ctx.fill();
+      for (const site of match.planted ? [match.site] : match.sites) {
+        ctx.beginPath();
+        ctx.arc(site.x, site.z, 0.47, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     ctx.translate(player.x, player.z);
     ctx.rotate(-player.yaw);
@@ -9441,22 +12995,42 @@ globalThis.FL = globalThis.FL || {};
     const canvas = $('world');
     const renderer = new T.WebGLRenderer({
       canvas,
-      antialias: true,
+      antialias: false,
       powerPreference: 'high-performance',
       alpha: false,
     });
-    renderer.shadowMap.enabled = true;
+    // Use prelit, reduced meshes on software drivers and allow the same mode on older devices.
+    const gl = renderer.getContext(),
+      ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const adapter = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : '';
+    const software =
+      /swiftshader|llvmpipe|lavapipe|softpipe|software|basic render|virtual|virgl|svga3d/i.test(adapter);
+    const accelerated = !software && /nvidia|geforce|radeon|apple m[1-9]|intel.*arc/i.test(adapter);
+    let quality = 'auto';
+    try {
+      quality = localStorage.getItem('faultline.quality') || 'auto';
+    } catch {}
+    $('quality').value = quality;
+    $('quality').onchange = () => {
+      try {
+        localStorage.setItem('faultline.quality', $('quality').value);
+      } catch {}
+      location.reload();
+    };
+    FL.fast =
+      quality === 'fast' || (quality === 'auto' && (!accelerated || matchMedia('(pointer:coarse)').matches));
+    renderer.shadowMap.enabled = !FL.fast;
     renderer.shadowMap.type = T.PCFSoftShadowMap;
     renderer.shadowMap.autoUpdate = false;
     renderer.shadowMap.needsUpdate = true;
     renderer.outputColorSpace = T.SRGBColorSpace;
-    const layout = FL.createLayout();
+    let layout = FL.createLayout();
     let player = new FL.Motion(layout),
       match = null,
       op = 0;
-    const house = FL.createKillhouse(T, C, renderer, layout);
+    let house = FL.createKillhouse(T, C, renderer, layout);
     const camera = new T.PerspectiveCamera(55, 1, 0.055, 90);
-    const visual = FL.visuals(T, renderer, house.scene, camera),
+    let visual = FL.visuals(T, renderer, house.scene, camera),
       audio = FL.sound(),
       overlay = FL.hud(T, camera);
     const selecting = () => !$('selection').hidden;
@@ -9490,7 +13064,31 @@ globalThis.FL = globalThis.FL || {};
     let pendingLock = false,
       lockTimer,
       lockTime = -Infinity;
-    const panels = { controls: 'Controls', settings: 'Settings', map: 'Floor plan' };
+    let lowThroughput = false,
+      slowFrames = 0;
+    let dynamicScale = 1,
+      deadline = 0,
+      windowStart = 0,
+      frames = 0,
+      measured = 0,
+      lastAdjust = 0;
+    const resolve = FL.bindings(),
+      pad = FL.controller();
+    const rooms = FL.lobby({
+      choose: (suggested, info) => choose(suggested ?? op, info),
+      enter: (room, id) => begin(false, room, id),
+      quit: cleanup,
+      current: () => match,
+      advanceHost,
+      notice: message,
+      enable: () => audio.enable(),
+    });
+    const panels = {
+      bindings: 'Key bindings',
+      controls: 'Controls',
+      settings: 'Settings',
+      map: 'Floor plan',
+    };
     const views = [
       { title: 'South entry', x: -4.73, y: 1.36, z: 12.48, yaw: -0.194, pitch: 0.068, fov: 53 },
       { title: 'West passage', x: -4.7, y: 1.32, z: 10.05, yaw: 0.37, pitch: 0.068, fov: 61 },
@@ -9501,7 +13099,14 @@ globalThis.FL = globalThis.FL || {};
       const w = innerWidth,
         h = innerHeight;
       renderer.setPixelRatio(
-        (Math.min(devicePixelRatio, 1.5, Math.sqrt(3200000 / (w * h))) * config.scale) / 100
+        (Math.min(
+          devicePixelRatio,
+          1.5,
+          Math.sqrt((software || lowThroughput ? 290000 : FL.fast ? 960000 : 2600000) / (w * h))
+        ) *
+          config.scale *
+          dynamicScale) /
+          100
       );
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
@@ -9569,6 +13174,7 @@ globalThis.FL = globalThis.FL || {};
       document.querySelector('.cameras').inert = true;
       if (document.pointerLockElement === canvas) document.exitPointerLock();
       message('');
+      if (match?.online) $('error').textContent = 'Online round continues while this menu is open.';
     }
     function fallback() {
       if (!playing || document.pointerLockElement === canvas) return;
@@ -9581,6 +13187,8 @@ globalThis.FL = globalThis.FL || {};
       audio.enable();
       clearInput();
       playing = true;
+      windowStart = frames = deadline = 0;
+      $('error').textContent = '';
       menu.hidden = true;
       hud.hidden = false;
       drag = touch;
@@ -9593,6 +13201,11 @@ globalThis.FL = globalThis.FL || {};
         );
       started = true;
       if (touch) return;
+      if (match.online && !navigator.userActivation?.isActive && canvas.requestPointerLock) {
+        fallback();
+        message('Click the game to capture your mouse.');
+        return;
+      }
       if (!canvas.requestPointerLock) {
         fallback();
         return;
@@ -9607,6 +13220,12 @@ globalThis.FL = globalThis.FL || {};
       }
     }
     function cleanup() {
+      rooms.leave();
+      $('error').textContent = '';
+      if (dialog.open) {
+        returnToPlay = false;
+        dialog.close();
+      }
       playing = false;
       pendingLock = false;
       clearTimeout(lockTimer);
@@ -9624,16 +13243,26 @@ globalThis.FL = globalThis.FL || {};
       menu.classList.remove('paused');
       $('reset').hidden = true;
       document.querySelector('.cameras').inert = false;
-      deploy.querySelector('span').textContent = 'Play 5v5';
+      deploy.querySelector('span').textContent = 'Play online';
       preview(0);
     }
-    function choose(id) {
+    const picker = FL.setupPicker({
+      pick: (id) => choose(id),
+      commit: () => (rooms.choosing ? rooms.join(op) : begin()),
+    });
+    function choose(id, info) {
+      const opening = !selecting();
       menu.hidden = true;
       $('selection').hidden = false;
-      op = id;
-      FL.choose(id, choose);
+      op = picker(id, opening, rooms.choosing, info);
     }
     function finish() {
+      menu.hidden = true;
+      if (dialog.open) {
+        returnToPlay = false;
+        dialog.close();
+      }
+      $('again').textContent = match.online ? 'Online lobby' : 'Play again';
       playing = false;
       pendingLock = false;
       clearTimeout(lockTimer);
@@ -9660,26 +13289,62 @@ globalThis.FL = globalThis.FL || {};
       audio.event(name, data, match);
       overlay.event(name, data, match);
     }
-    function begin(practice = false) {
+    function begin(practice = false, room = null, id = null) {
       if (deploy.disabled || playing || match) return;
       $('selection').hidden = true;
       audio.enable();
-      match = new FL.Match(layout, op, event, practice);
+      const arena = room?.arena ?? +$('arena').value;
+      const simplify = lowThroughput && !FL.fast;
+      if (layout.arena !== arena || simplify) {
+        visual.clear();
+        const disposed = new Set();
+        const drop = (res) => {
+          if (res && !disposed.has(res)) {
+            disposed.add(res);
+            res.dispose?.();
+          }
+        };
+        house.scene.traverse((n) => {
+          drop(n.geometry);
+          drop(n.material?.map);
+          drop(n.material);
+          drop(n.shadow?.map);
+        });
+        if (simplify) FL.fast = true;
+        layout = FL.createLayout(arena);
+        house = FL.createKillhouse(T, C, renderer, layout);
+        if (simplify) visual = FL.visuals(T, renderer, house.scene, camera);
+        else visual.setWorld(house.scene);
+        renderer.shadowMap.needsUpdate = true;
+      }
+      match = room ? new FL.OnlineRound(layout, room, id, event) : new FL.Match(layout, op, event, practice);
       player = match.player;
+      if (!room) {
+        FL.equipKit(player, FL.chosenKit());
+        if (!practice) FL.placeSpawn(player, FL.spawnChoice(), match);
+        if (match.scout) {
+          match.scout.x = player.x;
+          match.scout.z = player.z - 0.93;
+          match.scout.yaw = player.yaw;
+        }
+      }
       visual.start(match);
       overlay.start(match);
       play();
     }
     deploy.onclick = () => {
       if (match) play();
-      else choose(op);
+      else rooms.open();
     };
+    $('solo').onclick = () => choose(op);
     $('practice').onclick = () => begin(true);
     $('back').onclick = cleanup;
-    $('ready').onclick = () => begin();
+
     $('again').onclick = () => {
+      const online = match.online;
       cleanup();
-      choose(op);
+      if (online) rooms.open();
+      else choose(op);
     };
     $('return').onclick = $('reset').onclick = cleanup;
     $('pauseBtn').onpointerup = (e) => {
@@ -9712,12 +13377,12 @@ globalThis.FL = globalThis.FL || {};
       }
     };
     function showPanel(id) {
-      returnToPlay = playing;
+      if (!dialog.open) returnToPlay = playing;
       if (playing) pause();
       for (const key in panels) $(key).hidden = key !== id;
       if (id === 'map') floorPlan(layout, match?.view || player, match);
       $('heading').textContent = panels[id];
-      dialog.showModal();
+      if (!dialog.open) dialog.showModal();
     }
     function closePanel() {
       dialog.close();
@@ -9738,12 +13403,24 @@ globalThis.FL = globalThis.FL || {};
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
         closePanel();
     };
+    // Keep host simulation advancing between renders and during short background stalls.
+    function advanceHost(m) {
+      const now = performance.now(),
+        dt = Math.min(1, (now - (m.simTime ?? now)) / 1000);
+      m.simTime = now;
+      const n = Math.ceil(dt * 60);
+      for (let i = 0; i < n; i++) m.tick(dt / n, config.bob);
+      return dt;
+    }
     function updateView(dt) {
-      const n = Math.max(1, Math.ceil(dt * 60));
-      for (let i = 0; i < n; i++) {
+      if (playing) pad(dt, current(), inputDown, release, look);
+      if (match.online && !match.guest) dt = advanceHost(match);
+      const n = Math.min(90, Math.max(1, Math.ceil(dt * 60)));
+      for (let i = 0; (!match.online || match.guest) && i < n; i++) {
         if (match.practice) {
           player.charges = player.op.charges;
           player.reserve = player.op.mag * 5;
+          player.sensors = 2;
         }
         match.tick(dt / n, config.bob);
       }
@@ -9751,7 +13428,10 @@ globalThis.FL = globalThis.FL || {};
         v = a.view;
       camera.position.set(v.x, v.y, v.z);
       camera.rotation.set(a.pitch + (a.ky || 0), a.yaw + (a.kx || 0), v.roll, 'YXZ');
-      camera.fov = match.scout ? 85 : config.fov + a.fovLift - a.ads * 23;
+      camera.fov =
+        match.scout || match.cameraFeed
+          ? 85
+          : config.fov + a.fovLift - a.ads * [23, 30, 42][a.op.scope || 0] * Math.min(1, config.fov / 70);
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
       overlay.step(match, dt, touch);
@@ -9766,56 +13446,51 @@ globalThis.FL = globalThis.FL || {};
     }
     function press(code) {
       current().keys.add(code);
-      if (code === 'Fire' && !match.scout && player.hp) FL.shoot(match, player);
+      if (code === 'Fire' && !match.scout && !match.cameraFeed && player.hp) {
+        if (match.guest) match.command('Fire');
+        else FL.shoot(match, player);
+      }
     }
     function release(code) {
       current().keys.delete(code);
       player.keys.delete(code);
     }
     function look(dx, dy, scale = config.sensitivity) {
-      if (!match || match.scout?.jammed || !player.hp) return;
+      if (!match || current().jammed || !player.hp) return;
       current().look(dx, dy, scale * (1 - player.ads * 0.43));
     }
-    const keys = [
-      'KeyG',
-      'KeyR',
-      'KeyF',
-      'KeyJ',
-      'KeyK',
-      'Enter',
-      'KeyW',
-      'KeyA',
-      'KeyS',
-      'KeyD',
-      'KeyC',
-      'KeyQ',
-      'KeyE',
-      'KeyV',
-      'KeyP',
-      'ShiftLeft',
-      'ShiftRight',
-      'ControlLeft',
-      'ControlRight',
-      'Space',
-      'Escape',
-    ];
+    function inputDown(action) {
+      if (!playing || !action) return;
+      if (action === 'KeyM' || action === 'KeyH') {
+        showPanel(action === 'KeyM' ? 'map' : 'controls');
+        return;
+      }
+      if (action === 'KeyP') {
+        pause();
+        return;
+      }
+      press(action);
+      if (action !== 'Fire' && action !== 'Aim') command(action);
+    }
     window.addEventListener('keydown', (e) => {
+      if ($('rooms').open) return;
       const code = e.code;
       if (selecting()) {
+        if (['INPUT', 'SELECT'].includes(e.target.tagName) && code !== 'Escape') return;
         if (e.repeat) return;
         if (code === 'Escape') cleanup();
         if (code === 'Enter') {
           e.preventDefault();
-          begin();
+          $('ready').click();
         }
-        if (code === 'ArrowRight' || code === 'ArrowLeft') choose((op + (code === 'ArrowLeft' ? 5 : 1)) % 6);
+        if (code === 'ArrowRight' || code === 'ArrowLeft')
+          choose((op + FL.roster.length + (code === 'ArrowLeft' ? -1 : 1)) % FL.roster.length);
         return;
       }
       if (!$('summary').hidden) {
         if (!e.repeat && code === 'Enter') {
           e.preventDefault();
-          cleanup();
-          choose(op);
+          $('again').click();
         }
         if (code === 'Escape') cleanup();
         return;
@@ -9827,8 +13502,9 @@ globalThis.FL = globalThis.FL || {};
         }
         return;
       }
-      if (code === 'KeyH' || code === 'KeyM') {
-        if (!e.repeat) showPanel(code === 'KeyM' ? 'map' : 'controls');
+      const action = resolve(code);
+      if (action === 'KeyH' || action === 'KeyM') {
+        if (!e.repeat) showPanel(action === 'KeyM' ? 'map' : 'controls');
         e.preventDefault();
         return;
       }
@@ -9841,28 +13517,30 @@ globalThis.FL = globalThis.FL || {};
         else if (!started && code === 'ArrowRight') preview(activeCamera + 1);
         return;
       }
-      if (!keys.includes(code)) return;
+      if (!action && code !== 'Escape') return;
       e.preventDefault();
       if (e.repeat) return;
-      if (code === 'Escape' || code === 'KeyP') {
-        pause();
+      if (code === 'Escape') pause();
+      else inputDown(action);
+    });
+    window.addEventListener('keyup', (e) => release(resolve(e.code)));
+    window.addEventListener('mousedown', (e) => {
+      if (!playing || touch || e.target !== canvas) return;
+      if (drag && e.button === 0) {
+        if (match.online && canvas.requestPointerLock) {
+          try {
+            canvas.requestPointerLock()?.catch(fallback);
+          } catch {
+            fallback();
+          }
+        }
         return;
       }
-      press(code === 'KeyJ' ? 'Fire' : code === 'KeyK' ? 'Aim' : code);
-      command(code);
+      e.preventDefault();
+      inputDown(resolve('Mouse' + e.button));
     });
-    window.addEventListener('keyup', (e) =>
-      release(e.code === 'KeyJ' ? 'Fire' : e.code === 'KeyK' ? 'Aim' : e.code)
-    );
-    window.addEventListener('mousedown', (e) => {
-      if (!playing || touch || drag || e.target !== canvas) return;
-      if (e.button === 0) press('Fire');
-      if (e.button === 2) press('Aim');
-    });
-    window.addEventListener('mouseup', (e) => {
-      if (e.button === 0) release('Fire');
-      if (e.button === 2) release('Aim');
-    });
+    window.addEventListener('mouseup', (e) => release(resolve('Mouse' + e.button)));
+    canvas.onauxclick = (e) => e.preventDefault();
     document.addEventListener('mousemove', (e) => {
       // Some browsers emit a synthetic jump when they recenter the pointer.
       if (!playing || document.pointerLockElement !== canvas || performance.now() - lockTime < 70) return;
@@ -9928,11 +13606,52 @@ globalThis.FL = globalThis.FL || {};
       };
     }
     function render(now) {
-      const dt = FL.clamp((now - clock) / 1000, 0, 0.18);
+      // Pace to 50 rendered frames per second without tying game time to display refresh.
+      if ((!started && ($('rooms').open || dialog.open)) || (started && !playing && !match?.online)) {
+        clock = now;
+        windowStart = frames = 0;
+        requestAnimationFrame(render);
+        return;
+      }
+      if (now + 0.5 < deadline) {
+        requestAnimationFrame(render);
+        return;
+      }
+      const period = playing ? 20 : selecting() ? 33.33 : 50;
+      // Some virtual adapters report a discrete GPU. Detect repeated slow draws, ignoring tab switches.
+      if (!lowThroughput && quality === 'auto' && !document.hidden && !selecting() && clock) {
+        const interval = now - clock;
+        slowFrames = interval > (playing ? 50 : 105) ? slowFrames + 1 : 0;
+        if (slowFrames >= (playing ? 8 : 4)) {
+          lowThroughput = true;
+          renderer.shadowMap.enabled = false;
+          resize();
+        }
+      }
+      deadline = now - deadline > 80 ? now + period : deadline + period;
+      if (!windowStart) windowStart = now;
+      frames++;
+      if (now - windowStart > 1200) {
+        measured = Math.round((frames * 1000) / (now - windowStart));
+        frames = 0;
+        windowStart = now;
+        $('performance').textContent =
+          measured + ' FPS' + (match?.online ? '  /  ' + (match.pingMs ?? '…') + ' ms' : '');
+        if (playing && !document.hidden && now - lastAdjust > 2400) {
+          const factor = measured < 23 ? 0.7 : measured < 45 ? 0.87 : measured >= 49 ? 1.05 : 1;
+          const next = FL.clamp(dynamicScale * factor, 0.55, 1);
+          if (next !== dynamicScale) {
+            dynamicScale = next;
+            lastAdjust = now;
+            resize();
+          }
+        }
+      }
+      const dt = FL.clamp((now - clock) / 1000, 0, 1.5);
       clock = now;
       elapsed += dt;
       if (selecting()) {
-        visual.preview(FL.roster[op], elapsed);
+        if ($('selection').dataset.step !== '0') visual.preview(FL.roster[op], elapsed);
         requestAnimationFrame(render);
         return;
       }
@@ -9948,7 +13667,7 @@ globalThis.FL = globalThis.FL || {};
           'YXZ'
         );
         camera.fov = v.fov + (portrait ? 9 : 0);
-      } else if (playing) updateView(dt);
+      } else if (playing || (match?.online && match.phase !== 'end')) updateView(dt);
       camera.updateProjectionMatrix();
       house.update(playing ? dt : 0, elapsed);
       visual.render(match, playing ? dt : 0, elapsed);
@@ -9970,7 +13689,8 @@ globalThis.FL = globalThis.FL || {};
     preview(0);
     render(performance.now());
     deploy.disabled = false;
-    deploy.querySelector('span').textContent = 'Play 5v5';
+    rooms.init();
+    deploy.querySelector('span').textContent = 'Play online';
   }
   FL.launch = launch;
 })();

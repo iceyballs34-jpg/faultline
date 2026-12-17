@@ -8,31 +8,6 @@
   const write = (el, t) => {
     if (el.textContent !== String(t)) el.textContent = t;
   };
-  function choose(index, onPick) {
-    const op = FL.roster[index],
-      sel = $('selection');
-    sel.style.setProperty('--side', op.side ? '#6cdcff' : '#ff7338');
-    document.querySelectorAll('[data-side]').forEach((b) => {
-      b.classList.toggle('selected', +b.dataset.side === op.side);
-      b.onclick = () => onPick(+b.dataset.side * 3);
-    });
-    $('cards').replaceChildren();
-    for (const candidate of FL.roster.filter((o) => o.side === op.side)) {
-      const el = document.createElement('button');
-      el.innerHTML = icon(candidate) + candidate.name;
-      el.onclick = () => onPick(candidate.id);
-      el.classList.toggle('selected', op === candidate);
-      el.style.setProperty('--tone', candidate.color);
-      $('cards').append(el);
-    }
-    write($('role'), op.charges + (op.charges === 1 ? ' use' : ' uses') + '   /   Unique gadget');
-    write($('gadgetName'), op.gadget);
-    write($('description'), op.description);
-    write($('weapon'), op.weapon);
-    write($('capacity'), op.mag + ' rounds  ·  ' + op.damage + ' damage');
-    write($('callSign'), op.name);
-    write($('teamName'), op.side ? 'Defender' : 'Attacker');
-  }
   function hud(T, camera) {
     const tags = new Map(),
       icons = new Map(),
@@ -61,10 +36,10 @@
         if (a === m.player) s.classList.add('self');
         $(a.side ? 'defenders' : 'attackers').append(s);
         icons.set(a, s);
-        if (a.side === m.side && a.bot) {
+        if (a.side === m.side && a !== m.player) {
           const el = document.createElement('div');
           el.className = 'tag';
-          write(el, a.op.name);
+          write(el, a.bot ? a.op.name : a.name);
           $('tags').append(el);
           tags.set(a, el);
         }
@@ -81,9 +56,13 @@
       }
       if (name === 'kill') {
         const el = document.createElement('div');
-        const who = (a) =>
-          '<span class="' + (a.side ? 'defend' : 'attack') + '">' + (a.bot ? a.name : 'You') + '</span>';
-        el.innerHTML = who(data.attacker) + ' &nbsp; ' + data.method + ' &nbsp; ' + who(data.v);
+        const who = (a) => {
+          const tag = document.createElement('span');
+          tag.className = a.side ? 'defend' : 'attack';
+          tag.textContent = a === m.player ? 'You' : a.name;
+          return tag;
+        };
+        el.append(who(data.attacker), '  ' + data.method + '  ', who(data.v));
         $('feed').prepend(el);
         feed.push({ el, t: m.elapsed });
       }
@@ -105,10 +84,13 @@
       const a = m.focus,
         p = m.player,
         v = m.view,
-        scout = m.scout,
+        scout = m.cameraFeed || m.scout,
         spectate = !p.hp,
         live = !scout && !spectate;
       const timer = Math.ceil(m.time);
+      $('feedExit').hidden = !m.cameraFeed;
+      $('feedUse').hidden = !m.cameraFeed || !p.rover;
+      $('dazzle').style.opacity = a.thermal ? '0' : String(Math.min(0.92, (a.dazzle || 0) * 1.4));
       for (const [actor, el] of icons) el.classList.toggle('dead', !actor.hp);
       for (const [actor, el] of tags) {
         if (actor === a || !actor.hp || scout) el.hidden = true;
@@ -136,40 +118,60 @@
           ? 'Practice   /   Unlimited gadgets'
           : m.phase === 'prep'
             ? scout
-              ? 'Locate site A  ·  Unit 01'
-              : 'Fortify site A  ·  Unit 01'
+              ? 'Locate sites A + B'
+              : 'Fortify sites A + B'
             : m.planted
               ? m.side
                 ? 'Disable the defuser'
                 : 'Guard the defuser'
               : m.side
-                ? 'Defend site A'
-                : 'Plant the defuser at A'
+                ? 'Defend A + B'
+                : m.dropped
+                  ? 'Recover the defuser'
+                  : m.carrier === p.id
+                    ? 'Plant the defuser at A or B'
+                    : 'Escort ' + m.bySlot[m.carrier]?.name
       );
-      $('pointA').hidden = !m.found || m.practice;
-      if (!$('pointA').hidden) {
-        locate($('pointA'), { ...m.site, y: 1.43 }, true);
-        write($('pointA').querySelector('span'), Math.round(FL.distance(v, m.site)) + ' m');
+      for (const site of m.sites) {
+        const el = $('point' + site.name);
+        el.hidden = !m.found || m.practice || (m.planted && site !== m.site);
+        if (!el.hidden) {
+          locate(el, { ...site, y: 1.43 }, true);
+          write(el.querySelector('span'), Math.round(FL.distance(v, site)) + ' m');
+        }
+      }
+      const ping = m.pings[m.side],
+        drop = !m.side && m.dropped;
+      $('pingMarker').hidden = !drop && (!ping || m.elapsed > ping.until);
+      if (!$('pingMarker').hidden) {
+        write($('pingMarker'), drop ? '▣' : '◆');
+        locate($('pingMarker'), drop || ping, true);
       }
       $('droneTint').hidden = !scout;
       $('droneTint').classList.toggle('jammed', !!scout?.jammed);
       $('gearBox').hidden = $('vitals').hidden = !!scout;
       $('reticle').hidden = !!scout || !!a.reloadTime;
       $('reticle').classList.toggle('ads', a.ads > 0.5);
-      $('scoutBar').hidden = m.phase !== 'prep';
+      $('scoutBar').hidden = m.phase !== 'prep' && !m.cameraFeed;
       write(
         $('scoutBar'),
-        (scout
+        m.cameraFeed
           ? scout.jammed
             ? 'Signal lost'
-            : m.found
-              ? 'Site located'
+            : scout.fixed
+              ? '6 · Cycle camera   /   5 · Exit'
+              : '5 · Exit drone   /   Z · Ping'
+          : (scout
+              ? scout.jammed
+                ? 'Signal lost'
+                : m.found
+                  ? 'Site located'
+                  : touch
+                    ? 'Scout drone'
+                    : 'Space · Jump'
               : touch
-                ? 'Scout drone'
-                : 'Space · Jump'
-          : touch
-            ? 'Fortify'
-            : 'G · Gadget   F · Reinforce') + (touch ? '' : '     /     Enter · Skip')
+                ? 'Fortify'
+                : 'G · Gadget   F · Reinforce') + (touch || m.guest ? '' : '     /     Enter · Skip')
       );
       write(
         $('observe'),
@@ -182,7 +184,7 @@
       for (const k of ['actions', 'aimTouch', 'trigger']) $(k).hidden = !live;
       $('jumpTouch').hidden = live;
       write($('jumpTouch'), scout ? 'Jump' : 'Switch');
-      $('skip').hidden = m.phase !== 'prep';
+      $('skip').hidden = m.phase !== 'prep' || !!m.guest;
       $('stick').hidden = spectate;
       write($('health'), a.hp);
       write($('hpMax'), '/ ' + a.maxHp);
@@ -200,7 +202,14 @@
         $('charge'),
         (touch ? '' : 'G  ·  ') + (a.gadgetTime ? a.gadgetTime.toFixed(1) + ' s' : a.charges + ' ×')
       );
-      write($('gearName'), a.op.gadget);
+      write(
+        $('gearName'),
+        a.guard
+          ? 'Shield · ' + Math.ceil(a.guard) + ' s'
+          : a.thermal
+            ? 'Optic · ' + Math.ceil(a.thermal) + ' s'
+            : a.op.gadget + (touch ? '' : ' · MMB ×' + a.sensors)
+      );
       const task = live ? m.interaction(a) : null;
       const barrier = live ? FL.pick(m.layout.solids, a.origin(), a.direction(), 2.15) : null;
       let label = '',
@@ -227,7 +236,20 @@
       write($('interaction').firstElementChild, a.reloadTime ? 'Reloading' : a.task?.label || '');
       $('interaction').querySelector('i').style.width = 100 * progress + '%';
       write($('area'), FL.zone(v.x, v.z));
-      write($('stance'), scout ? 'Drone' : a.sprinting ? 'Sprint' : a.mode === 'stand' ? 'Standing' : a.mode);
+      write(
+        $('stance'),
+        scout
+          ? scout.fixed
+            ? 'Camera'
+            : 'Drone'
+          : a.sprinting
+            ? 'Sprint'
+            : a.quiet
+              ? 'Quiet'
+              : a.mode === 'stand'
+                ? 'Standing'
+                : a.mode
+      );
       const heading = ((((-v.yaw * 180) / Math.PI) % 360) + 360) % 360;
       $('scaleBand').style.transform = 'translateX(' + (-720 - heading * 2) + 'px)';
       damage = Math.max(0, damage - dt);
@@ -238,5 +260,5 @@
     }
     return { start, event, step };
   }
-  Object.assign(FL, { choose, hud });
+  Object.assign(FL, { hud });
 })();

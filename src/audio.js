@@ -67,6 +67,11 @@
       if (a && a !== f) {
         const r = FL.distance(a, f);
         v = 1 / (1 + r * 0.36);
+        if (r > 1.1 && f.view) {
+          const target = a.view || { x: a.x, y: a.y ?? 1, z: a.z };
+          const barrier = FL.pick(m.layout.solids, f.view, FL.vec(f.view, target), r - 0.1);
+          if (barrier) v *= barrier.breakable && !barrier.metal ? 0.56 : 0.23;
+        }
         p = FL.clamp(((a.x - f.x) * Math.cos(f.yaw) - (a.z - f.z) * Math.sin(f.yaw)) / (r + 0.002), -1, 1);
       }
       const play = (shape, start, end, len, vol, delay = 0) =>

@@ -1,0 +1,281 @@
+'use strict';
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const titles = ['Locations', 'Operators', 'Loadout', 'Ready'];
+  const spawns = [
+    [
+      [-3.8, 10.8, -0.714],
+      [-8.1, 11.5, 0],
+      [12, 8.55, 0.2],
+    ],
+    [
+      [-0.86, 2.32, 1.11],
+      [2.2, -2, Math.PI],
+      [5.75, 2.32, -1.3],
+    ],
+  ];
+  const spawnNames = [
+    ['South entry', 'West aisle', 'East service'],
+    ['West door', 'Control room', 'East door'],
+  ];
+  const options = [
+    'Detect a crossing and ping an opponent.',
+    'Restore 34 health to yourself.',
+    'Pause nearby enemy gear for eight seconds.',
+    'Break soft cover within three metres.',
+  ];
+  function spawn(u, choice, m) {
+    if (!choice) return;
+    const [x, z, yaw] = spawns[u.side][choice - 1];
+    u.yaw = yaw;
+    const avoid = m.units.filter((a) => a !== u && (a.bot || a.spawned));
+    for (let i = 0; i < 65; i++) {
+      const theta = i * 2.4,
+        r = i === 0 ? 0 : 0.69 + 0.17 * Math.sqrt(i);
+      u.x = x + Math.cos(theta) * r;
+      u.z = z + Math.sin(theta) * r;
+      if (u.canStand(1.83) && avoid.every((a) => FL.distance(u, a) > 0.66)) break;
+    }
+    u.spawned = true;
+    u.step(0);
+  }
+  function plan() {
+    const map = FL.createLayout(+$('arena').value),
+      canvas = $('mapPreview'),
+      c = canvas.getContext('2d');
+    c.fillStyle = '#121e27';
+    c.fillRect(0, 0, 960, 780);
+    c.save();
+    c.translate(480, 390);
+    c.scale(27, 27);
+    c.fillStyle = '#233643';
+    c.fillRect(-16, -13, 32, 26);
+    for (let i = -16; i <= 16; i++) {
+      c.fillStyle = '#ffffff0c';
+      c.fillRect(i, -13, 0.027, 26);
+      c.fillRect(-16, i, 32, 0.027);
+    }
+    for (const b of map.solids) {
+      if (b.kind === 'lintel') continue;
+      c.fillStyle = { case: '#556873', drywall: '#ffca5b', boards: '#d67f56' }[b.kind] || '#a6b7c3';
+      c.fillRect(b.x0, b.z0, Math.max(0.22, b.w), Math.max(0.22, b.d));
+    }
+    c.restore();
+    c.textAlign = 'center';
+    c.font = '25px Plex';
+    for (const [name, x, z] of [
+      ['SOUTH ENTRY', 0, 12.4],
+      ['SERVICE', 13, 1],
+      ['WEST', -13, 1],
+      ['NORTH', 0, -11.6],
+    ]) {
+      c.fillStyle = '#a2afba';
+      c.fillText(name, 480 + x * 27, 390 + z * 27);
+    }
+    function dot(x, z, label, color) {
+      c.fillStyle = color;
+      c.beginPath();
+      c.arc(480 + x * 27, 390 + z * 27, 23, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#0c1822';
+      c.font = '700 28px Barlow';
+      c.fillText(label, 480 + x * 27, 399 + z * 27);
+    }
+    dot(1.45, -0.68, 'A', '#ffbf53');
+    dot(map.siteB.x, map.siteB.z, 'B', '#ffbf53');
+    const [x, z] = spawns[FL.roster[state.id].side][state.spawn - 1];
+    dot(x, z, 'S', '#5bffe2');
+  }
+  let state;
+  const btn = (label, fn, active) => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.onclick = fn;
+    b.classList.toggle('selected', active);
+    b.setAttribute('aria-pressed', String(active));
+    return b;
+  };
+  function setup({ pick, commit }) {
+    const ui = $('selection'),
+      tabs = [...ui.querySelectorAll('.stepTabs button')];
+    const label = () => ($('arena').disabled ? 'Join room' : state.online ? 'Create room' : 'Deploy');
+    const name = () => $('arena').options[$('arena').selectedIndex].text;
+    function info(op) {
+      const kit = FL.equipped(op, FL.chosenKit());
+      $('role').textContent =
+        op.charges + ' uses   /   ' + (state.used.includes(op.id) ? 'Taken' : 'G · Gadget');
+      $('gadgetName').textContent = op.gadget;
+      $('description').textContent = op.description;
+      $('weapon').textContent = kit.weapon;
+      $('capacity').textContent = kit.mag + ' rounds · ' + kit.damage + ' damage';
+      $('teamName').textContent = op.side ? 'Defender' : 'Attacker';
+      $('callSign').textContent = op.name;
+    }
+    function drawCards() {
+      const cards = $('cards'),
+        op = FL.roster[state.id],
+        text = $('findOp').value.toLowerCase();
+      cards.replaceChildren();
+      const filtered = FL.roster.filter(
+        (a) => a.side === op.side && (a.name + ' ' + a.gadget).toLowerCase().includes(text)
+      );
+      $('opCount').textContent = filtered.length + ' operators';
+      for (const a of filtered) {
+        const taken = state.used.includes(a.id);
+        const b = btn('', () => pick(a.id), op === a);
+        b.disabled = taken;
+        b.style.setProperty('--tone', a.color);
+        b.title = a.name + ' · ' + a.gadget + (taken ? ' · Taken' : '');
+        b.setAttribute('aria-label', b.title);
+        b.innerHTML =
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="' +
+          a.icon +
+          '"/></svg><span>' +
+          (taken ? 'Taken' : a.name) +
+          '</span>';
+        b.onmouseenter = () => info(a);
+        b.onmouseleave = () => info(FL.roster[state.id]);
+        b.onfocus = () => info(a);
+        b.onblur = () => info(FL.roster[state.id]);
+        cards.append(b);
+      }
+      if (!filtered.length) cards.textContent = 'No matches';
+    }
+    function draw() {
+      const op = FL.roster[state.id],
+        side = op.side,
+        step = state.step;
+      ui.dataset.step = step;
+      ui.style.setProperty('--side', side ? '#69d6ff' : '#ff834b');
+      tabs.forEach((b, i) => b.classList.toggle('selected', step === i));
+      ['locations', 'opSelection', 'kitGrid', 'brief'].forEach((id, i) => ($(id).hidden = step !== i));
+      $('planPreview').hidden = step !== 0;
+      $('profile').hidden = step === 0;
+      for (const b of ui.querySelectorAll('[data-side]')) {
+        b.classList.toggle('selected', side === +b.dataset.side);
+        b.disabled = state.sizes[+b.dataset.side] >= 5;
+        b.textContent =
+          (+b.dataset.side ? 'Defend' : 'Attack') +
+          (state.online ? '  ' + state.sizes[+b.dataset.side] + '/5' : '');
+        b.onclick = () => {
+          const next = FL.roster.find((a) => a.side === +b.dataset.side && !state.used.includes(a.id));
+          $('findOp').value = '';
+          pick(next.id);
+        };
+      }
+      $('mapButtons').replaceChildren(
+        ...FL.maps.map((title, i) => {
+          const b = btn(
+            title,
+            () => {
+              $('arena').value = String(i);
+              draw();
+            },
+            i === +$('arena').value
+          );
+          b.disabled = $('arena').disabled;
+          return b;
+        })
+      );
+      $('startPoints').replaceChildren(
+        ...spawnNames[side].map((title, i) =>
+          btn(
+            title,
+            () => {
+              state.spawn = i + 1;
+              draw();
+            },
+            state.spawn === i + 1
+          )
+        )
+      );
+      $('mapNote').textContent = $('arena').disabled
+        ? 'The host selected this map. Choose a team and starting position.'
+        : [
+            'Central warehouse with branching passages.',
+            'Cross the freezer aisles to reach the north objective.',
+            'Fight through split lanes and the east maintenance bay.',
+          ][+$('arena').value];
+      if (step === 0) plan();
+      if (step === 1) drawCards();
+      if (step === 2) {
+        $('gunChoices').replaceChildren(
+          ...[...$('primaryKit').options].map((v, i) => {
+            const gun = FL.equipped(op, i);
+            const b = btn(
+              i ? gun.weapon : 'Signature · ' + gun.weapon,
+              () => {
+                $('primaryKit').value = i;
+                draw();
+              },
+              i === +$('primaryKit').value
+            );
+            b.append(
+              Object.assign(document.createElement('small'), {
+                textContent: gun.mag + ' RDS   /   ' + gun.damage + ' DMG',
+              })
+            );
+            return b;
+          })
+        );
+        $('kitNote').textContent = 'Middle mouse  /  ' + options[+$('utilityKit').value];
+      }
+      info(op);
+      $('briefRows').replaceChildren();
+      for (const [key, value] of [
+        ['Match', state.online ? 'Friends only' : 'Solo vs bots'],
+        ['Map', name()],
+        ['Entry', spawnNames[side][state.spawn - 1]],
+        ['Operator', op.name],
+        ['Primary', $('weapon').textContent],
+        ['Optic', $('opticKit').selectedOptions[0].text],
+        ['Utility', $('utilityKit').selectedOptions[0].text],
+      ]) {
+        const row = document.createElement('div');
+        row.textContent = key;
+        row.append(Object.assign(document.createElement('span'), { textContent: value }));
+        $('briefRows').append(row);
+      }
+      if (!state.online) ui.querySelector('.pickTitle span').textContent = name() + '  /  Bomb';
+      const sizes = state.sizes.slice();
+      sizes[side]++;
+      $('prepTeams').textContent = state.online
+        ? 'Private room   /   ' + sizes.join(' v ')
+        : 'Solo   /   5 v 5';
+      $('selectionStatus').textContent = name() + '  /  ' + op.name + '  /  ' + (step + 1) + ' of 4';
+      ui.querySelector('#ready span').textContent = step === 3 ? label() : 'Next · ' + titles[step + 1];
+    }
+    tabs.forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          state.step = i;
+          draw();
+        })
+    );
+    $('findOp').oninput = drawCards;
+    $('opticKit').onchange = $('utilityKit').onchange = draw;
+    $('ready').onclick = () => {
+      if (state.step < 3) {
+        state.step++;
+        draw();
+      } else commit();
+    };
+    return function select(id, begin, online, room) {
+      if (begin) {
+        state = { id, step: 0, spawn: 1, online, used: room?.used || [], sizes: room?.sizes || [0, 0] };
+        $('findOp').value = '';
+        $('arena').disabled = !!room;
+      }
+      const op = FL.roster[id];
+      if (state.used.includes(id) || state.sizes[op.side] >= 5) {
+        id =
+          FL.roster.find((a) => a.side === op.side && !state.used.includes(a.id) && state.sizes[a.side] < 5)
+            ?.id ?? state.id;
+      }
+      state.id = id;
+      draw();
+      return id;
+    };
+  }
+  Object.assign(FL, { setupPicker: setup, spawnChoice: () => state?.spawn || 0, placeSpawn: spawn });
+})();

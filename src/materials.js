@@ -33,7 +33,7 @@
     const texture = (el, tile = false) => {
       const t = new T.CanvasTexture(el);
       t.colorSpace = T.SRGBColorSpace;
-      t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      t.anisotropy = FL.fast ? 1 : Math.min(4, renderer.capabilities.getMaxAnisotropy());
       if (tile) t.wrapS = t.wrapT = T.RepeatWrapping;
       return t;
     };
@@ -81,17 +81,19 @@
     const mats = {};
     for (const k of ['slab', 'wood', 'steel']) {
       const map = texture(noisy(k), true);
-      mats[k] = new T.MeshStandardMaterial({
-        vertexColors: true,
-        map,
-        roughness: k === 'steel' ? 0.68 : 0.91,
-        metalness: k === 'steel' ? 0.25 : 0.02,
-        bumpMap: map,
-        bumpScale: k === 'slab' ? 0.017 : 0.006,
-      });
+      mats[k] = FL.fast
+        ? new T.MeshBasicMaterial({ vertexColors: true, map })
+        : new T.MeshStandardMaterial({
+            vertexColors: true,
+            map,
+            roughness: k === 'steel' ? 0.68 : 0.91,
+            metalness: k === 'steel' ? 0.25 : 0.02,
+            bumpMap: map,
+            bumpScale: k === 'slab' ? 0.017 : 0.006,
+          });
     }
     mats.light = new T.MeshBasicMaterial({ vertexColors: true });
-    mats.flat = new T.MeshLambertMaterial({ vertexColors: true });
+    mats.flat = FL.fast ? mats.light : new T.MeshLambertMaterial({ vertexColors: true });
     function art(name, w, h, paint, blend = 'cut', unlit = false) {
       const map = texture(sheet(w, h, paint));
       const soft = blend === 'blend';
@@ -105,7 +107,8 @@
         polygonOffsetFactor: -1,
         polygonOffsetUnits: -2,
       };
-      mats[name] = unlit ? new T.MeshBasicMaterial(properties) : new T.MeshLambertMaterial(properties);
+      mats[name] =
+        unlit || FL.fast ? new T.MeshBasicMaterial(properties) : new T.MeshLambertMaterial(properties);
       return mats[name];
     }
     function abrade(ctx, w, h, count = 6000) {
@@ -278,7 +281,7 @@
     const buckets = new Map(),
       cube = new T.BoxGeometry(),
       quad = new T.PlaneGeometry(),
-      tube = new T.CylinderGeometry(0.5, 0.5, 1, 10);
+      tube = new T.CylinderGeometry(0.5, 0.5, 1, FL.fast ? 6 : 10);
     const rot = new T.Euler(),
       mat = new T.Matrix4(),
       q = new T.Quaternion();
@@ -287,6 +290,10 @@
       v = new T.Vector3(),
       tint = new T.Color();
     function append(source, name, color, x, y, z, w, h, d, ry = 0, rx = 0, rz = 0) {
+      if (FL.fast && source !== quad) {
+        if (name === 'steel' && Math.max(w, h, d) < 0.36) return;
+        if (name === 'shell' && Math.max(w, h, d) < 0.055) return;
+      }
       if (!buckets.has(name)) buckets.set(name, { p: [], n: [], u: [], c: [], i: [] });
       const data = buckets.get(name),
         offset = data.p.length / 3;
@@ -312,7 +319,12 @@
         data.u.push(u, t);
         const shade =
           source === cube ? 0.75 + 0.25 * Math.min(1, Math.max(0, data.p[data.p.length - 2] / 1.5)) : 1;
-        data.c.push(tint.r * shade, tint.g * shade, tint.b * shade);
+        const light =
+          FL.fast && source !== quad && name !== 'glow' && name !== 'light'
+            ? (0.67 + Math.max(0, v.x * 0.37 + v.y * 0.82 + v.z * 0.42) * 0.82) *
+              (name === 'shell' ? 1.48 : 1)
+            : 1;
+        data.c.push(tint.r * shade * light, tint.g * shade * light, tint.b * shade * light);
       }
       for (const idx of source.index.array) data.i.push(idx + offset);
     }

@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS profiles (
+  tag TEXT PRIMARY KEY,
+  secret TEXT NOT NULL UNIQUE
+);

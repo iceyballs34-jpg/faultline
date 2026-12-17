@@ -42,6 +42,11 @@
       new T.MeshBasicMaterial({ color: 0xffad39, side: T.DoubleSide })
     );
     ring.rotation.x = -Math.PI / 2;
+    const ringB = ring.clone(),
+      siteB = site.clone(),
+      drop = beacon.clone();
+    ringB.material = ring.material.clone();
+    ringB.material.color.setHex(0x6ddffa);
     const glow = new T.Mesh(new T.OctahedronGeometry(0.073), new T.MeshBasicMaterial({ color: 0xffbd55 }));
     hands.add(glow);
     const stamp = new T.CircleGeometry(0.042, 10),
@@ -66,8 +71,18 @@
     });
     hands.add(hammer);
     function clear() {
-      for (const mesh of inventory.values()) mesh.traverse((n) => n.geometry?.dispose());
+      for (const mesh of inventory.values())
+        if (!mesh.userData.shared)
+          mesh.traverse((n) => {
+            n.geometry?.dispose();
+            if (n.userData.special) n.material?.dispose();
+          });
       inventory.clear();
+      for (const g of actors.values()) {
+        g.userData.shield.traverse((n) => n.geometry?.dispose());
+        g.userData.heat.geometry.dispose();
+        g.userData.heat.material.dispose();
+      }
       actors.clear();
       propShadow.clear();
       decals.length = 0;
@@ -79,16 +94,18 @@
       view = null;
     }
     function outfit(op) {
-      if (!viewCache.has(op.id)) viewCache.set(op.id, kit.pulse(op, true));
-      const next = viewCache.get(op.id);
+      const key = [op.id, op.gun, op.scope].join('-');
+      if (!viewCache.has(key)) viewCache.set(key, kit.pulse(op, true));
+      const next = viewCache.get(key);
       if (next === view) return;
       if (view) hands.remove(view);
       view = next;
       hands.add(view);
     }
     function actor(op) {
-      if (!opCache.has(op.id)) opCache.set(op.id, kit.unit(op));
-      const source = opCache.get(op.id);
+      const key = [op.id, op.gun, op.scope].join('-');
+      if (!opCache.has(key)) opCache.set(key, kit.unit(op));
+      const source = opCache.get(key);
       // Clone meshes while keeping role-specific geometry shared.
       const g = new T.Group(),
         torso = source.children[0].clone(),
@@ -101,6 +118,24 @@
       clear();
       for (const a of m.units) {
         const g = actor(a.op);
+        const shield = kit.build((b, c, e) => {
+          b(0x2a3542, 0, 0, 0, 0.755, 1.03, 0.107);
+          b(0x354851, 0, 0.41, 0, 0.755, 0.25, 0.15);
+          e(a.op.color, 0, 0.372, -0.08, 0.45, 0.035, 0.03);
+        });
+        shield.position.set(0, 1.04, -0.6);
+        shield.visible = false;
+        g.add(shield);
+        g.userData.shield = shield;
+        const heat = new T.Mesh(
+          new T.SphereGeometry(0.31, 8, 6),
+          new T.MeshBasicMaterial({ color: 0xffd74d })
+        );
+        heat.position.y = 1.21;
+        heat.scale.y = 2;
+        heat.visible = false;
+        g.add(heat);
+        g.userData.heat = heat;
         actors.set(a, g);
         space.add(g);
         const shade = shadow.clone();
@@ -108,7 +143,9 @@
         propShadow.set(a, shade);
       }
       if (!m.practice) {
-        space.add(site, ring, beacon);
+        space.add(site, ring, beacon, siteB, ringB, drop);
+        siteB.position.set(m.sites[1].x, 0, m.sites[1].z);
+        ringB.position.set(m.sites[1].x, 0.021, m.sites[1].z);
         site.position.set(m.site.x, 0, m.site.z);
         ring.position.set(m.site.x, 0.021, m.site.z);
         beacon.position.set(m.site.x - 0.45, 0.018, m.site.z + 0.38);
@@ -117,8 +154,39 @@
     }
     function event(name, data, m) {
       if (name === 'device') {
-        const i = data.item,
-          mesh = kit.device(i);
+        const i = data.item;
+        let mesh;
+        if (['decoy', 'shell'].includes(i.kind)) {
+          mesh = actor(i.owner.op);
+          mesh.userData.shared = true;
+        } else if (
+          ['gas', 'fire', 'smoke', 'swarm', 'blind', 'freeze', 'spikes', 'coil', 'alarm'].includes(i.kind)
+        ) {
+          const colors = {
+            smoke: 0x85909b,
+            fire: 0xff622e,
+            gas: 0xb7d855,
+            swarm: 0xffc344,
+            blind: 0x7a4abb,
+            freeze: 0x4db6e3,
+            spikes: 0xbbc3cc,
+            coil: 0x53ffef,
+            alarm: 0xffda7b,
+          };
+          const mist = i.kind === 'smoke';
+          mesh = new T.Mesh(
+            new T.SphereGeometry(mist ? 2.7 : 2.35, 16, 10),
+            new T.MeshBasicMaterial({
+              color: colors[i.kind],
+              transparent: true,
+              opacity: mist ? 0.97 : 0.36,
+              side: T.DoubleSide,
+              depthWrite: false,
+            })
+          );
+          mesh.userData.special = true;
+          mesh.scale.y = mist ? 1 : i.kind === 'gas' ? 0.58 : i.kind === 'fire' ? 0.32 : 0.043;
+        } else mesh = kit.device(i);
         mesh.position.set(i.x, i.y, i.z);
         if (i.door?.axis === 'z' || i.panel?.axis === 'z') mesh.rotation.y = -Math.PI / 2;
         space.add(mesh);
@@ -177,7 +245,7 @@
       lens.aspect = camera.aspect;
       lens.updateProjectionMatrix();
       lens.position.set(0, 1.325, 1.91);
-      studio.position.x = lens.aspect * 0.29;
+      studio.position.x = lens.aspect * 0.35;
       studio.rotation.y = 2.68 + 0.13 * Math.sin(t * 0.49);
       studio.position.y = 0.007 * Math.sin(t * 2);
       select.userData.head.rotation.y = 0.08 * Math.sin(t * 0.73);
@@ -197,26 +265,43 @@
       }
       const focus = m.view;
       beacon.visible = m.planted;
+      if (m.planted) beacon.position.set(m.site.x - 0.45, 0.018, m.site.z + 0.38);
+      drop.visible = !!m.dropped;
+      if (m.dropped) drop.position.set(m.dropped.x, 0.025, m.dropped.z);
+      ring.visible = !m.planted || m.site === m.sites[0];
+      ringB.visible = !m.planted || m.site === m.sites[1];
       for (const [a, g] of actors) {
         const u = g.userData,
           walk = a.wave * Math.sin(a.stride);
-        g.visible = focus !== a && (!m.scout || FL.distance(focus, a) > 0.53);
+        g.visible = focus !== a && (!(m.scout || m.cameraFeed) || (!a.cloak && FL.distance(focus, a) > 0.53));
+        u.shield.visible = !!a.guard && a.hp > 0;
+        u.heat.visible = !!focus.thermal && focus.ads > 0.35 && focus.side !== a.side && a.hp > 0;
         g.rotation.y = a.yaw;
         g.position.set(a.x, 0, a.z);
         const shade = propShadow.get(a);
         shade.visible = g.visible;
         shade.position.set(a.x, 0.024, a.z);
-        g.scale.y = a.eye / 1.66;
+        const low = FL.clamp((1.1 - a.eye) / 0.7, 0, 1);
+        g.scale.y = Math.max(0.56, a.eye / 1.66);
         if (!a.hp) g.scale.y = 0.102;
+        u.torso.rotation.x = -low * 1.29;
         u.torso.rotation.z = a.view.roll;
-        u.head.rotation.x = a.pitch;
-        u.legs[0].rotation.x = walk * 0.53;
-        u.legs[1].rotation.x = -walk * 0.53;
-        u.torso.position.y = 0.88 + Math.abs(walk) * 0.045;
+        u.head.rotation.x = a.pitch + low * 1.12;
+        u.legs[0].rotation.x = walk * 0.53 - low * 1.37;
+        u.legs[1].rotation.x = -walk * 0.53 - low * 1.37;
+        u.torso.position.y = 0.88 + Math.abs(walk) * 0.045 - low * 0.445;
+        u.torso.position.z = low * 0.54;
+        for (const leg of u.legs) {
+          leg.position.y = 0.895 - low * 0.468;
+          leg.position.z = low * 0.54;
+        }
         u.held.rotation.y = a.target?.hp ? -0.33 : -0.79;
-        u.held.rotation.x = a.reloadTime ? -0.64 : -0.06 + a.kick * 0.13;
+        u.held.rotation.x = (a.reloadTime ? -0.64 : -0.06 + a.kick * 0.13) + low * 1.13;
       }
-      for (const [item, g] of inventory) g.visible = item.active;
+      for (const [item, g] of inventory) {
+        g.visible = item.active && !(item.kind === 'smoke' && focus.thermal);
+        if (g.userData.special && item.kind === 'fire') g.scale.y = 0.28 + Math.sin(t * 14) * 0.041;
+      }
       for (const decal of decals) if (decal.userData.box && !decal.userData.box.active) decal.visible = false;
       for (let i = lines.length - 1; i >= 0; i--) {
         const line = lines[i],
@@ -235,8 +320,8 @@
       renderer.clearDepth();
       pov.aspect = camera.aspect;
       pov.updateProjectionMatrix();
-      const scout = !!m.scout;
-      wheel.visible = scout;
+      const scout = !!(m.scout || m.cameraFeed);
+      wheel.visible = scout && !focus.fixed;
       if (scout) {
         wheel.rotation.z = Math.sin(focus.stride) * 0.018;
         wheel.position.y = -0.025;
@@ -280,7 +365,17 @@
       }
       renderer.render(hands, pov);
     }
-    return { start, clear, event, preview, render };
+    return {
+      start,
+      clear,
+      event,
+      preview,
+      render,
+      setWorld(scene) {
+        world = scene;
+        world.add(space);
+      },
+    };
   }
   FL.visuals = visuals;
 })();

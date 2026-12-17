@@ -209,10 +209,11 @@
     match.revision++;
     return true;
   }
-  function reinforce(match, panel) {
+  function reinforce(match, panel, replicated = false) {
     panel = panel?.parent || panel;
     if (!panel || panel.gone || panel.kind !== 'drywall' || panel.metal) return false;
     if (
+      !replicated &&
       match.units.some(
         (a) =>
           a.hp > 0 &&
@@ -246,6 +247,8 @@
       this.kills = 0;
       this.armored = false;
       this.charges = this.op.charges;
+      this.sensors = 2;
+      this.guard = this.thermal = this.cloak = this.boost = this.focusTime = this.dazzle = this.slow = 0;
       this.plates = this.side ? 2 : 0;
       this.ammo = this.op.mag;
       this.reserve = this.ammo * 5;
@@ -280,7 +283,20 @@
       return false;
     }
     tick(dt) {
-      for (const k of ['cool', 'gadgetTime', 'flash', 'stun', 'strideTime'])
+      for (const k of [
+        'cool',
+        'gadgetTime',
+        'flash',
+        'stun',
+        'strideTime',
+        'guard',
+        'thermal',
+        'cloak',
+        'boost',
+        'focusTime',
+        'dazzle',
+        'slow',
+      ])
         this[k] = Math.max(0, this[k] - dt);
       if (this.reloadTime) {
         this.reloadTime = Math.max(0, this.reloadTime - dt);
@@ -341,29 +357,43 @@
       }
     }
     for (const item of match.items) {
-      if (!item.active || item.owner.side === a.side) continue;
+      if (
+        !item.active ||
+        (!item.block && item.owner.side === a.side) ||
+        ['gas', 'smoke', 'fire', 'swarm'].includes(item.kind)
+      )
+        continue;
       const t = rayBox(o, d, item.box);
-      if (t < hit.t) {
+      if (t < hit.t || (item.block && t === hit.t && Number.isFinite(t))) {
         target = null;
         device = item;
         hit.t = t;
       }
     }
+    a.guard = 0;
     a.ammo--;
     a.cool = bot ? 0.34 + Math.random() * 0.31 : op.interval;
     a.flash = 0.055;
     a.kick = 1;
     a.burst++;
     if (!bot) {
-      a.ky += 0.009 + (a.ads < 0.5 ? 0.013 : 0.005) + Math.min(a.burst, 12) * 0.00075;
+      a.ky +=
+        (a.focusTime ? 0.28 : 1) * (0.009 + (a.ads < 0.5 ? 0.013 : 0.005) + Math.min(a.burst, 12) * 0.00075);
       a.kx += Math.sin(a.burst * 0.82 + op.id) * 0.007;
     }
     const end = along(o, d, hit.t);
     match.emit('shot', { a, o, end });
+    if (target?.guard && Math.sin(target.yaw) * d.x + Math.cos(target.yaw) * d.z > 0.32) {
+      match.emit('burst', { point: end });
+      return true;
+    }
     if (target) match.hurt(target, head ? Infinity : bot ? 14 : op.damage, a, head ? 'Headshot' : op.weapon);
     else if (device) {
-      device.active = false;
-      match.emit('burst', { point: end });
+      if (FL.destroy) FL.destroy(match, device, a, op.damage);
+      else {
+        device.active = false;
+        match.emit('burst', { point: end });
+      }
     } else if (hit.box?.breakable && !(hit.box.parent || hit.box).metal) damagePanel(match, hit.box, end, d);
     else if (hit.t < 55) match.emit('decal', hit);
     if (a.ammo === 0 && a.reload()) match.emit('reload', { a });

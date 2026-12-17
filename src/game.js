@@ -40,9 +40,11 @@
     ctx.restore();
     if (match && !match.practice && match.found) {
       ctx.fillStyle = '#ffb635';
-      ctx.beginPath();
-      ctx.arc(match.site.x, match.site.z, 0.47, 0, Math.PI * 2);
-      ctx.fill();
+      for (const site of match.planted ? [match.site] : match.sites) {
+        ctx.beginPath();
+        ctx.arc(site.x, site.z, 0.47, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
     ctx.translate(player.x, player.z);
     ctx.rotate(-player.yaw);
@@ -62,22 +64,42 @@
     const canvas = $('world');
     const renderer = new T.WebGLRenderer({
       canvas,
-      antialias: true,
+      antialias: false,
       powerPreference: 'high-performance',
       alpha: false,
     });
-    renderer.shadowMap.enabled = true;
+    // Use prelit, reduced meshes on software drivers and allow the same mode on older devices.
+    const gl = renderer.getContext(),
+      ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const adapter = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : '';
+    const software =
+      /swiftshader|llvmpipe|lavapipe|softpipe|software|basic render|virtual|virgl|svga3d/i.test(adapter);
+    const accelerated = !software && /nvidia|geforce|radeon|apple m[1-9]|intel.*arc/i.test(adapter);
+    let quality = 'auto';
+    try {
+      quality = localStorage.getItem('faultline.quality') || 'auto';
+    } catch {}
+    $('quality').value = quality;
+    $('quality').onchange = () => {
+      try {
+        localStorage.setItem('faultline.quality', $('quality').value);
+      } catch {}
+      location.reload();
+    };
+    FL.fast =
+      quality === 'fast' || (quality === 'auto' && (!accelerated || matchMedia('(pointer:coarse)').matches));
+    renderer.shadowMap.enabled = !FL.fast;
     renderer.shadowMap.type = T.PCFSoftShadowMap;
     renderer.shadowMap.autoUpdate = false;
     renderer.shadowMap.needsUpdate = true;
     renderer.outputColorSpace = T.SRGBColorSpace;
-    const layout = FL.createLayout();
+    let layout = FL.createLayout();
     let player = new FL.Motion(layout),
       match = null,
       op = 0;
-    const house = FL.createKillhouse(T, C, renderer, layout);
+    let house = FL.createKillhouse(T, C, renderer, layout);
     const camera = new T.PerspectiveCamera(55, 1, 0.055, 90);
-    const visual = FL.visuals(T, renderer, house.scene, camera),
+    let visual = FL.visuals(T, renderer, house.scene, camera),
       audio = FL.sound(),
       overlay = FL.hud(T, camera);
     const selecting = () => !$('selection').hidden;
@@ -111,7 +133,31 @@
     let pendingLock = false,
       lockTimer,
       lockTime = -Infinity;
-    const panels = { controls: 'Controls', settings: 'Settings', map: 'Floor plan' };
+    let lowThroughput = false,
+      slowFrames = 0;
+    let dynamicScale = 1,
+      deadline = 0,
+      windowStart = 0,
+      frames = 0,
+      measured = 0,
+      lastAdjust = 0;
+    const resolve = FL.bindings(),
+      pad = FL.controller();
+    const rooms = FL.lobby({
+      choose: (suggested, info) => choose(suggested ?? op, info),
+      enter: (room, id) => begin(false, room, id),
+      quit: cleanup,
+      current: () => match,
+      advanceHost,
+      notice: message,
+      enable: () => audio.enable(),
+    });
+    const panels = {
+      bindings: 'Key bindings',
+      controls: 'Controls',
+      settings: 'Settings',
+      map: 'Floor plan',
+    };
     const views = [
       { title: 'South entry', x: -4.73, y: 1.36, z: 12.48, yaw: -0.194, pitch: 0.068, fov: 53 },
       { title: 'West passage', x: -4.7, y: 1.32, z: 10.05, yaw: 0.37, pitch: 0.068, fov: 61 },
@@ -122,7 +168,14 @@
       const w = innerWidth,
         h = innerHeight;
       renderer.setPixelRatio(
-        (Math.min(devicePixelRatio, 1.5, Math.sqrt(3200000 / (w * h))) * config.scale) / 100
+        (Math.min(
+          devicePixelRatio,
+          1.5,
+          Math.sqrt((software || lowThroughput ? 290000 : FL.fast ? 960000 : 2600000) / (w * h))
+        ) *
+          config.scale *
+          dynamicScale) /
+          100
       );
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
@@ -190,6 +243,7 @@
       document.querySelector('.cameras').inert = true;
       if (document.pointerLockElement === canvas) document.exitPointerLock();
       message('');
+      if (match?.online) $('error').textContent = 'Online round continues while this menu is open.';
     }
     function fallback() {
       if (!playing || document.pointerLockElement === canvas) return;
@@ -202,6 +256,8 @@
       audio.enable();
       clearInput();
       playing = true;
+      windowStart = frames = deadline = 0;
+      $('error').textContent = '';
       menu.hidden = true;
       hud.hidden = false;
       drag = touch;
@@ -214,6 +270,11 @@
         );
       started = true;
       if (touch) return;
+      if (match.online && !navigator.userActivation?.isActive && canvas.requestPointerLock) {
+        fallback();
+        message('Click the game to capture your mouse.');
+        return;
+      }
       if (!canvas.requestPointerLock) {
         fallback();
         return;
@@ -228,6 +289,12 @@
       }
     }
     function cleanup() {
+      rooms.leave();
+      $('error').textContent = '';
+      if (dialog.open) {
+        returnToPlay = false;
+        dialog.close();
+      }
       playing = false;
       pendingLock = false;
       clearTimeout(lockTimer);
@@ -245,16 +312,26 @@
       menu.classList.remove('paused');
       $('reset').hidden = true;
       document.querySelector('.cameras').inert = false;
-      deploy.querySelector('span').textContent = 'Play 5v5';
+      deploy.querySelector('span').textContent = 'Play online';
       preview(0);
     }
-    function choose(id) {
+    const picker = FL.setupPicker({
+      pick: (id) => choose(id),
+      commit: () => (rooms.choosing ? rooms.join(op) : begin()),
+    });
+    function choose(id, info) {
+      const opening = !selecting();
       menu.hidden = true;
       $('selection').hidden = false;
-      op = id;
-      FL.choose(id, choose);
+      op = picker(id, opening, rooms.choosing, info);
     }
     function finish() {
+      menu.hidden = true;
+      if (dialog.open) {
+        returnToPlay = false;
+        dialog.close();
+      }
+      $('again').textContent = match.online ? 'Online lobby' : 'Play again';
       playing = false;
       pendingLock = false;
       clearTimeout(lockTimer);
@@ -281,26 +358,62 @@
       audio.event(name, data, match);
       overlay.event(name, data, match);
     }
-    function begin(practice = false) {
+    function begin(practice = false, room = null, id = null) {
       if (deploy.disabled || playing || match) return;
       $('selection').hidden = true;
       audio.enable();
-      match = new FL.Match(layout, op, event, practice);
+      const arena = room?.arena ?? +$('arena').value;
+      const simplify = lowThroughput && !FL.fast;
+      if (layout.arena !== arena || simplify) {
+        visual.clear();
+        const disposed = new Set();
+        const drop = (res) => {
+          if (res && !disposed.has(res)) {
+            disposed.add(res);
+            res.dispose?.();
+          }
+        };
+        house.scene.traverse((n) => {
+          drop(n.geometry);
+          drop(n.material?.map);
+          drop(n.material);
+          drop(n.shadow?.map);
+        });
+        if (simplify) FL.fast = true;
+        layout = FL.createLayout(arena);
+        house = FL.createKillhouse(T, C, renderer, layout);
+        if (simplify) visual = FL.visuals(T, renderer, house.scene, camera);
+        else visual.setWorld(house.scene);
+        renderer.shadowMap.needsUpdate = true;
+      }
+      match = room ? new FL.OnlineRound(layout, room, id, event) : new FL.Match(layout, op, event, practice);
       player = match.player;
+      if (!room) {
+        FL.equipKit(player, FL.chosenKit());
+        if (!practice) FL.placeSpawn(player, FL.spawnChoice(), match);
+        if (match.scout) {
+          match.scout.x = player.x;
+          match.scout.z = player.z - 0.93;
+          match.scout.yaw = player.yaw;
+        }
+      }
       visual.start(match);
       overlay.start(match);
       play();
     }
     deploy.onclick = () => {
       if (match) play();
-      else choose(op);
+      else rooms.open();
     };
+    $('solo').onclick = () => choose(op);
     $('practice').onclick = () => begin(true);
     $('back').onclick = cleanup;
-    $('ready').onclick = () => begin();
+
     $('again').onclick = () => {
+      const online = match.online;
       cleanup();
-      choose(op);
+      if (online) rooms.open();
+      else choose(op);
     };
     $('return').onclick = $('reset').onclick = cleanup;
     $('pauseBtn').onpointerup = (e) => {
@@ -333,12 +446,12 @@
       }
     };
     function showPanel(id) {
-      returnToPlay = playing;
+      if (!dialog.open) returnToPlay = playing;
       if (playing) pause();
       for (const key in panels) $(key).hidden = key !== id;
       if (id === 'map') floorPlan(layout, match?.view || player, match);
       $('heading').textContent = panels[id];
-      dialog.showModal();
+      if (!dialog.open) dialog.showModal();
     }
     function closePanel() {
       dialog.close();
@@ -359,12 +472,24 @@
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)
         closePanel();
     };
+    // Keep host simulation advancing between renders and during short background stalls.
+    function advanceHost(m) {
+      const now = performance.now(),
+        dt = Math.min(1, (now - (m.simTime ?? now)) / 1000);
+      m.simTime = now;
+      const n = Math.ceil(dt * 60);
+      for (let i = 0; i < n; i++) m.tick(dt / n, config.bob);
+      return dt;
+    }
     function updateView(dt) {
-      const n = Math.max(1, Math.ceil(dt * 60));
-      for (let i = 0; i < n; i++) {
+      if (playing) pad(dt, current(), inputDown, release, look);
+      if (match.online && !match.guest) dt = advanceHost(match);
+      const n = Math.min(90, Math.max(1, Math.ceil(dt * 60)));
+      for (let i = 0; (!match.online || match.guest) && i < n; i++) {
         if (match.practice) {
           player.charges = player.op.charges;
           player.reserve = player.op.mag * 5;
+          player.sensors = 2;
         }
         match.tick(dt / n, config.bob);
       }
@@ -372,7 +497,10 @@
         v = a.view;
       camera.position.set(v.x, v.y, v.z);
       camera.rotation.set(a.pitch + (a.ky || 0), a.yaw + (a.kx || 0), v.roll, 'YXZ');
-      camera.fov = match.scout ? 85 : config.fov + a.fovLift - a.ads * 23;
+      camera.fov =
+        match.scout || match.cameraFeed
+          ? 85
+          : config.fov + a.fovLift - a.ads * [23, 30, 42][a.op.scope || 0] * Math.min(1, config.fov / 70);
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
       overlay.step(match, dt, touch);
@@ -387,56 +515,51 @@
     }
     function press(code) {
       current().keys.add(code);
-      if (code === 'Fire' && !match.scout && player.hp) FL.shoot(match, player);
+      if (code === 'Fire' && !match.scout && !match.cameraFeed && player.hp) {
+        if (match.guest) match.command('Fire');
+        else FL.shoot(match, player);
+      }
     }
     function release(code) {
       current().keys.delete(code);
       player.keys.delete(code);
     }
     function look(dx, dy, scale = config.sensitivity) {
-      if (!match || match.scout?.jammed || !player.hp) return;
+      if (!match || current().jammed || !player.hp) return;
       current().look(dx, dy, scale * (1 - player.ads * 0.43));
     }
-    const keys = [
-      'KeyG',
-      'KeyR',
-      'KeyF',
-      'KeyJ',
-      'KeyK',
-      'Enter',
-      'KeyW',
-      'KeyA',
-      'KeyS',
-      'KeyD',
-      'KeyC',
-      'KeyQ',
-      'KeyE',
-      'KeyV',
-      'KeyP',
-      'ShiftLeft',
-      'ShiftRight',
-      'ControlLeft',
-      'ControlRight',
-      'Space',
-      'Escape',
-    ];
+    function inputDown(action) {
+      if (!playing || !action) return;
+      if (action === 'KeyM' || action === 'KeyH') {
+        showPanel(action === 'KeyM' ? 'map' : 'controls');
+        return;
+      }
+      if (action === 'KeyP') {
+        pause();
+        return;
+      }
+      press(action);
+      if (action !== 'Fire' && action !== 'Aim') command(action);
+    }
     window.addEventListener('keydown', (e) => {
+      if ($('rooms').open) return;
       const code = e.code;
       if (selecting()) {
+        if (['INPUT', 'SELECT'].includes(e.target.tagName) && code !== 'Escape') return;
         if (e.repeat) return;
         if (code === 'Escape') cleanup();
         if (code === 'Enter') {
           e.preventDefault();
-          begin();
+          $('ready').click();
         }
-        if (code === 'ArrowRight' || code === 'ArrowLeft') choose((op + (code === 'ArrowLeft' ? 5 : 1)) % 6);
+        if (code === 'ArrowRight' || code === 'ArrowLeft')
+          choose((op + FL.roster.length + (code === 'ArrowLeft' ? -1 : 1)) % FL.roster.length);
         return;
       }
       if (!$('summary').hidden) {
         if (!e.repeat && code === 'Enter') {
           e.preventDefault();
-          cleanup();
-          choose(op);
+          $('again').click();
         }
         if (code === 'Escape') cleanup();
         return;
@@ -448,8 +571,9 @@
         }
         return;
       }
-      if (code === 'KeyH' || code === 'KeyM') {
-        if (!e.repeat) showPanel(code === 'KeyM' ? 'map' : 'controls');
+      const action = resolve(code);
+      if (action === 'KeyH' || action === 'KeyM') {
+        if (!e.repeat) showPanel(action === 'KeyM' ? 'map' : 'controls');
         e.preventDefault();
         return;
       }
@@ -462,28 +586,30 @@
         else if (!started && code === 'ArrowRight') preview(activeCamera + 1);
         return;
       }
-      if (!keys.includes(code)) return;
+      if (!action && code !== 'Escape') return;
       e.preventDefault();
       if (e.repeat) return;
-      if (code === 'Escape' || code === 'KeyP') {
-        pause();
+      if (code === 'Escape') pause();
+      else inputDown(action);
+    });
+    window.addEventListener('keyup', (e) => release(resolve(e.code)));
+    window.addEventListener('mousedown', (e) => {
+      if (!playing || touch || e.target !== canvas) return;
+      if (drag && e.button === 0) {
+        if (match.online && canvas.requestPointerLock) {
+          try {
+            canvas.requestPointerLock()?.catch(fallback);
+          } catch {
+            fallback();
+          }
+        }
         return;
       }
-      press(code === 'KeyJ' ? 'Fire' : code === 'KeyK' ? 'Aim' : code);
-      command(code);
+      e.preventDefault();
+      inputDown(resolve('Mouse' + e.button));
     });
-    window.addEventListener('keyup', (e) =>
-      release(e.code === 'KeyJ' ? 'Fire' : e.code === 'KeyK' ? 'Aim' : e.code)
-    );
-    window.addEventListener('mousedown', (e) => {
-      if (!playing || touch || drag || e.target !== canvas) return;
-      if (e.button === 0) press('Fire');
-      if (e.button === 2) press('Aim');
-    });
-    window.addEventListener('mouseup', (e) => {
-      if (e.button === 0) release('Fire');
-      if (e.button === 2) release('Aim');
-    });
+    window.addEventListener('mouseup', (e) => release(resolve('Mouse' + e.button)));
+    canvas.onauxclick = (e) => e.preventDefault();
     document.addEventListener('mousemove', (e) => {
       // Some browsers emit a synthetic jump when they recenter the pointer.
       if (!playing || document.pointerLockElement !== canvas || performance.now() - lockTime < 70) return;
@@ -549,11 +675,52 @@
       };
     }
     function render(now) {
-      const dt = FL.clamp((now - clock) / 1000, 0, 0.18);
+      // Pace to 50 rendered frames per second without tying game time to display refresh.
+      if ((!started && ($('rooms').open || dialog.open)) || (started && !playing && !match?.online)) {
+        clock = now;
+        windowStart = frames = 0;
+        requestAnimationFrame(render);
+        return;
+      }
+      if (now + 0.5 < deadline) {
+        requestAnimationFrame(render);
+        return;
+      }
+      const period = playing ? 20 : selecting() ? 33.33 : 50;
+      // Some virtual adapters report a discrete GPU. Detect repeated slow draws, ignoring tab switches.
+      if (!lowThroughput && quality === 'auto' && !document.hidden && !selecting() && clock) {
+        const interval = now - clock;
+        slowFrames = interval > (playing ? 50 : 105) ? slowFrames + 1 : 0;
+        if (slowFrames >= (playing ? 8 : 4)) {
+          lowThroughput = true;
+          renderer.shadowMap.enabled = false;
+          resize();
+        }
+      }
+      deadline = now - deadline > 80 ? now + period : deadline + period;
+      if (!windowStart) windowStart = now;
+      frames++;
+      if (now - windowStart > 1200) {
+        measured = Math.round((frames * 1000) / (now - windowStart));
+        frames = 0;
+        windowStart = now;
+        $('performance').textContent =
+          measured + ' FPS' + (match?.online ? '  /  ' + (match.pingMs ?? '…') + ' ms' : '');
+        if (playing && !document.hidden && now - lastAdjust > 2400) {
+          const factor = measured < 23 ? 0.7 : measured < 45 ? 0.87 : measured >= 49 ? 1.05 : 1;
+          const next = FL.clamp(dynamicScale * factor, 0.55, 1);
+          if (next !== dynamicScale) {
+            dynamicScale = next;
+            lastAdjust = now;
+            resize();
+          }
+        }
+      }
+      const dt = FL.clamp((now - clock) / 1000, 0, 1.5);
       clock = now;
       elapsed += dt;
       if (selecting()) {
-        visual.preview(FL.roster[op], elapsed);
+        if ($('selection').dataset.step !== '0') visual.preview(FL.roster[op], elapsed);
         requestAnimationFrame(render);
         return;
       }
@@ -569,7 +736,7 @@
           'YXZ'
         );
         camera.fov = v.fov + (portrait ? 9 : 0);
-      } else if (playing) updateView(dt);
+      } else if (playing || (match?.online && match.phase !== 'end')) updateView(dt);
       camera.updateProjectionMatrix();
       house.update(playing ? dt : 0, elapsed);
       visual.render(match, playing ? dt : 0, elapsed);
@@ -591,7 +758,8 @@
     preview(0);
     render(performance.now());
     deploy.disabled = false;
-    deploy.querySelector('span').textContent = 'Play 5v5';
+    rooms.init();
+    deploy.querySelector('span').textContent = 'Play online';
   }
   FL.launch = launch;
 })();

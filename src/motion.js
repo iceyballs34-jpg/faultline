@@ -112,20 +112,64 @@
         }
       }
     }
+    tryVault() {
+      if (this.vault || this.mode === 'prone' || this.use || this.stun) return false;
+      const d = { x: -Math.sin(this.yaw), z: -Math.cos(this.yaw), y: 0 };
+      const start = { x: this.x, z: this.z, y: 0.42 };
+      const obstacle = pick(this.solids, start, d, 1.27);
+      if (!obstacle || !['sill', 'case'].includes(obstacle.kind) || obstacle.y1 > 1.23) return false;
+      let length = rayBox(start, d, obstacle) + 0.1;
+      while (
+        length < 3.45 &&
+        overlap(obstacle, start.x + d.x * length, start.z + d.z * length, this.r + 0.05)
+      )
+        length += 0.055;
+      if (length >= 3.45) return false;
+      for (let t = 0; t <= length + 0.075; t += 0.075) {
+        const x = start.x + d.x * t,
+          z = start.z + d.z * t;
+        if (
+          this.solids.some(
+            (b) => b.active && b !== obstacle && b.y0 < obstacle.y1 + 1.22 && overlap(b, x, z, this.r)
+          )
+        )
+          return false;
+      }
+      this.vault = { start, d, length, h: obstacle.y1, t: 0 };
+      this.stun = 0.55;
+      return true;
+    }
     step(dt, bob = 75) {
+      if (this.vault) {
+        const v = this.vault,
+          t = (v.t = Math.min(1, v.t + dt / 0.55));
+        this.vx = this.vz = 0;
+        const f = clamp((t - 0.1) / 0.8, 0, 1);
+        this.x = v.start.x + f * v.d.x * v.length;
+        this.z = v.start.z + f * v.d.z * v.length;
+        const lift = Math.sin(t * Math.PI);
+        this.view = { x: this.x, z: this.z, y: this.eye + (v.h + 0.98 - this.eye) * lift, roll: 0.13 * lift };
+        if (t >= 1) this.vault = null;
+        return this.view;
+      }
       const pressed = (key) => Number(this.keys.has(key));
       const strafe = pressed('KeyD') - pressed('KeyA') + this.stickX;
       const forward = pressed('KeyW') - pressed('KeyS') + this.stickZ;
       const tilt = pressed('KeyE') - pressed('KeyQ');
       const profile = profiles[this.mode];
+      this.quiet = !!(pressed('AltLeft') || pressed('AltRight'));
       this.sprinting =
+        !this.quiet &&
         !(this.ads > 0.1) &&
         this.mode === 'stand' &&
         forward > 0.1 &&
         !tilt &&
         !!(pressed('ShiftLeft') || pressed('ShiftRight'));
       const speed =
-        ((this.sprinting ? 6.05 : profile.speed) * (1 - (this.ads || 0) * 0.4)) /
+        ((this.sprinting ? 6.05 : profile.speed) *
+          (this.quiet ? 0.44 : 1) *
+          (this.slow ? 0.32 : this.boost ? 1.37 : 1) *
+          (1 - (this.ads || 0) * 0.4)) /
         Math.max(1, Math.hypot(strafe, forward));
       const c = Math.cos(this.yaw),
         s = Math.sin(this.yaw);

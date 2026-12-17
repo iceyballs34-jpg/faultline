@@ -1,7 +1,8 @@
 'use strict';
 (() => {
   const { clamp, distance, bounds, trace, along, damagePanel, reinforce } = FL;
-  const site = { x: 1.45, y: 0.68, z: -0.68 };
+  const site = { x: 1.45, y: 0.68, z: -0.68, name: 'A' };
+  const annex = { x: -8.72, y: 0.68, z: -1.54, name: 'B' };
   const spawns = [
     [-3.8, 10.8, -0.714],
     [1.95, 11.52, 0],
@@ -10,7 +11,7 @@
     [12, 8.55, 0.2],
     [-0.86, 2.32, 1.11],
     [2.2, -2, Math.PI],
-    [5.12, 2.32, -1.3],
+    [5.75, 2.32, -1.3],
     [0.39, -0.69, 1.52],
     [4.85, -1.61, 0.1],
   ];
@@ -75,30 +76,38 @@
       this.slide(dt, this.y + 0.27, this.y);
       this.view = { x: this.x, y: this.y + 0.205, z: this.z, roll: -r * 0.032 };
       this.stride += Math.hypot(this.vx, this.vz) * dt * 7;
-      const dir = FL.vec(this.view, site);
-      const forward = FL.facing(this.yaw, this.pitch);
-      const range = Math.hypot(this.x - site.x, this.view.y - site.y, this.z - site.z);
-      if (
-        !match.found &&
-        range < 9 &&
-        dir.x * forward.x + dir.z * forward.z + dir.y * forward.y > 0.55 &&
-        !FL.pick(this.solids, this.view, dir, range - 0.1)
-      ) {
-        match.found = true;
-        match.notify('Site A located  /  Unit 01');
-        match.emit('scan', {});
+      for (const site of match.sites) {
+        const dir = FL.vec(this.view, site);
+        const forward = FL.facing(this.yaw, this.pitch);
+        const range = Math.hypot(this.x - site.x, this.view.y - site.y, this.z - site.z);
+        if (
+          !(match.online ? match.scanned : match.found) &&
+          range < 9 &&
+          dir.x * forward.x + dir.z * forward.z + dir.y * forward.y > 0.55 &&
+          !FL.pick(this.solids, this.view, dir, range - 0.1)
+        ) {
+          match.scanned = match.found = true;
+          match.notify('Site ' + site.name + ' located  /  Objectives marked');
+          match.emit('scan', {});
+        }
       }
     }
   }
   class Match {
-    constructor(layout, opId, emit = () => {}, practice = false) {
+    constructor(layout, opId, emit = () => {}, practice = false, room = null) {
       this.layout = layout;
       this.emit = emit;
       this.practice = practice;
       this.revision = 0;
       this.items = [];
       this.units = [];
-      this.site = { ...site };
+      this.sites = [{ ...site }, { ...annex, ...layout.siteB }];
+      this.site = this.sites[0];
+      this.pings = [null, null];
+      this.carrier = 0;
+      this.dropped = null;
+      this.cameraFeed = null;
+      this.cameraIndex = 0;
       this.phase = practice ? 'range' : 'prep';
       this.time = practice ? Infinity : 30;
       this.elapsed = 0;
@@ -114,11 +123,16 @@
         .map((o) => ({ ...o, ...gate(o) }));
       this.panels = layout.solids.filter((b) => b.breakable && !b.parent);
       for (let id = 0; id < 10; id++) {
-        const human = id === this.side * 5;
+        if (room && room.roster[id] === null) continue;
+        const human = room ? id === room.host : id === this.side * 5;
         if (practice && !human) continue;
         const side = id < 5 ? 0 : 1;
-        const role = human ? opId : side * 3 + (((id % 5) + (this.side === side ? opId : 0)) % 3);
-        const u = new FL.Unit(layout, id, role, spawns[practice ? 0 : id], !human);
+        const role = room
+          ? room.roster[id]
+          : human
+            ? opId
+            : side * 3 + (((id % 5) + (this.side === side ? opId : 0)) % 3);
+        const u = new FL.Unit(layout, id, role, spawns[practice ? 0 : id], !room && !human);
         if (human) {
           this.player = u;
           this.focus = u;
@@ -126,20 +140,100 @@
         }
         this.units.push(u);
       }
+      this.bySlot = Array(10).fill(null);
+      for (const u of this.units) this.bySlot[u.id] = u;
+      if (this.side) this.carrier = 1;
       if (!practice && !this.side) this.scout = new Scout(layout);
       this.ai = new FL.Squad(this);
     }
     get control() {
-      return this.scout || this.player;
+      return this.cameraFeed || this.scout || this.player;
     }
     get view() {
-      return this.scout || this.focus;
+      return this.cameraFeed || this.scout || this.focus;
+    }
+    observe(cycle = false) {
+      if (!this.player.hp || this.phase === 'prep' || this.phase === 'end') return;
+      const a = this.player;
+      a.release();
+      this.cameraFeed?.release();
+      if (this.cameraFeed && !cycle) {
+        this.cameraFeed = null;
+        return;
+      }
+      const placed = this.items.filter(
+        (i) => i.active && i.kind === 'camera' && i.owner.side === a.side && i.paused <= this.elapsed
+      );
+      if (!a.side && (!placed.length || a.rover || (cycle && this.cameraFeed?.fixed))) {
+        if (!this.fieldDrone) {
+          this.fieldDrone = new Scout(this.layout);
+          Object.assign(this.fieldDrone, {
+            x: a.x,
+            z: a.z,
+            yaw: a.yaw,
+            pitch: 0,
+            view: { x: a.x, y: 0.205, z: a.z, roll: 0 },
+          });
+        }
+        this.cameraFeed = this.fieldDrone;
+        this.notify('Recon drone  /  5 to exit');
+      } else {
+        const feeds = [
+          [7.34, 3.45, 0.9],
+          [-10.56, -3.57, -2.32],
+          [9.93, -7.9, 0.86],
+          [2.65, -12.35, 2.64],
+        ];
+        if (!a.side) feeds.length = 0;
+        for (const i of placed) feeds.push([i.x, i.z, i.owner.yaw, i.y]);
+        if (cycle && this.cameraFeed) this.cameraIndex = (this.cameraIndex + 1) % feeds.length;
+        this.cameraIndex %= feeds.length;
+        const [x, z, yaw, height = 3.21] = feeds[this.cameraIndex],
+          f = new FL.Motion(this.layout);
+        Object.assign(f, { x, z, yaw, pitch: -0.4, fixed: true, view: { x, z, y: height, roll: 0 } });
+        this.cameraFeed = f;
+        this.notify('Camera ' + (this.cameraIndex + 1) + '  /  6 to switch  /  5 to exit');
+      }
+    }
+    updateFeed(dt) {
+      if (!this.player.hp) this.cameraFeed = null;
+      if (this.cameraFeed && !this.cameraFeed.fixed) this.cameraFeed.tick(dt, this);
+    }
+    pingAt(a, p) {
+      if (!p || this.elapsed < (a.nextPing || 0) || !a.hp) return;
+      a.nextPing = this.elapsed + 1;
+      this.pings[a.side] = {
+        x: clamp(p.x, -16, 16),
+        y: clamp(p.y, 0.2, 6),
+        z: clamp(p.z, -13, 13),
+        until: this.elapsed + 5,
+      };
+      this.emit('scan', {});
+    }
+    pingPoint() {
+      const f = this.control;
+      if (f.jammed) return null;
+      return trace(this.layout.solids, f.view, FL.facing(f.yaw, f.pitch), 28).point;
+    }
+    siteFor(a) {
+      return this.sites.find(
+        (s) =>
+          distance(a, s) < 1.6 &&
+          !FL.pick(
+            this.layout.solids,
+            a.origin(),
+            FL.vec(a.origin(), s),
+            Math.hypot(a.x - s.x, a.z - s.z, a.eye - s.y) - 0.05
+          )
+      );
     }
     notify(text) {
       this.emit('notice', { text });
     }
     jammed(p) {
-      return this.items.some((i) => i.active && i.kind === 'jammer' && distance(i, p) < 3.6);
+      return this.items.some(
+        (i) => i.active && i.paused <= this.elapsed && i.kind === 'jammer' && distance(i, p) < 3.6
+      );
     }
     place(a, kind, p, door = null, panel = null) {
       const item = {
@@ -161,6 +255,9 @@
           kind === 'laser' ? 0.17 : 0.44
         ),
       };
+      item.paused = 0;
+      FL.buildDevice?.(this, item);
+      if (item.block) this.revision++;
       this.items.push(item);
       this.emit('device', { item });
       return item;
@@ -186,9 +283,26 @@
       );
     }
     useGadget(a = this.player) {
-      if (a.hp <= 0 || this.scout || a.gadgetTime || a.reloadTime || a.use || this.phase === 'end') return;
+      if (
+        a.hp <= 0 ||
+        (this.phase === 'prep' && !a.side) ||
+        a.gadgetTime ||
+        a.reloadTime ||
+        a.use ||
+        this.phase === 'end'
+      )
+        return;
       if (!a.charges) {
         if (!a.bot) this.notify('No charges left');
+        return;
+      }
+      if (a.op.skill) {
+        if (a.rover && a === this.player && this.fieldDrone)
+          Object.assign(a.rover, { x: this.fieldDrone.x, y: this.fieldDrone.y + 0.13, z: this.fieldDrone.z });
+        if (FL.ability(this, a) !== true) return;
+        a.charges--;
+        a.gadgetTime = 1.25;
+        this.emit('equip', { a });
         return;
       }
       const id = a.op.id,
@@ -199,6 +313,10 @@
       const fail = (text) => {
         if (!a.bot) this.notify(text);
       };
+      if (id === 2 && FL.blocked?.(this, a, hit.point)) {
+        a.charges--;
+        return;
+      }
       if (id < 3) {
         if (!b?.breakable)
           return fail(id === 2 ? 'Aim at a soft surface' : 'Move closer and face a breakable panel');
@@ -244,10 +362,10 @@
       return true;
     }
     interaction(a = this.player) {
-      if (a.hp <= 0 || this.scout || this.phase === 'end') return null;
+      if (a.hp <= 0 || (this.phase === 'prep' && !a.side) || this.phase === 'end') return null;
       if (a.side === 1) {
-        if (this.planted && distance(a, this.site) < 1.65)
-          return { kind: 'disable', label: 'Disable defuser', duration: 4 };
+        if (this.planted && this.siteFor(a) === this.site)
+          return { kind: 'disable', label: 'Disable defuser', duration: 7.5 };
         const bag = this.items.find(
           (i) =>
             i.active &&
@@ -266,12 +384,14 @@
         const wall = b?.parent || b;
         if (wall?.kind === 'drywall' && !wall.metal && a.plates > 0)
           return { kind: 'reinforce', label: 'Reinforce wall', duration: 2.15, object: wall };
-      } else if (this.phase === 'action' && !this.planted && this.inSite(a))
-        return { kind: 'plant', label: 'Plant defuser', duration: 3.2 };
+      } else if (this.phase === 'action' && !this.planted && this.carrier === a.id && this.inSite(a)) {
+        const object = this.siteFor(a);
+        return { kind: 'plant', label: 'Plant at ' + object.name, duration: 7.5, object };
+      }
       return null;
     }
     inSite(a) {
-      return distance(a, this.site) < 1.6 && a.x < 2.8 && a.x > -0.65;
+      return !!this.siteFor(a);
     }
     interact(a, task, dt) {
       if (!task) {
@@ -281,7 +401,8 @@
       }
       if (a.task?.kind !== task.kind || a.task?.object !== task.object) {
         a.use = 0;
-        if (a.bot && task.kind === 'plant' && a.side === this.side) this.notify('Teammate planting at A');
+        if (a.bot && task.kind === 'plant' && a.side === this.side)
+          this.notify('Teammate planting at ' + task.object.name);
         if (a.bot && task.kind === 'disable' && a.side === this.side)
           this.notify('Teammate disabling defuser');
       }
@@ -297,11 +418,12 @@
         if (task.kind === 'armor') this.armor(a, task.object);
         if (task.kind === 'plant' && !this.planted) {
           this.planted = true;
-          this.time = 35;
+          this.site = task.object;
+          this.time = 45;
           this.phase = 'linked';
           this.age = 0;
           this.emit('scan', {});
-          this.notify('Defuser active  /  35 seconds');
+          this.notify('Defuser active at ' + this.site.name + '  /  45 seconds');
         }
         if (task.kind === 'disable' && this.planted) this.end(1, 'Defuser disabled');
         a.use = 0;
@@ -318,6 +440,11 @@
       if (!v.hp) {
         attacker.kills++;
         v.release();
+        if (v === this.player) this.cameraFeed = null;
+        if (!this.planted && v.id === this.carrier) {
+          this.dropped = { x: v.x, z: v.z, y: 0.18 };
+          this.carrier = -1;
+        }
         v.task = null;
         v.use = 0;
         this.emit('kill', { v, attacker, method });
@@ -352,28 +479,44 @@
       this.time = 150;
       this.found = true;
       this.emit('scan', {});
-      this.notify(this.side ? 'Defend site A' : 'Plant at A or eliminate all defenders');
+      this.notify(this.side ? 'Defend A and B' : 'Plant at A or B, or eliminate all defenders');
     }
-    command(code) {
+    command(code, a = this.player, scout = this.scout) {
       if (this.phase === 'end') return;
+      if (code === 'KeyZ' && a === this.player) {
+        this.pingAt(a, this.pingPoint());
+        return;
+      }
+      if ((code === 'Digit5' || code === 'Digit6') && a === this.player) {
+        this.observe(code === 'Digit6');
+        return;
+      }
+      if (this.cameraFeed && a === this.player) {
+        if (code === 'KeyG' && a.rover && !this.cameraFeed.jammed) this.useGadget(a);
+        if (code === 'Space' && !this.cameraFeed.fixed) this.cameraFeed.jump = true;
+        return;
+      }
       if (code === 'Enter' && this.phase === 'prep') {
         this.action();
         return;
       }
-      if (this.scout) {
-        if (code === 'Space') this.scout.jump = true;
+      if (scout) {
+        if (code === 'Space') scout.jump = true;
         return;
       }
-      const a = this.player;
       if (!a.hp) {
-        if (code === 'Space') this.spectate();
+        if (a === this.player && code === 'Space') this.spectate();
         return;
       }
       if (code === 'KeyC' || code.startsWith('Control')) {
         if (!a.toggle(code === 'KeyC' ? 'crouch' : 'prone')) this.notify('Low clearance');
       }
       if (code === 'KeyR' && a.reload()) this.emit('reload', { a });
-      if (code === 'KeyG') this.useGadget();
+      if (code === 'Space') a.tryVault();
+      if (code === 'KeyG') this.useGadget(a);
+      if (code === 'Secondary' && a.sensors > 0 && !a.gadgetTime) {
+        FL.utility(this, a);
+      }
       if (code === 'KeyV') {
         const o = a.origin(),
           d = a.direction(),
@@ -390,8 +533,37 @@
       }
     }
     tickDevices(dt) {
+      for (const p of this.pings)
+        if (p && p.track != null && p.until > this.elapsed) {
+          const t = this.bySlot[p.track];
+          if (t?.hp && !t.cloak) {
+            p.x = t.x;
+            p.z = t.z;
+            p.y = t.eye;
+          }
+        }
       for (const item of this.items) {
-        if (!item.active) continue;
+        FL.devices?.(this, item, dt);
+        if (!item.active || this.elapsed < item.paused) continue;
+        if (item.kind === 'sensor' && this.phase !== 'prep' && this.elapsed >= (item.next || 0)) {
+          item.next = this.elapsed + 0.4;
+          const enemy = this.units.find(
+            (a) =>
+              a.hp &&
+              a.side !== item.owner.side &&
+              distance(a, item) < 3.2 &&
+              !FL.pick(
+                this.layout.solids,
+                item,
+                FL.vec(item, a.origin()),
+                Math.hypot(a.x - item.x, a.eye - item.y, a.z - item.z)
+              )
+          );
+          if (enemy) {
+            this.pingAt(item.owner, enemy);
+            item.active = false;
+          }
+        }
         if (item.kind === 'charge') {
           if (item.panel.gone) {
             item.active = false;
@@ -415,10 +587,27 @@
             if ((o.axis === 'x' ? x : z) < o.width / 2 && (o.axis === 'x' ? z : x) < 0.24) {
               item.active = false;
               this.emit('burst', { point: item });
-              this.hurt(a, 78, item.owner, 'Tripwire');
+              if (item.effect === 'trip') {
+                a.slow = 6;
+                FL.markTeam?.(this, item.owner.side, a);
+              }
+              this.hurt(a, item.effect === 'trip' ? 45 : 78, item.owner, 'Tripwire');
               break;
             }
           }
+        }
+      }
+    }
+    moveHuman(a, dt, bob) {
+      if (a.hp) {
+        a.ads = FL.damp(a.ads, Number(a.keys.has('Aim') && !a.reloadTime && !a.use), 17, dt);
+        a.step(dt, bob);
+        const task = a.keys.has('KeyF') && !a.reloadTime ? this.interaction(a) : null;
+        this.interact(a, task, dt);
+        if (a.keys.has('Fire') && !task) FL.shoot(this, a);
+        if (a.wave > 0.33 && !a.strideTime && !a.quiet && !a.cloak) {
+          this.emit('foot', { a });
+          a.strideTime = a.sprinting ? 0.24 : a.mode === 'stand' ? 0.36 : 0.56;
         }
       }
     }
@@ -431,20 +620,21 @@
         if (this.phase === 'prep') this.action();
         else return this.end(this.planted ? 0 : 1, this.planted ? 'Site secured' : 'Time expired');
       }
+      this.updateFeed(dt);
+      if (this.dropped) {
+        const runner = this.units.find((u) => !u.side && u.hp && distance(u, this.dropped) < 0.95);
+        if (runner) {
+          this.carrier = runner.id;
+          this.dropped = null;
+          this.emit('scan', {});
+        }
+      }
       if (this.scout) this.scout.tick(dt, this);
       const a = this.player;
       for (const u of this.units) if (u.hp) u.tick(dt);
-      if (!this.scout && a.hp) {
-        a.ads = FL.damp(a.ads, Number(a.keys.has('Aim') && !a.reloadTime && !a.use), 17, dt);
-        a.step(dt, bob);
-        const task = a.keys.has('KeyF') && !a.reloadTime ? this.interaction(a) : null;
-        this.interact(a, task, dt);
-        if (a.keys.has('Fire') && !task) FL.shoot(this, a);
-        if (a.wave > 0.33 && !a.strideTime) {
-          this.emit('foot', { a });
-          a.strideTime = a.sprinting ? 0.24 : a.mode === 'stand' ? 0.36 : 0.56;
-        }
-      }
+      if (!this.scout && !this.cameraFeed) this.moveHuman(a, dt, bob);
+      else if (this.cameraFeed) this.interact(a, null, dt);
+      if (this.remoteStep) this.remoteStep(dt, bob);
       if (!this.practice) this.ai.tick(dt);
       this.tickDevices(dt);
       if (!this.focus.hp && this.player.hp === 0) this.spectate();

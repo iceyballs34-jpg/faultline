@@ -18,6 +18,10 @@
       orange = 0xff5b1b,
       yellow = 0xffb735;
     const palette = { slate: 0x677786, oxide: 0xf25322, perimeter: 0x86919a, stone: 0xcac8bd };
+    if (layout.arena === 1)
+      Object.assign(palette, { slate: 0x405d76, oxide: 0x1987a0, stone: 0xb5cedc, perimeter: 0x5f7990 });
+    if (layout.arena === 2)
+      Object.assign(palette, { slate: 0x515846, oxide: 0xcb941f, stone: 0xd1bba3, perimeter: 0x77634b });
     const wallBatches = new Map(),
       bodies = new Map(),
       debris = [];
@@ -226,6 +230,25 @@
         d = b.d,
         h = b.h / b.count;
       const paint = b.style === 'army' ? 0x596052 : 0x58636e;
+      if (FL.fast) {
+        for (let i = 0; i < b.count; i++) {
+          box('steel', paint, b.x, i * h + h * 0.5, b.z, w, h - 0.008, d);
+          for (const dy of [0.09, 0.86])
+            box('steel', black, b.x, i * h + h * dy, b.z, w + 0.013, 0.064, d + 0.015);
+          for (const s of [-1, 1])
+            face(
+              'caseID',
+              bone,
+              b.x + 0.175 * w,
+              i * h + 0.5 * h,
+              b.z + s * (d / 2 + 0.015),
+              0.26 * w,
+              0.13,
+              s === 1 ? 0 : pi
+            );
+        }
+        return;
+      }
       face('ao', bone, b.x, 0.016, b.z, w * 1.85, d * 2.2, 0, -half);
       for (let i = 0; i < b.count; i++) {
         const bottom = i * h,
@@ -310,6 +333,65 @@
     box('light', 0xff602c, 3.93, 1.85, 4.354, 0.17, 0.057, 0.02);
     for (let i = 0; i < 4; i++) box('steel', black, 3.93, 1.45 + i * 0.038, 4.351, 0.24, 0.018, 0.021);
     cylinder('steel', steel, 3.93, 3.28, 4.213, 0.057, 2.23, 0.057);
+    // Annex battery room. Bake service hardware and the cable trays into the static mesh.
+    if (!layout.arena) face(art.plate('WEST  /  B'), 0xb9eaff, -8.22, 3.17, 5.161, 1.72, 0.4);
+    if (!layout.arena) face(art.plate('B'), 0xa3eaff, -9.9, 1.87, -3.862, 1.38, 1.38);
+    face(art.plate('A'), 0xffc043, 1.83, 1.91, -3.362, 1.39, 1.39);
+    for (let i = 0; i < 4; i++) {
+      const z = 2.21 + i * 0.645;
+      box('steel', black, -15.837, 1.21, z, 0.32, 2.42, 0.591);
+      box('steel', steel, -15.66, 1.234, z, 0.052, 2.21, 0.553);
+      for (let j = 0; j < 10; j++) {
+        const y = 0.36 + j * 0.191;
+        box('steel', black, -15.62, y, z, 0.029, 0.151, 0.482);
+        box('light', j % 3 ? 0x5fd1ff : orange, -15.597, y, z + 0.174, 0.012, 0.026, 0.064);
+        for (let k = 0; k < 3; k++)
+          box('steel', trim, -15.598, y - 0.034 + k * 0.035, z - 0.057, 0.011, 0.011, 0.227);
+      }
+    }
+    for (const [x, z, yaw] of [
+      [7.34, 3.45, 0.9],
+      [-10.56, -3.57, -2.32],
+      [9.93, -7.9, 0.86],
+      [2.65, -12.35, 2.64],
+    ]) {
+      cylinder('steel', black, x, 3.78, z, 0.055, 1, 0.055);
+      box('steel', trim, x, 3.26, z, 0.274, 0.184, 0.36, yaw, -0.35);
+      cylinder(
+        'steel',
+        black,
+        x - 0.185 * Math.sin(yaw),
+        3.18,
+        z - 0.185 * Math.cos(yaw),
+        0.138,
+        0.119,
+        0.138,
+        yaw,
+        half - 0.35
+      );
+      box('light', 0xff6839, x - 0.24 * Math.sin(yaw), 3.15, z - 0.24 * Math.cos(yaw), 0.036, 0.027, 0.036);
+    }
+    if (!layout.arena)
+      for (let k = 0; k < 3; k++) {
+        const y = 3.02 + 0.128 * k;
+        cylinder('steel', k === 0 ? 0x2c95bd : steel, -11.14, y, 0.514, 0.061, 8.7, 0.061, 0, half);
+        for (let i = 0; i < 5; i++) box('steel', trim, -11.14, y, -3.24 + i * 1.73, 0.135, 0.092, 0.062);
+      }
+    if (layout.arena === 1) {
+      for (const x of [-12, -7, -2, 3, 8, 13]) {
+        box('steel', steel, x, 5.95, -9.5, 3.6, 1.05, 1.18);
+        box('light', 0x58e8ff, x, 5.42, -9.5, 3.5, 0.045, 1.07);
+        for (const s of [-1, 1])
+          cylinder('steel', black, x + s * 0.94, 5.94, -8.875, 0.85, 0.16, 0.85, 0, half);
+      }
+      face(art.plate('COLD  /  B'), 0x88dfff, -2.51, 2.21, -12.88, 3.4, 0.88);
+    } else if (layout.arena === 2) {
+      for (let z = -10; z < 12; z += 3) {
+        for (const x of [9, 9.8, 13.8, 14.6]) box('steel', 0xaf9c78, x, 0.014, z, 0.07, 0.026, 3);
+        box('steel', 0x394450, 13, 5.55, z, 5.86, 0.19, 0.26);
+      }
+      face(art.plate('RELAY  /  B'), yellow, 15.84, 2.25, 0.2, 3, 0.88, -half);
+    }
     scene.add(batch.finish());
     // Soft daylight spilling in front of the clerestory.
     const hazeMap = art.mats.glow.map;
@@ -351,7 +433,7 @@
         blending: T.AdditiveBlending,
       })
     );
-    scene.add(dust);
+    if (!FL.fast) scene.add(dust);
     const chipGeometry = new T.BoxGeometry();
     const chips = [0x8b5533, 0xbc875c, 0xede1c4, 0xbfa77a].map(
       (color, i) => new T.MeshLambertMaterial({ color, map: (i < 2 ? art.mats.wood : art.mats.slab).map })
@@ -427,7 +509,7 @@
         cols = small ? 2 : wood ? 2 : 4;
       for (let j = 0; j < rows; j++)
         for (let i = 0; i < cols; i++) {
-          if (debris.length >= 64) discard(0);
+          if (debris.length >= (FL.fast ? 14 : 44)) discard(0);
           const len = (length / cols) * (0.64 + rng() * 0.31),
             height = (b.h / rows) * 0.82;
           const w = xAxis ? len : depth,

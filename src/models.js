@@ -8,7 +8,9 @@
       grey = 0x344453;
     const mats = {
       mats: {
-        shell: new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.22, roughness: 0.51 }),
+        shell: FL.fast
+          ? new T.MeshBasicMaterial({ vertexColors: true })
+          : new T.MeshStandardMaterial({ vertexColors: true, metalness: 0.22, roughness: 0.51 }),
         glow: new T.MeshBasicMaterial({ vertexColors: true }),
       },
     };
@@ -29,6 +31,15 @@
     function pulse(op, held) {
       const accent = op.color;
       return build((b, c, e) => {
+        if (op.gun === 1) b(rim, 0, -0.069, -0.235, 0.096, 0.064, 0.192);
+        if (op.gun === 2) c(black, 0, 0.025, -0.231, 0.071, 0.202, 0.071, 0, Math.PI / 2);
+        if (op.gun === 3) c(ink, 0, 0, -0.55, 0.052, 0.355, 0.052, 0, Math.PI / 2);
+        if (op.gun === 4) b(grey, 0, -0.116, -0.065, 0.203, 0.19, 0.18);
+        if (op.scope) {
+          for (const x of [-1, 1])
+            b(grey, x * 0.053, 0.16, -0.045, 0.024, 0.118, op.scope === 1 ? 0.17 : 0.25);
+          b(grey, 0, 0.212, -0.045, 0.114, 0.018, op.scope === 1 ? 0.17 : 0.25);
+        }
         const top = op.side ? 0x8497a2 : 0x64717a;
         b(ink, 0, 0, 0, 0.095, 0.123, 0.565);
         b(black, 0, -0.016, 0.133, 0.111, 0.107, 0.224);
@@ -83,7 +94,7 @@
       const root = new T.Group(),
         torso = add(root, new T.Group(), 0, 0.88, 0),
         accent = op.color;
-      const armor = op.side ? 0x526777 : 0x655d53;
+      const armor = [0x806846, 0x636e58, 0x675a52, 0x405661, 0x39496a, 0x566679][op.id % 6];
       add(
         torso,
         build((b, c, e) => {
@@ -147,6 +158,30 @@
                 -0.78
               );
           }
+          // Stitched load-bearing harness, belt fittings and individual equipment silhouettes.
+          for (const s of [-1, 1]) {
+            b(black, 0.138 * s, 0.385, 0.307, 0.033, 0.37, 0.019, 0, 0, s * 0.085);
+            for (let j = 0; j < 5; j++) b(rim, 0.137 * s, 0.269 + j * 0.059, 0.322, 0.048, 0.009, 0.011);
+            b(grey, 0.224 * s, 0.414, 0.132, 0.081, 0.276, 0.126, 0, -0.09);
+            for (let j = 0; j < 3; j++) b(ink, 0.258 * s, 0.36 + j * 0.044, 0.135, 0.031, 0.021, 0.141);
+            b(black, 0.326 * s, 0.54, 0.004, 0.139, 0.102, 0.195, 0, 0.08, s * 0.21);
+            b(armor, 0.33 * s, 0.554, -0.005, 0.127, 0.098, 0.167, 0, 0.08, s * 0.21);
+          }
+          if (op.id === 0) {
+            c(ink, -0.258, 0.36, 0.289, 0.046, 0.88, 0.046, 0, 0, -0.31);
+            b(rim, -0.145, 0.754, 0.287, 0.313, 0.131, 0.119, 0, 0, -0.31);
+            b(accent, -0.252, 0.792, 0.289, 0.029, 0.143, 0.13, 0, 0, -0.31);
+          } else if (op.id === 2 || op.id === 5) {
+            for (const s of [-1, 1]) {
+              c(grey, s * 0.155, 0.394, 0.296, 0.115, 0.52, 0.115);
+              c(accent, s * 0.155, 0.589, 0.296, 0.117, 0.026, 0.117);
+              c(ink, s * 0.155, 0.678, 0.296, 0.079, 0.055, 0.079);
+            }
+          } else {
+            b(ink, 0, 0.52, 0.306, 0.261, 0.212, 0.098);
+            for (let j = 0; j < 4; j++)
+              b(j === 1 ? accent : rim, 0, 0.464 + j * 0.036, 0.363, 0.19, 0.014, 0.016);
+          }
           if (op.id === 3 || op.id === 1) {
             for (let s of [-1, 1]) {
               c(black, s * 0.192, 0.711, 0.21, 0.022, 0.568, 0.022);
@@ -181,6 +216,26 @@
           if (op.id === 2 || op.id === 4)
             for (let k = -1; k <= 1; k++)
               c(k ? black : accent, k * 0.076, 0.124, -0.206, 0.058, 0.075, 0.058, 0, Math.PI / 2);
+          for (const s of [-1, 1]) {
+            c(black, s * 0.096, -0.105, -0.185, 0.068, 0.067, 0.068, 0, Math.PI / 2);
+            c(rim, s * 0.096, -0.105, -0.221, 0.051, 0.011, 0.051, 0, Math.PI / 2);
+            c(ink, s * 0.096, -0.105, -0.228, 0.037, 0.012, 0.037, 0, Math.PI / 2);
+            b(ink, s * 0.166, 0.091, 0.013, 0.061, 0.045, 0.214);
+            b(rim, s * 0.184, 0.101, -0.003, 0.017, 0.021, 0.146);
+            for (let j = 0; j < 3; j++) b(black, s * (0.064 + j * 0.026), 0.155, 0.019, 0.01, 0.036, 0.131);
+          }
+          b(light, -0.081, 0.039, -0.218, 0.081, 0.007, 0.006, 0, 0, 0.08);
+          if (op.id === 1 || op.id === 3) b(rim, 0, 0.12, -0.156, 0.33, 0.021, 0.118, 0.0, 0.13);
+          if (op.id >= 6) {
+            const style = op.id % 7;
+            if (style < 3) b(armor, 0, 0.105, -0.18, 0.32, 0.025, 0.19);
+            if (style === 1 || style === 4) c(ink, 0, 0.2, 0, 0.21, 0.071, 0.225);
+            for (let k = 0; k < 1 + (op.id % 4); k++)
+              b(accent, -0.079 + k * 0.045, 0.145, -0.123, 0.021, 0.06, 0.13);
+            if (style > 3)
+              for (const sign of [-1, 1])
+                c(black, sign * 0.112, 0.011, -0.195, 0.09, 0.067, 0.09, 0, Math.PI / 2);
+          }
           if (op.id === 0) b(accent, 0, 0.162, 0, 0.05, 0.066, 0.32);
         }),
         0,
@@ -199,6 +254,10 @@
             b(ink, 0, -0.386, 0, 0.194, 0.16, 0.217);
             b(rim, 0, -0.387, -0.106, 0.158, 0.146, 0.08);
             c(ink, 0, -0.604, 0, 0.164, 0.358, 0.178);
+            b(armor, s * 0.096, -0.183, 0.02, 0.086, 0.142, 0.164);
+            for (let i = 0; i < 3; i++)
+              b(black, 0, -0.696 - i * 0.039, -0.11, 0.124, 0.015, 0.071, 0, 0.22, s * 0.08);
+            b(black, 0, -0.859, -0.044, 0.194, 0.048, 0.31);
             b(black, 0, -0.791, -0.039, 0.184, 0.186, 0.296);
             b(grey, 0, -0.71, -0.028, 0.189, 0.046, 0.23);
           }),
@@ -213,7 +272,23 @@
     }
     function device(item) {
       return build((b, c, e) => {
-        if (item.kind === 'laser') {
+        if (item.block) {
+          const w = item.door.width,
+            h = item.y * 2;
+          for (const s of [-1, 1]) {
+            b(ink, s * (w / 2 - 0.052), 0, 0, 0.104, h, 0.14);
+            b(rim, 0, s * (h / 2 - 0.06), 0, w, 0.12, 0.14);
+          }
+          if (item.kind !== 'panel') b(grey, 0, 0, 0, w - 0.08, h - 0.14, 0.088);
+          for (const s of [-1, 1]) e(item.owner.op.color, 0, 0.31 * h * s, 0, w, 0.033, 0.144);
+        } else if (item.kind === 'camera') {
+          c(black, 0, 0, 0, 0.23, 0.15, 0.23);
+          e(0xff6050, 0, 0, 0.113, 0.047, 0.037, 0.035);
+        } else if (item.kind === 'sensor') {
+          c(ink, 0, 0, 0, 0.32, 0.14, 0.32);
+          c(rim, 0, 0.067, 0, 0.27, 0.034, 0.27);
+          e(item.owner.side ? 0x68caff : 0xff8351, 0, 0.088, 0, 0.16, 0.02, 0.05);
+        } else if (item.kind === 'laser') {
           const w = item.door.width - 0.17;
           b(black, 0, 0, 0, 0.135, 0.191, 0.153);
           e(0xff4237, w / 2, 0, 0, w, 0.014, 0.013);

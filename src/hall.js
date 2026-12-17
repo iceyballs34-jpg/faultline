@@ -41,6 +41,25 @@
     ]) {
       face('arrow', 0xf7d6a2, x, 0.009, z, 1.08, 1.47, turn, -half);
     }
+    if (FL.fast) {
+      box('light', 0xc8dbef, 0, 10.8, 0, 33, 0.12, 27);
+      for (let x = -12; x <= 12; x += 6) {
+        box('steel', steel, x, 9.57, 0, 0.21, 0.42, 26);
+        for (const sign of [-1, 1]) {
+          box('light', 0xc8def1, x, 7.9, sign * 12.9, 5.8, 2.1, 0.08);
+          box('steel', dark, x, 5.2, sign * 12.8, 5.98, 0.18, 0.43);
+        }
+      }
+      for (let z = -12; z < 13; z += 4) {
+        box('steel', dark, 0, 9.1, z, 32, 0.37, 0.25);
+        for (const sign of [-1, 1]) {
+          box('light', 0xcfdeec, sign * 15.91, 7.8, z, 0.09, 2.1, 3.8);
+          box('steel', steel, sign * 15.5, 5.3, z, 0.8, 0.26, 4.05);
+          box('light', 0xffebc9, sign * 6, 8.89, z, 2.54, 0.05, 0.2);
+        }
+      }
+      return;
+    }
     for (const x of [-6.13, 10.78]) {
       for (let z = 7.85; z < 13; z += 1.32) {
         box('steel', dark, x, 0.002, z, 0.34, 0.01, 1.31);
