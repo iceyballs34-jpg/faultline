@@ -1,15 +1,19 @@
 'use strict';
 (() => {
   const $ = (id) => document.getElementById(id);
-  const hosted = !!document.querySelector('meta[name="faultline-relay"]');
-  const liveURL = 'https://faultline-killhouse.husheddock2.chatgpt.site/';
+  const liveURL = 'https://iceyballs34-jpg.github.io/faultline/';
+  const pages = location.href.startsWith(liveURL);
+  const hosted = pages || !!document.querySelector('meta[name="faultline-relay"]');
+  const endpoint = pages ? 'https://faultline-killhouse.husheddock2.chatgpt.site/api/room' : '/api/room';
   async function request(payload, keepalive = false) {
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), 6500);
     try {
-      const res = await fetch('/api/room', {
+      const res = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        headers: { 'Content-Type': pages ? 'text/plain;charset=UTF-8' : 'application/json' },
         body: JSON.stringify(payload, (_, v) =>
           typeof v === 'number' && Math.abs(v) < 1e5 ? Math.round(v * 10000) / 10000 : v
         ),
@@ -114,7 +118,8 @@
         message('Select and copy this code manually.');
       }
     }
-    $('copyRoom').onclick = () => session && copy(location.origin + '/#room=' + session.code);
+    $('copyRoom').onclick = () =>
+      session && copy((pages ? liveURL : location.origin + '/') + '#room=' + session.code);
     $('copyFriend').onclick = () => profile && copy(profile.tag);
     function displayPeople() {
       if (!book) return;
@@ -355,19 +360,29 @@
           if (s.start) delay = 0;
         } else {
           delay = Math.max(0, 74 - ping);
-          if (!m) {
+          const series = r.state?.series;
+          if (!m || (!s.host && series && series.n > m.series.n)) {
             if (!s.host && !r.state) {
               delay = 100;
               return;
             }
             panel.close();
-            enter(r, s.slot);
+            enter(r, s.slot, series);
           }
           const match = current();
           if (!match) return;
           match.pingMs = ping;
-          if (s.host) match.receive(r.inputs);
-          else if (r.state) match.sync(r.state, r.seq, Math.min(0.28, 0.075 + ping / 1000));
+          if (s.host && match === m) {
+            const inputs = [];
+            for (const [key, seq, age, data] of r.inputs) {
+              if (age > 12000 && !match.absent.includes(key)) match.absent.push(key);
+              if (data?.round === match.series.n && Number.isInteger(data.next))
+                match.nextPicks[key] = data.next;
+              if (!data || data.round === match.series.n || age > 12000)
+                inputs.push([FL.seat(key, match.series.flip), seq, age, data]);
+            }
+            match.receive(inputs);
+          } else if (r.state) match.sync(r.state, r.seq, Math.min(0.28, 0.075 + ping / 1000));
           if (r.stage === 'done') s.done = true;
         }
       } catch (e) {

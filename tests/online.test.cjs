@@ -5,6 +5,8 @@ const { app } = require('../server/relay.mjs');
 const { database } = require('../server/database.mjs');
 for (const name of [
   'layout',
+  'venues',
+  'estates',
   'motion',
   'combat',
   'operators',
@@ -298,7 +300,7 @@ test('roster has 84 distinct specialists and all skills run, including in the on
   }
 });
 test('every map has two reachable sites and clear starting locations', () => {
-  for (let arena = 0; arena < 3; arena++) {
+  for (let arena = 0; arena < 32; arena++) {
     const m = new FL.Match(FL.createLayout(arena), 0);
     for (const u of m.units) {
       assert(u.canStand(1.83));

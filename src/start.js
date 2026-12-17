@@ -6,7 +6,7 @@
   ];
   async function load([name, url, file]) {
     if (window[name]) return window[name];
-    if (location.protocol !== 'file:' && navigator.onLine) {
+    if (location.protocol !== 'file:' && !location.hostname.endsWith('.github.io') && navigator.onLine) {
       let timeout;
       try {
         return await Promise.race([

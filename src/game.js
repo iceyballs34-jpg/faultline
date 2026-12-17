@@ -7,15 +7,18 @@
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.save();
     ctx.translate(480, 390);
-    ctx.scale(28, 28);
+    const scale = layout.estate ? 16 : 28,
+      xx = layout.estate ? 28 : 16,
+      zz = layout.estate ? 22 : 13;
+    ctx.scale(scale, scale);
     ctx.fillStyle = '#19262d';
-    ctx.fillRect(-16, -13, 32, 26);
+    ctx.fillRect(-xx, -zz, xx * 2, zz * 2);
     ctx.fillStyle = '#24353d';
-    for (let i = -16; i < 17; i++) ctx.fillRect(i, -13, 0.024, 26);
-    for (let j = -13; j < 14; j++) ctx.fillRect(-16, j, 32, 0.024);
+    for (let i = -xx; i <= xx; i++) ctx.fillRect(i, -zz, 0.024, zz * 2);
+    for (let j = -zz; j <= zz; j++) ctx.fillRect(-xx, j, xx * 2, 0.024);
     for (const b of layout.solids) {
       if (!b.active) continue;
-      if (b.kind === 'lintel' && b.y0 > 1.83) continue;
+      if (b.y0 >= 1.83) continue;
       ctx.fillStyle = b.metal
         ? '#74c9eb'
         : { case: '#637380', drywall: '#fec95d', boards: '#fe6734', lintel: '#b394ee' }[b.kind] || '#b4bfc3';
@@ -24,18 +27,25 @@
       ctx.fillRect(b.x - w / 2, b.z - d / 2, w, d);
     }
     ctx.save();
-    ctx.scale(1 / 28, 1 / 28);
+    ctx.scale(1 / scale, 1 / scale);
     ctx.textAlign = 'center';
     ctx.font = '18px Plex,monospace';
     ctx.fillStyle = '#d1dfe4';
-    for (const [x, z, name] of [
-      [0, 10.9, 'SOUTH ENTRY'],
-      [-13.48, 0.76, 'WEST ANNEX'],
-      [0.44, -1.26, 'UNIT 01'],
-      [13, -2, 'SERVICE'],
-      [0.1, -11, 'LOADING BAY'],
-    ]) {
-      ctx.fillText(name, x * 28, z * 28);
+    for (const [x, z, name] of layout.estate
+      ? [
+          [0, 21, 'SOUTH'],
+          [layout.gx, layout.gz, 'GARAGE'],
+          [layout.hx, layout.hz, 'SKYLIGHT'],
+          [0, -20, 'NORTH'],
+        ]
+      : [
+          [0, 10.9, 'SOUTH ENTRY'],
+          [-13.48, 0.76, 'WEST ANNEX'],
+          [0.44, -1.26, 'UNIT 01'],
+          [13, -2, 'SERVICE'],
+          [0.1, -11, 'LOADING BAY'],
+        ]) {
+      ctx.fillText(name, x * scale, z * scale);
     }
     ctx.restore();
     if (match && !match.practice && match.found) {
@@ -93,7 +103,7 @@
     renderer.shadowMap.autoUpdate = false;
     renderer.shadowMap.needsUpdate = true;
     renderer.outputColorSpace = T.SRGBColorSpace;
-    let layout = FL.createLayout();
+    let layout = FL.createLayout(24);
     let player = new FL.Motion(layout),
       match = null,
       op = 0;
@@ -145,7 +155,10 @@
       pad = FL.controller();
     const rooms = FL.lobby({
       choose: (suggested, info) => choose(suggested ?? op, info),
-      enter: (room, id) => begin(false, room, id),
+      enter: (room, id, s) => {
+        if (match) resetRound();
+        begin(false, room, id, s);
+      },
       quit: cleanup,
       current: () => match,
       advanceHost,
@@ -158,11 +171,43 @@
       settings: 'Settings',
       map: 'Floor plan',
     };
-    const views = [
-      { title: 'South entry', x: -4.73, y: 1.36, z: 12.48, yaw: -0.194, pitch: 0.068, fov: 53 },
-      { title: 'West passage', x: -4.7, y: 1.32, z: 10.05, yaw: 0.37, pitch: 0.068, fov: 61 },
-      { title: 'Loading bay', x: -9.4, y: 1.48, z: -5.1, yaw: -0.97, pitch: 0.108, fov: 64 },
-    ];
+    function views() {
+      return layout.estate
+        ? [
+            {
+              title: layout.title + ' · Drive',
+              x: -9.8,
+              y: 3.53,
+              z: 20.6,
+              yaw: -0.36,
+              pitch: -0.09,
+              fov: 52,
+            },
+            {
+              title: 'Skylight',
+              x: layout.hx - 3,
+              y: 9.5,
+              z: layout.hz + 5,
+              yaw: -0.56,
+              pitch: -0.74,
+              fov: 60,
+            },
+            {
+              title: 'Garage',
+              x: layout.gx - 2.6,
+              y: 2.3,
+              z: layout.gz + 10.1,
+              yaw: -0.32,
+              pitch: -0.087,
+              fov: 61,
+            },
+          ]
+        : [
+            { title: 'South entry', x: -4.73, y: 1.36, z: 12.48, yaw: -0.194, pitch: 0.068, fov: 53 },
+            { title: 'West passage', x: -4.7, y: 1.32, z: 10.05, yaw: 0.37, pitch: 0.068, fov: 61 },
+            { title: 'Loading bay', x: -9.4, y: 1.48, z: -5.1, yaw: -0.97, pitch: 0.108, fov: 64 },
+          ];
+    }
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     function resize() {
       const w = innerWidth,
@@ -206,9 +251,11 @@
       resize();
     };
     function preview(index) {
-      activeCamera = (index + views.length) % views.length;
-      $('camName').textContent = views[activeCamera].title;
+      const list = views();
+      activeCamera = (index + list.length) % list.length;
+      $('camName').textContent = list[activeCamera].title;
       document.querySelectorAll('.indicators button').forEach((btn, i) => {
+        btn.setAttribute('aria-label', list[i].title);
         btn.classList.toggle('active', i === activeCamera);
         btn.setAttribute('aria-pressed', String(i === activeCamera));
       });
@@ -224,6 +271,7 @@
       toastTimer = setTimeout(() => ($('toast').textContent = ''), duration);
     }
     function clearInput() {
+      $('scoreTable').hidden = true;
       current().release();
       stickId = lookId = null;
       $('stick').firstElementChild.style.transform = '';
@@ -288,7 +336,22 @@
         fallback();
       }
     }
+    let interval = null;
+    function resetRound() {
+      clearInterval(interval);
+      clearInput();
+      playing = false;
+      if (dialog.open) dialog.close();
+      if (document.pointerLockElement === canvas) document.exitPointerLock();
+      visual.clear();
+      house.reset();
+      match = null;
+      $('summary').hidden = true;
+      menu.classList.remove('paused');
+      $('reset').hidden = true;
+    }
     function cleanup() {
+      clearInterval(interval);
       rooms.leave();
       $('error').textContent = '';
       if (dialog.open) {
@@ -325,7 +388,29 @@
       $('selection').hidden = false;
       op = picker(id, opening, rooms.choosing, info);
     }
+    function nextRound() {
+      const m = match;
+      if (!m?.series?.more || m.guest) return;
+      const key = m.identity;
+      m.nextPicks[key] = +$('nextRole').value;
+      const s = FL.advance(m.series, m.nextPicks, m.absent || []);
+      if (
+        m.online &&
+        (!s.roster.slice(0, 5).some((x) => x !== null) || !s.roster.slice(5).some((x) => x !== null))
+      ) {
+        m.series.more = false;
+        clearInterval(interval);
+        $('draft').hidden = true;
+        $('again').textContent = 'Online lobby';
+        $('why').textContent = 'The opposing team left.';
+        return;
+      }
+      resetRound();
+      if (!m.online) op = s.roster[key];
+      begin(false, m.baseRoom, m.online ? key : null, s);
+    }
     function finish() {
+      if (!match.guest) FL.settle(match);
       menu.hidden = true;
       if (dialog.open) {
         returnToPlay = false;
@@ -339,8 +424,59 @@
       if (document.pointerLockElement === canvas) document.exitPointerLock();
       hud.hidden = true;
       $('summary').hidden = false;
-      $('resultTeam').textContent = (match.winner ? 'Defenders' : 'Attackers') + ' win';
-      $('outcome').textContent = match.winner === match.side ? 'Victory' : 'Defeat';
+      const s = match.series;
+      const more = s.more,
+        ourTeam = Number(match.side) ^ Number(s.flip);
+      $('resultTeam').textContent =
+        (more ? 'Round ' + s.n : 'Match complete') +
+        '  /  ' +
+        s.wins[ourTeam] +
+        ' – ' +
+        s.wins[1 - ourTeam] +
+        '  /  ' +
+        (match.winner ? 'Defense' : 'Attack') +
+        ' wins';
+      $('history').textContent = s.history
+        .map((side, i) => i + 1 + (side === ourTeam ? ' W' : ' L'))
+        .join('   ·   ');
+      $('draft').hidden = !more;
+      $('again').hidden = !!(more && match.guest);
+      if (more) {
+        const pick = FL.preferred(s, match.identity),
+          side = FL.roster[pick].side;
+        $('nextRole').replaceChildren(
+          ...FL.roster.filter((q) => q.side === side).map((q) => new Option(q.name + ' · ' + q.gadget, q.id))
+        );
+        $('nextRole').value = pick;
+        $('nextRole').onchange = () => (match.nextPicks[match.identity] = +$('nextRole').value);
+        $('again').textContent = 'Start round ' + (s.n + 1);
+        if (match.online) {
+          const closeAt = performance.now() + 15000;
+          const countdown = () => {
+            const left = Math.max(0, Math.ceil((closeAt - performance.now()) / 1000));
+            $('resultTeam').textContent =
+              'Round ' +
+              s.n +
+              '   /   ' +
+              s.wins[ourTeam] +
+              ' – ' +
+              s.wins[1 - ourTeam] +
+              '   /   Next ' +
+              (side ? 'defend' : 'attack') +
+              ' · ' +
+              left +
+              's';
+            if (!left) {
+              clearInterval(interval);
+              if (!match.guest) nextRound();
+            }
+          };
+          countdown();
+          interval = setInterval(countdown, 300);
+        }
+      }
+      $('outcome').textContent =
+        match.winner === match.side ? (more ? 'Round won' : 'Victory') : more ? 'Round lost' : 'Defeat';
       $('why').textContent = match.reason;
       $('report').textContent =
         match.player.op.name +
@@ -358,7 +494,7 @@
       audio.event(name, data, match);
       overlay.event(name, data, match);
     }
-    function begin(practice = false, room = null, id = null) {
+    function begin(practice = false, room = null, id = null, series = null) {
       if (deploy.disabled || playing || match) return;
       $('selection').hidden = true;
       audio.enable();
@@ -386,7 +522,16 @@
         else visual.setWorld(house.scene);
         renderer.shadowMap.needsUpdate = true;
       }
-      match = room ? new FL.OnlineRound(layout, room, id, event) : new FL.Match(layout, op, event, practice);
+      const active = room && series ? FL.oriented(room, series) : room;
+      match = room
+        ? new FL.OnlineRound(layout, active, FL.seat(id, series?.flip), event)
+        : new FL.Match(layout, op, event, practice);
+      match.series = practice ? null : series || FL.newSet(match);
+      match.baseRoom = room;
+      match.identity = room ? id : FL.seat(match.player.id, series?.flip);
+      match.nextPicks = {};
+      match.absent = [];
+      $('world').setAttribute('aria-label', FL.maps[arena] + ' 3D floor');
       player = match.player;
       if (!room) {
         FL.equipKit(player, FL.chosenKit());
@@ -410,6 +555,10 @@
     $('back').onclick = cleanup;
 
     $('again').onclick = () => {
+      if (match.series?.more) {
+        nextRound();
+        return;
+      }
       const online = match.online;
       cleanup();
       if (online) rooms.open();
@@ -487,6 +636,8 @@
       const n = Math.min(90, Math.max(1, Math.ceil(dt * 60)));
       for (let i = 0; (!match.online || match.guest) && i < n; i++) {
         if (match.practice) {
+          player.cams = 1;
+          player.flashes = 2;
           player.charges = player.op.charges;
           player.reserve = player.op.mag * 5;
           player.sensors = 2;
@@ -521,15 +672,20 @@
       }
     }
     function release(code) {
+      if (code === 'Tab') $('scoreTable').hidden = true;
       current().keys.delete(code);
       player.keys.delete(code);
     }
     function look(dx, dy, scale = config.sensitivity) {
-      if (!match || current().jammed || !player.hp) return;
+      if (!match || current().jammed || (!player.hp && !match.cameraFeed?.fixed)) return;
       current().look(dx, dy, scale * (1 - player.ads * 0.43));
     }
     function inputDown(action) {
       if (!playing || !action) return;
+      if (action === 'Tab') {
+        if (match.series) $('scoreTable').hidden = false;
+        return;
+      }
       if (action === 'KeyM' || action === 'KeyH') {
         showPanel(action === 'KeyM' ? 'map' : 'controls');
         return;
@@ -557,6 +713,7 @@
         return;
       }
       if (!$('summary').hidden) {
+        if (e.target === $('nextRole') && code !== 'Escape') return;
         if (!e.repeat && code === 'Enter') {
           e.preventDefault();
           $('again').click();
@@ -593,6 +750,16 @@
       else inputDown(action);
     });
     window.addEventListener('keyup', (e) => release(resolve(e.code)));
+    window.addEventListener(
+      'wheel',
+      (e) => {
+        if (playing && e.target === canvas) {
+          e.preventDefault();
+          command(e.deltaY > 0 ? 'Digit2' : 'Digit1');
+        }
+      },
+      { passive: false }
+    );
     window.addEventListener('mousedown', (e) => {
       if (!playing || touch || e.target !== canvas) return;
       if (drag && e.button === 0) {
@@ -666,6 +833,7 @@
         if (btn.dataset.tap) command(btn.dataset.tap);
         else {
           press(btn.dataset.hold);
+          if (btn.dataset.hold === 'Space') command('Space');
           btn.classList.add('pressed');
         }
       };
@@ -720,12 +888,18 @@
       clock = now;
       elapsed += dt;
       if (selecting()) {
-        if ($('selection').dataset.step !== '0') visual.preview(FL.roster[op], elapsed);
+        if ($('selection').dataset.step !== '0') {
+          const gear = $('selection').dataset.step === '2';
+          let previewOp = FL.equipped(FL.roster[op], FL.chosenKit());
+          if (gear && $('selection').dataset.backup)
+            previewOp = { ...previewOp, ...FL.sidearms(op)[+$('backupKit').value] };
+          visual.preview(previewOp, elapsed, gear);
+        }
         requestAnimationFrame(render);
         return;
       }
       if (!started) {
-        const v = views[activeCamera],
+        const v = views()[activeCamera],
           portrait = camera.aspect < 0.91;
         const pan = reducedMotion.matches ? 0 : Math.sin(elapsed * 0.21) * 0.1;
         camera.position.set(v.x + pan, v.y, v.z);

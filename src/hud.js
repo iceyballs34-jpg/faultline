@@ -23,6 +23,7 @@
       (_, i) => '<span>' + bearings[i % 8] + '</span>'
     ).join('');
     function start(m) {
+      $('scoreTable').hidden = true;
       tags.clear();
       icons.clear();
       feed.length = 0;
@@ -88,7 +89,25 @@
         spectate = !p.hp,
         live = !scout && !spectate;
       const timer = Math.ceil(m.time);
-      $('feedExit').hidden = !m.cameraFeed;
+      const s = m.series;
+      if (s) {
+        write($('roundNo'), (s.n > 6 ? 'OT ' : 'ROUND ') + s.n);
+        write($('aScore'), s.wins[+s.flip]);
+        write($('dScore'), s.wins[1 - Number(s.flip)]);
+        if (!$('scoreTable').hidden) write($('scoreTable'), FL.board(m));
+      } else for (const el of ['aScore', 'dScore', 'roundNo']) write($(el), '');
+      $('feedExit').hidden = !m.cameraFeed && !spectate;
+      $('scanBtn').hidden = $('nextCam').hidden = !scout?.fixed;
+      write($('feedExit'), m.cameraFeed ? 'Exit view' : 'Intel');
+      $('stash').hidden = !live;
+      write(
+        $('stash'),
+        (a.slot ? '2  /  SIDEARM' : '1  /  PRIMARY') +
+          '     B  FLASH ×' +
+          a.flashes +
+          '     T  CAM ×' +
+          a.cams
+      );
       $('feedUse').hidden = !m.cameraFeed || !p.rover;
       $('dazzle').style.opacity = a.thermal ? '0' : String(Math.min(0.92, (a.dazzle || 0) * 1.4));
       for (const [actor, el] of icons) el.classList.toggle('dead', !actor.hp);
@@ -159,7 +178,8 @@
           ? scout.jammed
             ? 'Signal lost'
             : scout.fixed
-              ? '6 · Cycle camera   /   5 · Exit'
+              ? (m.scan ? '3D SCAN   /   Look to orbit   /   X · Live' : 'X · 3D scan') +
+                '   /   6 · Cycle   /   5 · Exit'
               : '5 · Exit drone   /   Z · Ping'
           : (scout
               ? scout.jammed
@@ -176,9 +196,11 @@
       write(
         $('observe'),
         spectate
-          ? a.hp
-            ? 'Spectating  ' + a.name + (touch ? '' : '   /   Space · Switch')
-            : 'Squad eliminated  /  Defuser live'
+          ? scout
+            ? 'Team camera'
+            : a.hp
+              ? 'Spectating  ' + a.name + (touch ? '' : '   /   Q E · Switch    5 · Intel')
+              : 'Squad eliminated  /  Defuser live'
           : ''
       );
       for (const k of ['actions', 'aimTouch', 'trigger']) $(k).hidden = !live;
@@ -214,7 +236,13 @@
       const barrier = live ? FL.pick(m.layout.solids, a.origin(), a.direction(), 2.15) : null;
       let label = '',
         key = 'F';
-      if (task) label = task.label;
+      if (live && a.line) {
+        key = 'Space';
+        label = 'Detach · W/S climb · A/D slide · Shift fast';
+      } else if (live && FL.edgeFor?.(a)) {
+        key = 'Space';
+        label = 'Hold to rappel';
+      } else if (task) label = task.label;
       else if (barrier?.kind === 'boards') {
         key = 'V';
         label = 'Break barricade';
@@ -229,13 +257,26 @@
       $('hint').hidden = !label || !!a.task || !!a.reloadTime;
       write(
         $('hint').querySelector('kbd'),
-        touch ? { F: 'Use', V: 'Break', G: 'Gadget', R: 'Reload' }[key] : key
+        touch ? { Space: 'Rope', F: 'Use', V: 'Break', G: 'Gadget', R: 'Reload' }[key] : key
       );
       write($('hint').querySelector('span'), (task ? 'Hold · ' : '') + label);
       $('interaction').hidden = !a.reloadTime && !a.task;
       write($('interaction').firstElementChild, a.reloadTime ? 'Reloading' : a.task?.label || '');
       $('interaction').querySelector('i').style.width = 100 * progress + '%';
-      write($('area'), FL.zone(v.x, v.z));
+      write(
+        $('area'),
+        m.layout.estate
+          ? a.line
+            ? 'Rappel'
+            : a.lift >= 3
+              ? 'Rooftop'
+              : Math.abs(v.x) < m.layout.w && Math.abs(v.z) < m.layout.d
+                ? m.layout.title
+                : Math.abs(v.x - m.layout.gx) < 3.6 && Math.abs(v.z - m.layout.gz) < 4.2
+                  ? 'Garage'
+                  : 'Grounds'
+          : FL.zone(v.x, v.z)
+      );
       write(
         $('stance'),
         scout

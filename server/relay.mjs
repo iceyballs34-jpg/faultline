@@ -12,6 +12,7 @@ function reply(value, status = 200) {
 }
 const reject = (error, status = 400) => reply({ error }, status);
 const hold = [
+  'Space',
   'AltLeft',
   'AltRight',
   'KeyW',
@@ -26,11 +27,28 @@ const hold = [
   'Aim',
   'Fire',
 ];
-const tap = ['Secondary', 'Fire', 'KeyG', 'KeyR', 'KeyV', 'KeyC', 'ControlLeft', 'ControlRight', 'Space'];
+const tap = [
+  'Digit1',
+  'Digit2',
+  'Switch',
+  'KeyB',
+  'KeyT',
+  'Secondary',
+  'Fire',
+  'KeyG',
+  'KeyR',
+  'KeyV',
+  'KeyC',
+  'ControlLeft',
+  'ControlRight',
+  'Space',
+];
 const finite = (n, max) => (Number.isFinite(n) ? Math.max(-max, Math.min(n, max)) : 0);
 function input(data) {
   if (!Array.isArray(data?.keys) || !Array.isArray(data?.actions)) return null;
   return {
+    round: Number.isInteger(data.round) ? data.round : 1,
+    next: Number.isInteger(data.next) && data.next >= 0 && data.next < 84 ? data.next : null,
     keys: hold.filter((k) => data.keys.includes(k)),
     actions: data.actions
       .slice(0, 16)
@@ -45,7 +63,7 @@ function input(data) {
     drone: !!data.drone,
     drive: !!data.drive,
     ping: data.ping
-      ? { x: finite(data.ping.x, 16), y: finite(data.ping.y, 6), z: finite(data.ping.z, 13) }
+      ? { x: finite(data.ping.x, 28), y: finite(data.ping.y, 9), z: finite(data.ping.z, 22) }
       : null,
   };
 }
@@ -165,11 +183,15 @@ async function social(p, db, q, now) {
   });
 }
 
+const pagesOrigin = 'https://iceyballs34-jpg.github.io';
+const pagesUrl = pagesOrigin + '/faultline/';
 export async function relay(req, db) {
   if (req.method !== 'POST') return reject('Use POST', 405);
+  const pages = req.headers.get('origin') === pagesOrigin;
+  const type = req.headers.get('content-type')?.split(';')[0];
   if (
-    !req.headers.get('content-type')?.startsWith('application/json') ||
-    req.headers.get('sec-fetch-site') === 'cross-site'
+    (type !== 'application/json' && !(pages && type === 'text/plain')) ||
+    (!pages && req.headers.get('sec-fetch-site') === 'cross-site')
   )
     return reject('Unsupported request', 403);
   const limit = 49152;
@@ -219,7 +241,14 @@ export async function relay(req, db) {
       arena = p.arena ?? 0,
       entry = p.entry ?? 0;
     if (!Number.isInteger(entry) || entry < 0 || entry > 3) return reject('Choose an entry');
-    if (!Number.isInteger(kit) || kit < 0 || kit >= 60 || !Number.isInteger(arena) || arena < 0 || arena > 2)
+    if (
+      !Number.isInteger(kit) ||
+      kit < 0 ||
+      kit >= 180 ||
+      !Number.isInteger(arena) ||
+      arena < 0 ||
+      arena > 31
+    )
       return reject('Invalid loadout');
     if (!Number.isInteger(op) || op < 0 || op > 83) return reject('Choose an operator');
     token = crypto.randomUUID();
@@ -343,7 +372,7 @@ export async function relay(req, db) {
           now,
           JSON.stringify(p.data),
           p.seq,
-          p.data.phase === 'end' ? 'done' : 'live',
+          p.data.phase === 'end' && !p.data.series?.more ? 'done' : 'live',
           code,
           token,
           p.seq,
@@ -423,14 +452,32 @@ export function app(page) {
     async fetch(req, env) {
       const path = new URL(req.url).pathname;
       if (path === '/api/room') {
+        const allowed = req.headers.get('origin') === pagesOrigin;
+        if (!page && !allowed) return reject('Open the game on GitHub Pages.', 403);
+        const cors = {
+          'Access-Control-Allow-Origin': pagesOrigin,
+          'Access-Control-Allow-Methods': 'POST, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type',
+          'Access-Control-Max-Age': '86400',
+          Vary: 'Origin',
+        };
+        if (allowed && req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+        let res;
         try {
-          return await relay(req, env.DB);
+          res = await relay(req, env.DB);
         } catch (e) {
           console.error(e.message);
-          return reject('Room service temporarily unavailable.', 503);
+          res = reject('Room service temporarily unavailable.', 503);
         }
+        if (allowed)
+          return new Response(res.body, {
+            status: res.status,
+            headers: { ...Object.fromEntries(res.headers), ...cors },
+          });
+        return res;
       }
       if (path !== '/' && path !== '/index.html') return new Response('Not found', { status: 404 });
+      if (!page) return Response.redirect(pagesUrl, 302);
       return new Response(
         req.method === 'HEAD'
           ? null

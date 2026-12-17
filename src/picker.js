@@ -26,7 +26,8 @@
   ];
   function spawn(u, choice, m) {
     if (!choice) return;
-    const [x, z, yaw] = spawns[u.side][choice - 1];
+    const [x, z, yaw] =
+      m.layout.estate && !u.side ? m.layout.entries[[0, 2, 4][choice - 1]] : spawns[u.side][choice - 1];
     u.yaw = yaw;
     const avoid = m.units.filter((a) => a !== u && (a.bot || a.spawned));
     for (let i = 0; i < 65; i++) {
@@ -47,43 +48,54 @@
     c.fillRect(0, 0, 960, 780);
     c.save();
     c.translate(480, 390);
-    c.scale(27, 27);
+    const scale = map.estate ? 16 : 27,
+      xx = map.estate ? 28 : 16,
+      zz = map.estate ? 22 : 13;
+    c.scale(scale, scale);
     c.fillStyle = '#233643';
-    c.fillRect(-16, -13, 32, 26);
-    for (let i = -16; i <= 16; i++) {
+    c.fillRect(-xx, -zz, xx * 2, zz * 2);
+    for (let i = -xx; i <= xx; i++) {
       c.fillStyle = '#ffffff0c';
-      c.fillRect(i, -13, 0.027, 26);
-      c.fillRect(-16, i, 32, 0.027);
+      c.fillRect(i, -zz, 0.027, zz * 2);
+      c.fillRect(-xx, i, 2 * xx, 0.027);
     }
     for (const b of map.solids) {
-      if (b.kind === 'lintel') continue;
+      if (b.y0 >= 1.83 || b.kind === 'lintel') continue;
       c.fillStyle = { case: '#556873', drywall: '#ffca5b', boards: '#d67f56' }[b.kind] || '#a6b7c3';
       c.fillRect(b.x0, b.z0, Math.max(0.22, b.w), Math.max(0.22, b.d));
     }
     c.restore();
     c.textAlign = 'center';
     c.font = '25px Plex';
-    for (const [name, x, z] of [
-      ['SOUTH ENTRY', 0, 12.4],
-      ['SERVICE', 13, 1],
-      ['WEST', -13, 1],
-      ['NORTH', 0, -11.6],
-    ]) {
+    for (const [name, x, z] of map.estate
+      ? [
+          ['SOUTH', 0, 21],
+          ['GARAGE', map.gx, map.gz],
+          ['SKYLIGHT', map.hx, map.hz],
+          ['NORTH', 0, -20],
+        ]
+      : [
+          ['SOUTH ENTRY', 0, 12.4],
+          ['SERVICE', 13, 1],
+          ['WEST', -13, 1],
+          ['NORTH', 0, -11.6],
+        ]) {
       c.fillStyle = '#a2afba';
-      c.fillText(name, 480 + x * 27, 390 + z * 27);
+      c.fillText(name, 480 + x * scale, 390 + z * scale);
     }
     function dot(x, z, label, color) {
       c.fillStyle = color;
       c.beginPath();
-      c.arc(480 + x * 27, 390 + z * 27, 23, 0, Math.PI * 2);
+      c.arc(480 + x * scale, 390 + z * scale, 23, 0, Math.PI * 2);
       c.fill();
       c.fillStyle = '#0c1822';
       c.font = '700 28px Barlow';
-      c.fillText(label, 480 + x * 27, 399 + z * 27);
+      c.fillText(label, 480 + x * scale, 399 + z * scale);
     }
-    dot(1.45, -0.68, 'A', '#ffbf53');
+    dot(map.siteA?.x ?? 1.45, map.siteA?.z ?? -0.68, 'A', '#ffbf53');
     dot(map.siteB.x, map.siteB.z, 'B', '#ffbf53');
-    const [x, z] = spawns[FL.roster[state.id].side][state.spawn - 1];
+    const side = FL.roster[state.id].side,
+      [x, z] = map.estate && !side ? map.entries[[0, 2, 4][state.spawn - 1]] : spawns[side][state.spawn - 1];
     dot(x, z, 'S', '#5bffe2');
   }
   let state;
@@ -96,6 +108,8 @@
     return b;
   };
   function setup({ pick, commit }) {
+    $('arena').replaceChildren(...FL.maps.map((title, i) => new Option(title, i)));
+    $('arena').value = '24';
     const ui = $('selection'),
       tabs = [...ui.querySelectorAll('.stepTabs button')];
     const label = () => ($('arena').disabled ? 'Join room' : state.online ? 'Create room' : 'Deploy');
@@ -163,8 +177,11 @@
           pick(next.id);
         };
       }
+      const scroll = $('mapButtons').scrollTop;
       $('mapButtons').replaceChildren(
-        ...FL.maps.map((title, i) => {
+        ...FL.maps.map((_, k) => {
+          const i = (k + 24) % FL.maps.length,
+            title = FL.maps[i];
           const b = btn(
             title,
             () => {
@@ -177,6 +194,9 @@
           return b;
         })
       );
+      $('mapButtons').scrollTop = scroll;
+      if (step === 0 && $('arena').disabled)
+        $('mapButtons').querySelector('.selected')?.scrollIntoView({ block: 'nearest' });
       $('startPoints').replaceChildren(
         ...spawnNames[side].map((title, i) =>
           btn(
@@ -191,11 +211,7 @@
       );
       $('mapNote').textContent = $('arena').disabled
         ? 'The host selected this map. Choose a team and starting position.'
-        : [
-            'Central warehouse with branching passages.',
-            'Cross the freezer aisles to reach the north objective.',
-            'Fight through split lanes and the east maintenance bay.',
-          ][+$('arena').value];
+        : FL.venues[+$('arena').value][1];
       if (step === 0) plan();
       if (step === 1) drawCards();
       if (step === 2) {
@@ -205,6 +221,7 @@
             const b = btn(
               i ? gun.weapon : 'Signature · ' + gun.weapon,
               () => {
+                ui.dataset.backup = '';
                 $('primaryKit').value = i;
                 draw();
               },
@@ -218,6 +235,20 @@
             return b;
           })
         );
+        const last = $('backupKit').value || 0;
+        $('backupKit').replaceChildren(
+          ...FL.sidearms(op.id).map((g, i) => new Option(g.weapon + ' · ' + g.type, i))
+        );
+        $('backupKit').value = last;
+        const gun = FL.sidearms(op.id)[last];
+        $('backupNote').textContent =
+          gun.mag +
+          ' rounds   /   ' +
+          (gun.pellets > 1 ? gun.pellets + ' × ' : '') +
+          gun.damage +
+          ' damage   /   ' +
+          gun.reload +
+          ' s reload';
         $('kitNote').textContent = 'Middle mouse  /  ' + options[+$('utilityKit').value];
       }
       info(op);
@@ -228,6 +259,7 @@
         ['Entry', spawnNames[side][state.spawn - 1]],
         ['Operator', op.name],
         ['Primary', $('weapon').textContent],
+        ['Secondary', FL.sidearms(op.id)[+$('backupKit').value].weapon],
         ['Optic', $('opticKit').selectedOptions[0].text],
         ['Utility', $('utilityKit').selectedOptions[0].text],
       ]) {
@@ -253,7 +285,14 @@
         })
     );
     $('findOp').oninput = drawCards;
-    $('opticKit').onchange = $('utilityKit').onchange = draw;
+    $('backupKit').onchange = () => {
+      ui.dataset.backup = '1';
+      draw();
+    };
+    $('opticKit').onchange = $('utilityKit').onchange = () => {
+      ui.dataset.backup = '';
+      draw();
+    };
     $('ready').onclick = () => {
       if (state.step < 3) {
         state.step++;

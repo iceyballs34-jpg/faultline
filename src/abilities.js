@@ -16,7 +16,13 @@
     );
   function mark(m, side, v, t = 6) {
     if (!v) return;
-    m.pings[side] = { x: v.x, y: v.eye || v.y || 0.3, z: v.z, until: m.elapsed + t, track: v.id };
+    m.pings[side] = {
+      x: v.x,
+      y: v.view?.y || v.eye || v.y || 0.3,
+      z: v.z,
+      until: m.elapsed + t,
+      track: v.id,
+    };
     m.emit('scan', {});
   }
   function disable(m, a, p, r, t) {
@@ -28,7 +34,7 @@
     const d = vec({ ...p, y: 0 }, { x: b.x, y: 0, z: b.z });
     b.vx = d.x * 8;
     b.vz = d.z * 8;
-    b.slide(0.24, 1.83);
+    b.slide(0.24, 1.83 + b.lift, b.lift + 0.001);
     b.vx = b.vz = 0;
   }
   function make(m, a, kind, p, secs = 240, radius = 2.5, door = null, panel = null) {

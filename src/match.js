@@ -101,7 +101,10 @@
       this.revision = 0;
       this.items = [];
       this.units = [];
-      this.sites = [{ ...site }, { ...annex, ...layout.siteB }];
+      this.sites = [
+        { ...site, ...layout.siteA },
+        { ...annex, ...layout.siteB },
+      ];
       this.site = this.sites[0];
       this.pings = [null, null];
       this.carrier = 0;
@@ -132,7 +135,13 @@
           : human
             ? opId
             : side * 3 + (((id % 5) + (this.side === side ? opId : 0)) % 3);
-        const u = new FL.Unit(layout, id, role, spawns[practice ? 0 : id], !room && !human);
+        const u = new FL.Unit(
+          layout,
+          id,
+          role,
+          (layout.entries || spawns)[practice ? 0 : id],
+          !room && !human
+        );
         if (human) {
           this.player = u;
           this.focus = u;
@@ -153,7 +162,7 @@
       return this.cameraFeed || this.scout || this.focus;
     }
     observe(cycle = false) {
-      if (!this.player.hp || this.phase === 'prep' || this.phase === 'end') return;
+      if (this.phase === 'prep' || this.phase === 'end') return;
       const a = this.player;
       a.release();
       this.cameraFeed?.release();
@@ -164,7 +173,15 @@
       const placed = this.items.filter(
         (i) => i.active && i.kind === 'camera' && i.owner.side === a.side && i.paused <= this.elapsed
       );
-      if (!a.side && (!placed.length || a.rover || (cycle && this.cameraFeed?.fixed))) {
+      this.scan = false;
+      if (!a.side && !a.hp && !placed.length) return this.notify('No active team cameras');
+      if (
+        !a.side &&
+        a.hp &&
+        (!placed.length ||
+          a.rover ||
+          (cycle && this.cameraFeed?.fixed && this.cameraIndex === placed.length - 1))
+      ) {
         if (!this.fieldDrone) {
           this.fieldDrone = new Scout(this.layout);
           Object.assign(this.fieldDrone, {
@@ -178,34 +195,50 @@
         this.cameraFeed = this.fieldDrone;
         this.notify('Recon drone  /  5 to exit');
       } else {
-        const feeds = [
+        const feeds = this.layout.cameras?.slice() || [
           [7.34, 3.45, 0.9],
           [-10.56, -3.57, -2.32],
           [9.93, -7.9, 0.86],
           [2.65, -12.35, 2.64],
         ];
         if (!a.side) feeds.length = 0;
-        for (const i of placed) feeds.push([i.x, i.z, i.owner.yaw, i.y]);
-        if (cycle && this.cameraFeed) this.cameraIndex = (this.cameraIndex + 1) % feeds.length;
+        feeds.unshift(...placed.reverse().map((i) => [i.x, i.z, i.yaw ?? i.owner.yaw, i.y, i]));
+        if (!this.cameraFeed?.fixed) this.cameraIndex = 0;
+        if (cycle && this.cameraFeed?.fixed) this.cameraIndex = (this.cameraIndex + 1) % feeds.length;
         this.cameraIndex %= feeds.length;
-        const [x, z, yaw, height = 3.21] = feeds[this.cameraIndex],
+        const [x, z, yaw, height = 3.21, source] = feeds[this.cameraIndex],
           f = new FL.Motion(this.layout);
-        Object.assign(f, { x, z, yaw, pitch: -0.4, fixed: true, view: { x, z, y: height, roll: 0 } });
+        Object.assign(f, {
+          x,
+          z,
+          yaw,
+          pitch: source?.tilt ?? -0.4,
+          source,
+          fixed: true,
+          view: { x, z, y: height, roll: 0 },
+        });
         this.cameraFeed = f;
         this.notify('Camera ' + (this.cameraIndex + 1) + '  /  6 to switch  /  5 to exit');
       }
     }
     updateFeed(dt) {
-      if (!this.player.hp) this.cameraFeed = null;
+      const source = this.cameraFeed?.source;
+      if (source && (!source.active || source.paused > this.elapsed || source.owner.side !== this.side)) {
+        this.cameraFeed = null;
+        this.scan = false;
+        this.notify('Feed offline');
+      }
+      if (!this.player.hp && !this.cameraFeed?.fixed) this.cameraFeed = null;
+      if (this.cameraFeed?.fixed) this.cameraFeed.jammed = !this.side && this.jammed(this.cameraFeed);
       if (this.cameraFeed && !this.cameraFeed.fixed) this.cameraFeed.tick(dt, this);
     }
     pingAt(a, p) {
       if (!p || this.elapsed < (a.nextPing || 0) || !a.hp) return;
       a.nextPing = this.elapsed + 1;
       this.pings[a.side] = {
-        x: clamp(p.x, -16, 16),
-        y: clamp(p.y, 0.2, 6),
-        z: clamp(p.z, -13, 13),
+        x: clamp(p.x, -28, 28),
+        y: clamp(p.y, 0.2, 9),
+        z: clamp(p.z, -22, 22),
         until: this.elapsed + 5,
       };
       this.emit('scan', {});
@@ -362,6 +395,7 @@
       return true;
     }
     interaction(a = this.player) {
+      if (a.line || a.lift > 0) return null;
       if (a.hp <= 0 || (this.phase === 'prep' && !a.side) || this.phase === 'end') return null;
       if (a.side === 1) {
         if (this.planted && this.siteFor(a) === this.site)
@@ -431,6 +465,16 @@
       }
       return true;
     }
+    dropPack(a) {
+      // A carrier eliminated while descending leaves the pack on the first solid surface below.
+      const below = trace(
+        this.layout.solids,
+        { x: a.x, y: a.lift + 0.09, z: a.z },
+        { x: 0, y: -1, z: 0 },
+        10
+      );
+      return { x: a.x, z: a.z, y: Math.max(0, below.point.y) + 0.18 };
+    }
     hurt(v, amount, attacker, method) {
       if (v.hp <= 0 || this.phase === 'end' || this.phase === 'prep') return;
       v.hp = Math.max(0, v.hp - amount);
@@ -442,7 +486,7 @@
         v.release();
         if (v === this.player) this.cameraFeed = null;
         if (!this.planted && v.id === this.carrier) {
-          this.dropped = { x: v.x, z: v.z, y: 0.18 };
+          this.dropped = this.dropPack(v);
           this.carrier = -1;
         }
         v.task = null;
@@ -452,9 +496,9 @@
         this.check();
       }
     }
-    spectate() {
+    spectate(dir = 1) {
       const team = this.units.filter((a) => a.hp > 0 && a.side === this.side);
-      this.focus = team[(team.indexOf(this.focus) + 1) % team.length] || this.player;
+      this.focus = team[(team.indexOf(this.focus) + dir + team.length) % team.length] || this.player;
     }
     check() {
       if (this.practice || this.phase === 'end') return;
@@ -483,6 +527,15 @@
     }
     command(code, a = this.player, scout = this.scout) {
       if (this.phase === 'end') return;
+      if (a === this.player && code === 'KeyX' && this.cameraFeed?.fixed && !this.cameraFeed.jammed) {
+        this.scan = !this.scan;
+        return;
+      }
+      if (a === this.player && !a.hp && ['KeyQ', 'KeyE', 'Space'].includes(code)) {
+        this.cameraFeed = null;
+        this.spectate(code === 'KeyQ' ? -1 : 1);
+        return;
+      }
       if (code === 'KeyZ' && a === this.player) {
         this.pingAt(a, this.pingPoint());
         return;
@@ -510,6 +563,14 @@
       }
       if (code === 'KeyC' || code.startsWith('Control')) {
         if (!a.toggle(code === 'KeyC' ? 'crouch' : 'prone')) this.notify('Low clearance');
+      }
+      if (code === 'KeyB' || code === 'KeyT') {
+        FL.toss(this, a, code === 'KeyT');
+        return;
+      }
+      if (['Digit1', 'Digit2', 'Switch'].includes(code)) {
+        if (FL.swap(a, code === 'Switch' ? 1 - a.slot : +(code === 'Digit2'))) this.emit('equip', { a });
+        return;
       }
       if (code === 'KeyR' && a.reload()) this.emit('reload', { a });
       if (code === 'Space') a.tryVault();
@@ -543,6 +604,10 @@
           }
         }
       for (const item of this.items) {
+        if (item.motion) {
+          if (item.active) FL.tickToss(this, item, dt);
+          continue;
+        }
         FL.devices?.(this, item, dt);
         if (!item.active || this.elapsed < item.paused) continue;
         if (item.kind === 'sensor' && this.phase !== 'prep' && this.elapsed >= (item.next || 0)) {
@@ -581,7 +646,7 @@
         if (item.kind === 'laser' && this.phase !== 'prep') {
           const o = item.door;
           for (const a of this.units) {
-            if (a.side || !a.hp) continue;
+            if (a.side || !a.hp || a.lift > 0.6) continue;
             const x = Math.abs(a.x - o.x),
               z = Math.abs(a.z - o.z);
             if ((o.axis === 'x' ? x : z) < o.width / 2 && (o.axis === 'x' ? z : x) < 0.24) {
@@ -622,7 +687,13 @@
       }
       this.updateFeed(dt);
       if (this.dropped) {
-        const runner = this.units.find((u) => !u.side && u.hp && distance(u, this.dropped) < 0.95);
+        const runner = this.units.find(
+          (u) =>
+            !u.side &&
+            u.hp &&
+            Math.abs(u.lift + 0.18 - this.dropped.y) < 0.85 &&
+            distance(u, this.dropped) < 0.95
+        );
         if (runner) {
           this.carrier = runner.id;
           this.dropped = null;

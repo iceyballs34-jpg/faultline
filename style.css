@@ -2300,3 +2300,194 @@ dialog:has(#map:not([hidden])) {
     font-size: 12px;
   }
 }
+
+#mapButtons {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow-y: auto;
+  max-height: 34vh;
+  scrollbar-color: #7890a1 #12202c;
+  scrollbar-width: thin;
+  touch-action: pan-y;
+}
+#mapButtons button {
+  min-height: clamp(36px, 5.15vh, 52px);
+  padding: 0 9px;
+  letter-spacing: 0.03em;
+  font-size: clamp(15px, 1.25vw, 20px);
+  touch-action: pan-y;
+}
+#mapButtons button.selected:after {
+  content: '◆';
+  font-size: 0.55em;
+}
+#mapButtons button:hover:not(:disabled),
+#gunChoices button:hover {
+  background: #405369;
+}
+#mapButtons button:disabled {
+  cursor: default;
+}
+#locations h3 small {
+  color: #82a5b4;
+}
+#backupNote,
+#kitNote {
+  font: 13px/1.4 var(--mono);
+  margin: 8px 0 14px;
+}
+#kitGrid label,
+#gunChoices button {
+  min-height: clamp(34px, 5vh, 54px);
+}
+#kitGrid #backupKit {
+  max-width: 74%;
+}
+#briefRows div {
+  min-height: clamp(31px, 4.65vh, 54px);
+}
+#aScore,
+#dScore {
+  background: #071522df;
+  font: 24px Anton;
+  padding: 8px;
+  color: var(--a);
+}
+#dScore {
+  color: var(--d);
+}
+#hud #roundNo {
+  font: 11px var(--mono);
+  color: #aecbd8;
+}
+#hud #objective {
+  top: calc(2.8vh + clamp(20px, 2vw, 38px) + 57px);
+}
+#stash {
+  position: absolute;
+  right: 3.5vw;
+  bottom: calc(6vh + 78px);
+  font: 12px var(--mono);
+  color: #e4eff7;
+  background: #0c1824cf;
+  padding: 6px 11px;
+  white-space: pre;
+}
+#scoreTable {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 12;
+  white-space: pre;
+  background: #071420f5;
+  border-top: 3px solid #60deea;
+  padding: 3vh 3vw;
+  color: #f5f8fc;
+  font: clamp(12px, 1.3vw, 18px) / 1.7 var(--mono);
+  margin: 0;
+  box-shadow: 0 15px 65px #0008;
+}
+#history {
+  color: #9de1ef;
+  font: 14px var(--mono);
+  margin: 1.5vh auto 2vh;
+}
+#draft {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 14px var(--mono);
+  color: #a8c1d4;
+  margin: 1.4vh auto 2.6vh;
+}
+#nextRole {
+  max-width: 65vw;
+  background: #20303e;
+  border: 1px solid #ffffff40;
+  padding: 10px;
+  color: white;
+  font: 18px Barlow;
+}
+#scanBtn,
+#nextCam {
+  position: absolute;
+  right: 3%;
+  top: 31%;
+  padding: 12px;
+  background: #14242fe6;
+  border: 1px solid #ffffff35;
+}
+#nextCam {
+  top: 45%;
+}
+#summary {
+  overflow-y: auto;
+  padding: 14px;
+}
+#summary h2 {
+  font-size: min(13vw, 14vh);
+}
+#summary .eyebrow {
+  text-align: center;
+}
+@media (max-width: 760px) {
+  #mapButtons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 34dvh;
+  }
+  #kitGrid label {
+    padding: 4px 7px;
+  }
+  #kitGrid select {
+    font-size: 13px;
+  }
+  #stash {
+    font-size: 10px;
+    right: 2vw;
+    bottom: 16vh;
+  }
+  #aScore,
+  #dScore {
+    font-size: 15px;
+    padding: 3px;
+  }
+  #summary #draft {
+    flex-direction: column;
+    gap: 5px;
+  }
+  #history {
+    font-size: 10px;
+  }
+  #summary #nextRole {
+    max-width: 90vw;
+  }
+  #teams {
+    gap: 2px;
+  }
+}
+@media (pointer: coarse) {
+  #stash {
+    display: none;
+  }
+  #actions button {
+    height: clamp(29px, 6.4vh, 46px);
+  }
+}
+@media (max-height: 510px) {
+  #hud #objective {
+    top: 19vh;
+    font-size: 10px;
+  }
+  #hud #roundNo {
+    font-size: 9px;
+  }
+  #summary h2 {
+    font-size: 10vh;
+  }
+  #clockBox {
+    padding: 2px;
+  }
+  #mapButtons {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

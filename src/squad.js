@@ -1,10 +1,10 @@
 'use strict';
 (() => {
   const { vec, clamp, distance, pick, damagePanel } = FL;
-  const width = 65,
-    height = 53,
+  const width = 113,
+    height = 89,
     count = width * height;
-  const cell = (i) => ({ x: (i % width) * 0.5 - 16, z: Math.floor(i / width) * 0.5 - 13 });
+  const cell = (i) => ({ x: (i % width) * 0.5 - 28, z: Math.floor(i / width) * 0.5 - 22 });
   const clear = (a, b, solids) =>
     !pick(solids, a, vec(a, b), Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) - 0.04);
 
@@ -21,11 +21,11 @@
       this.open.fill(1);
       for (const b of this.m.layout.solids) {
         if (!b.active || b.y0 >= 1.83) continue;
-        const left = Math.max(0, Math.ceil((b.x0 + 16 - 0.34) * 2)),
-          right = Math.min(width - 1, Math.floor((b.x1 + 16 + 0.34) * 2));
+        const left = Math.max(0, Math.ceil((b.x0 + 28 - 0.34) * 2)),
+          right = Math.min(width - 1, Math.floor((b.x1 + 28 + 0.34) * 2));
         for (
-          let j = Math.max(0, Math.ceil((b.z0 + 13 - 0.34) * 2));
-          j <= Math.min(height - 1, Math.floor((b.z1 + 13 + 0.34) * 2));
+          let j = Math.max(0, Math.ceil((b.z0 + 22 - 0.34) * 2));
+          j <= Math.min(height - 1, Math.floor((b.z1 + 22 + 0.34) * 2));
           j++
         )
           for (let i = left; i <= right; i++) this.open[j * width + i] = 0;
@@ -34,8 +34,8 @@
     nearest(p) {
       let best = -1,
         score = Infinity;
-      const cx = Math.round((p.x + 16) * 2),
-        cz = Math.round((p.z + 13) * 2);
+      const cx = Math.round((p.x + 28) * 2),
+        cz = Math.round((p.z + 22) * 2);
       for (let j = Math.max(0, cz - 6); j <= Math.min(height - 1, cz + 6); j++)
         for (let i = Math.max(0, cx - 6); i <= Math.min(width - 1, cx + 6); i++) {
           const id = j * width + i;
@@ -170,19 +170,23 @@
       });
       job(3, 8, () => {
         const a = specialist(4),
-          door = m.doors.find((o) => o.x === 7.8);
+          door = m.doors.find((o) => o.x === 7.8) || m.doors[0];
         if (a && door && !m.items.some((i) => i.door === door)) {
           m.setLaser(a, door);
           a.charges--;
         }
       });
       job(4, 12, () => {
-        const b = m.panels.find((p) => p.x === 7.8 && p.kind === 'drywall'),
+        const b =
+            m.panels.find((p) => p.x === 7.8 && p.kind === 'drywall') ||
+            m.panels.find((p) => p.kind === 'drywall'),
           a = this.bots.find((a) => a.side && a.plates);
         if (a && FL.reinforce(m, b)) a.plates--;
       });
       job(5, 21, () => {
-        const b = m.panels.find((p) => p.z === -3.5 && p.kind === 'drywall'),
+        const b =
+            m.panels.find((p) => p.z === -3.5 && p.kind === 'drywall') ||
+            m.panels.find((p) => p.kind === 'drywall' && !p.metal),
           a = this.bots.find((a) => a.side && a.plates);
         if (a && FL.reinforce(m, b)) a.plates--;
       });
@@ -289,6 +293,11 @@
       if (m.phase === 'prep') this.prepare(m.age);
       for (const a of this.bots) {
         if (!a.hp || m.phase === 'end') continue;
+        if (a.dazzle > 0.3 && !a.thermal) {
+          a.target = null;
+          a.step(dt);
+          continue;
+        }
         if (m.phase === 'prep') {
           if (!a.side) continue;
           const bag = m.items.find((i) => i.kind === 'armor' && i.active);
@@ -336,10 +345,10 @@
         if (e) {
           m.interact(a, null, dt);
           const target = e.origin();
-          target.y *= 0.64 + Math.random() * 0.095;
+          target.y = e.lift + (target.y - e.lift) * (0.64 + Math.random() * 0.095);
           // Move the aim point to the visible part of a partially obscured target.
           if (!clear(a.origin(), target, m.layout.solids)) {
-            target.y = e.origin().y * 0.73;
+            target.y = e.lift + (e.origin().y - e.lift) * 0.73;
             if (!clear(a.origin(), target, m.layout.solids)) target.y = e.origin().y;
           }
           const dir = vec(a.origin(), target);

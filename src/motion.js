@@ -49,6 +49,7 @@
     constructor(layout) {
       this.solids = layout.solids;
       this.spawn = layout.spawn;
+      this.roofs = layout.roofs;
       this.keys = new Set();
       this.reset();
     }
@@ -61,15 +62,25 @@
       this.release();
       Object.assign(this, this.spawn);
       this.r = 0.31;
+      this.lift = this.fall = this.hold = 0;
+      this.latched = false;
+      this.line = null;
       this.mode = 'stand';
       this.eye = profiles.stand.eye;
       this.lean = this.wave = this.stride = this.fovLift = 0;
       this.view = { x: this.x, y: this.eye, z: this.z, roll: 0 };
     }
     canStand(height) {
-      return !this.solids.some((b) => b.active && b.y0 < height && overlap(b, this.x, this.z, this.r));
+      return !this.solids.some(
+        (b) =>
+          b.active &&
+          b.y0 < height + this.lift &&
+          b.y1 > this.lift + 0.001 &&
+          overlap(b, this.x, this.z, this.r)
+      );
     }
     toggle(next) {
+      if (this.line) return false;
       const target = this.mode === next ? 'stand' : next;
       if (!this.canStand(profiles[target].height)) return false;
       this.mode = target;
@@ -113,6 +124,7 @@
       }
     }
     tryVault() {
+      if (this.line || this.lift) return false;
       if (this.vault || this.mode === 'prone' || this.use || this.stun) return false;
       const d = { x: -Math.sin(this.yaw), z: -Math.cos(this.yaw), y: 0 };
       const start = { x: this.x, z: this.z, y: 0.42 };
@@ -140,6 +152,7 @@
       return true;
     }
     step(dt, bob = 75) {
+      if (this.roofs && FL.climb(this, dt)) return this.view;
       if (this.vault) {
         const v = this.vault,
           t = (v.t = Math.min(1, v.t + dt / 0.55));
@@ -178,14 +191,14 @@
       this.eye = damp(this.eye, profile.eye, 14, dt);
       const prevX = this.x,
         prevZ = this.z;
-      this.slide(dt, Math.max(profile.height, this.eye + 0.125));
+      this.slide(dt, Math.max(profile.height, this.eye + 0.125) + this.lift, this.lift + 0.001);
       const travel = Math.hypot(this.x - prevX, this.z - prevZ);
       this.stride += travel * 2.34;
       this.wave = damp(this.wave, Math.min(1, travel / (dt * 3 || 1)), 12, dt);
       this.lean = damp(this.lean, tilt, 15, dt);
       this.fovLift = damp(this.fovLift, this.sprinting ? 5 : 0, 9, dt);
       const sway = (this.wave * bob) / 100;
-      const actualY = this.eye + Math.sin(this.stride * 2) * 0.027 * sway;
+      const actualY = this.lift + this.eye + Math.sin(this.stride * 2) * 0.027 * sway;
       const desired =
         this.lean * (this.mode === 'prone' ? 0.245 : 0.42) + Math.cos(this.stride) * 0.02 * sway;
       const side = Math.sign(desired);

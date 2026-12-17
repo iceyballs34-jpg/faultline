@@ -3,7 +3,7 @@
   const xyz = (p) => p && [p.x, p.y, p.z];
   const point = (v) => v && { x: v[0], y: v[1], z: v[2] };
   const fields =
-    'x z yaw pitch eye lean wave stride ads fovLift vx vz mode sprinting hp maxHp kills armored charges plates ammo reserve reloadTime gadgetTime use kx ky kick flash bot sensors quiet guard thermal cloak boost focusTime dazzle slow'.split(
+    'x z yaw pitch eye lean wave stride ads fovLift vx vz mode sprinting hp maxHp kills armored charges plates ammo reserve reloadTime gadgetTime use kx ky kick flash bot sensors quiet guard thermal cloak boost focusTime dazzle slow slot flashes cams swapDelay lift line'.split(
       ' '
     );
   const events = new Set([
@@ -21,6 +21,11 @@
     'beep',
   ]);
   const commands = new Set([
+    'Digit1',
+    'Digit2',
+    'Switch',
+    'KeyB',
+    'KeyT',
     'Secondary',
     'KeyG',
     'KeyR',
@@ -31,7 +36,7 @@
     'Space',
     'Fire',
   ]);
-  const smooth = ['x', 'z', 'pitch', 'eye', 'lean', 'wave', 'stride', 'ads', 'fovLift'];
+  const smooth = ['lift', 'x', 'z', 'pitch', 'eye', 'lean', 'wave', 'stride', 'ads', 'fovLift'];
   // Keep dynamic references (scene objects, collision meshes, navigation and audio) out of packets.
   class OnlineRound extends FL.Match {
     constructor(layout, room, slot, emit = () => {}) {
@@ -121,6 +126,8 @@
     }
     command(code, a = this.player, scout = this.scout) {
       if (!this.guest) return super.command(code, a, scout);
+      if (code === 'KeyX' || (!a.hp && ['KeyQ', 'KeyE', 'Space'].includes(code)))
+        return super.command(code, a, scout);
       if (code === 'KeyZ') {
         this.pendingPing = this.pingPoint();
         return;
@@ -153,6 +160,8 @@
     controls() {
       const d = this.scout || (this.player.rover && this.cameraFeed) || this.player;
       return {
+        round: this.series?.n || 1,
+        next: this.nextPicks?.[this.identity],
         keys: [...d.keys],
         yaw: d.yaw,
         pitch: d.pitch,
@@ -175,9 +184,10 @@
         if (this.phase === 'prep') this.carrier = this.units.find((b) => !b.side && b.hp)?.id ?? -1;
         else {
           this.carrier = -1;
-          this.dropped = { x: a.x, z: a.z, y: 0.18 };
+          this.dropped = this.dropPack(a);
         }
       }
+      if (!this.units.some((u) => u.side === a.side && u.hp)) this.forfeit = true;
       this.notify(a.name + ' disconnected');
       this.check();
     }
@@ -253,10 +263,13 @@
         i.paused,
         i.door?.axis,
         i.door?.width,
+        i.yaw,
+        i.tilt,
       ]);
       const drones = this.scouts.map((d) => d && [d.x, d.y, d.z, d.vx, d.vy, d.vz, d.jammed, d.grounded]);
       const { phase, time, elapsed, planted, scanned, winner, reason, changes, history, ack } = this;
       return {
+        series: this.series,
         phase,
         time,
         elapsed,
@@ -343,6 +356,7 @@
         before = this.phase;
       this.lastSeq = seq;
       const f = frame;
+      if (f.series) this.series = f.series;
       this.site = this.sites[f.site];
       this.carrier = f.carrier;
       this.dropped = f.dropped;
@@ -363,7 +377,8 @@
       this.actions = this.actions.filter(([id]) => id > f.ack[this.local]);
       while (this.applied < f.changes.length) this.applyWall(f.changes[this.applied++]);
       for (let i = 0; i < f.items.length; i++) {
-        const [kind, owner, pos, door, panel, active, fuse, jammed, used, paused, axis, width] = f.items[i];
+        const [kind, owner, pos, door, panel, active, fuse, jammed, used, paused, axis, width, yaw, tilt] =
+          f.items[i];
         const item =
           this.items[i] ||
           this.place(
@@ -373,12 +388,22 @@
             this.doors[door] || (axis ? { axis, width } : null),
             this.panels[panel]
           );
-        Object.assign(item, { active, fuse, jammed, used, paused, owner: this.bySlot[owner] });
+        Object.assign(item, point(pos), {
+          active,
+          fuse,
+          jammed,
+          used,
+          paused,
+          yaw,
+          tilt,
+          owner: this.bySlot[owner],
+        });
         if (item.block) item.block.active = active;
       }
       for (const a of this.units) {
         const [values, view, task, rover] = f.units[a.id];
         const target = Object.fromEntries(fields.map((k, j) => [k, values[j]]));
+        if (a.slot !== target.slot) FL.swap(a, target.slot, true);
         target.view = { ...point(view), roll: view[3] };
         a.task = task ? { label: String(task[0]), duration: task[1] } : null;
         if (a === this.player) {
@@ -406,7 +431,14 @@
               ].includes(key)
             )
               a[key] = target[key];
-          if (!this.scout && !a.vault) this.reconcile(a, target, lag);
+          if (!this.scout && !a.vault) {
+            if (target.line) {
+              a.latched = a.keys.has('Space');
+              a.x = target.x;
+              a.z = target.z;
+              a.correction = null;
+            } else this.reconcile(a, target, lag);
+          }
         } else {
           if (first) Object.assign(a, target);
           else {
@@ -427,7 +459,7 @@
         }
         this.reconcile(d, { x, z, vx, vz }, lag);
       }
-      if (!this.player.hp) this.cameraFeed = null;
+      if (!this.player.hp && !this.cameraFeed?.fixed) this.cameraFeed = null;
       if (!this.focus.hp) this.spectate();
       for (const event of f.history) this.replay(event);
       if (this.phase === 'end') {

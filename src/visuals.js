@@ -79,8 +79,11 @@
           });
       inventory.clear();
       for (const g of actors.values()) {
+        g.userData.sidearm?.traverse((n) => n.geometry?.dispose());
         g.userData.shield.traverse((n) => n.geometry?.dispose());
         g.userData.heat.geometry.dispose();
+        g.userData.rope.geometry.dispose();
+        g.userData.rope.material.dispose();
         g.userData.heat.material.dispose();
       }
       actors.clear();
@@ -136,6 +139,22 @@
         heat.visible = false;
         g.add(heat);
         g.userData.heat = heat;
+        g.userData.rifle = g.userData.held;
+        if (a.weapons) {
+          const other = kit.pulse(a.weapons[1], false);
+          other.position.copy(g.userData.held.position);
+          other.rotation.copy(g.userData.held.rotation);
+          g.userData.torso.add(other);
+          g.userData.sidearm = other;
+          other.visible = false;
+        }
+        const rope = new T.Mesh(
+          new T.CylinderGeometry(0.014, 0.014, 1, 8),
+          new T.MeshBasicMaterial({ color: 0x242c30 })
+        );
+        rope.visible = false;
+        g.userData.rope = rope;
+        space.add(rope);
         actors.set(a, g);
         space.add(g);
         const shade = shadow.clone();
@@ -235,7 +254,33 @@
         lines.push(line);
       }
     }
-    function preview(op, t) {
+    let display = null;
+    function preview(op, t, gear = false) {
+      if (gear) {
+        const idx = [op.id, op.gun, op.scope].join('/');
+        if (display?.name !== idx) {
+          if (display) display.traverse((n) => n.geometry?.dispose());
+          studio.clear();
+          select = null;
+          display = kit.pulse(op, false);
+          display.name = idx;
+          studio.add(display);
+        }
+        lens.aspect = camera.aspect;
+        lens.updateProjectionMatrix();
+        lens.position.set(0, 0.1, op.gun >= 5 && op.gun < 9 ? 0.98 : 1.61);
+        studio.position.set(lens.aspect * lens.position.z * 0.19, 0.247, 0);
+        studio.rotation.set(0.26, -1.22 + Math.sin(t * 0.7) * 0.39, -0.18, 'YXZ');
+        renderer.clear();
+        renderer.render(stage, lens);
+        return;
+      }
+      if (display) {
+        display.traverse((n) => n.geometry?.dispose());
+        display = null;
+        studio.rotation.set(0, 0, 0);
+      }
+
       if (select?.userData.id !== op.id) {
         studio.clear();
         select = actor(op);
@@ -257,6 +302,7 @@
       renderer.clear();
       renderer.render(stage, lens);
     }
+    const scanView = FL.scanRenderer(T, renderer);
     function render(m, dt, t) {
       renderer.clear();
       if (!m) {
@@ -264,10 +310,11 @@
         return;
       }
       const focus = m.view;
+      if (m.scan && m.cameraFeed?.fixed && !focus.jammed) return scanView(m, focus, camera.aspect);
       beacon.visible = m.planted;
       if (m.planted) beacon.position.set(m.site.x - 0.45, 0.018, m.site.z + 0.38);
       drop.visible = !!m.dropped;
-      if (m.dropped) drop.position.set(m.dropped.x, 0.025, m.dropped.z);
+      if (m.dropped) drop.position.set(m.dropped.x, m.dropped.y - 0.155, m.dropped.z);
       ring.visible = !m.planted || m.site === m.sites[0];
       ringB.visible = !m.planted || m.site === m.sites[1];
       for (const [a, g] of actors) {
@@ -277,29 +324,57 @@
         u.shield.visible = !!a.guard && a.hp > 0;
         u.heat.visible = !!focus.thermal && focus.ads > 0.35 && focus.side !== a.side && a.hp > 0;
         g.rotation.y = a.yaw;
-        g.position.set(a.x, 0, a.z);
+        const hang = (u.hang = FL.damp(u.hang || 0, a.line && a.hp ? 1 : 0, 13, dt));
+        const fallen = (u.fallen = FL.damp(u.fallen || 0, a.hp ? 0 : 1, 7, dt));
+        g.position.set(a.x, a.lift + 0.24 * fallen, a.z);
+        g.rotation.x = fallen * 1.51 - hang * 0.13;
+        u.rope.visible = !!a.line && !!a.hp;
+        if (u.rope.visible) {
+          const from = new T.Vector3(a.x, a.lift + 1, a.z),
+            to = from.clone();
+          to[a.line.axis] = a.line.edge + a.line.sign * 0.16;
+          to.y = a.line.top + 0.025;
+          u.rope.position.lerpVectors(from, to, 0.5);
+          u.rope.scale.y = from.distanceTo(to);
+          u.rope.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), to.sub(from).normalize());
+        }
         const shade = propShadow.get(a);
-        shade.visible = g.visible;
-        shade.position.set(a.x, 0.024, a.z);
+        shade.visible = g.visible && !a.line && !a.fall;
+        shade.position.set(a.x, a.lift + 0.026, a.z);
         const low = FL.clamp((1.1 - a.eye) / 0.7, 0, 1);
         g.scale.y = Math.max(0.56, a.eye / 1.66);
-        if (!a.hp) g.scale.y = 0.102;
-        u.torso.rotation.x = -low * 1.29;
+        g.scale.y *= 1 - 0.16 * fallen;
+        u.torso.rotation.x = -low * 1.29 + hang * 0.25 + Math.sin(t * 2.7 + a.id) * 0.008;
         u.torso.rotation.z = a.view.roll;
         u.head.rotation.x = a.pitch + low * 1.12;
-        u.legs[0].rotation.x = walk * 0.53 - low * 1.37;
-        u.legs[1].rotation.x = -walk * 0.53 - low * 1.37;
+        u.legs[0].rotation.x = walk * 0.53 - low * 1.37 + hang * (0.71 + Math.sin(a.lift * 3) * 0.19);
+        u.legs[1].rotation.x = -walk * 0.53 - low * 1.37 + hang * (0.71 - Math.sin(a.lift * 3) * 0.19);
         u.torso.position.y = 0.88 + Math.abs(walk) * 0.045 - low * 0.445;
         u.torso.position.z = low * 0.54;
         for (const leg of u.legs) {
           leg.position.y = 0.895 - low * 0.468;
           leg.position.z = low * 0.54;
         }
-        u.held.rotation.y = a.target?.hp ? -0.33 : -0.79;
-        u.held.rotation.x = (a.reloadTime ? -0.64 : -0.06 + a.kick * 0.13) + low * 1.13;
+        if (u.sidearm) {
+          u.rifle.visible = !a.slot;
+          u.sidearm.visible = !!a.slot;
+          u.held = a.slot ? u.sidearm : u.rifle;
+        }
+        u.held.rotation.y = FL.damp(u.held.rotation.y, a.ads > 0.1 || a.target?.hp ? -0.33 : -0.79, 17, dt);
+        u.held.rotation.x = FL.damp(
+          u.held.rotation.x,
+          (a.reloadTime ? -0.64 : -0.06 + a.kick * 0.13 + a.pitch * 0.33) + low * 1.13,
+          22,
+          dt
+        );
       }
       for (const [item, g] of inventory) {
-        g.visible = item.active && !(item.kind === 'smoke' && focus.thermal);
+        if (item.kind === 'probe' || item.kind === 'flashbang') {
+          g.position.set(item.x, item.y, item.z);
+          g.rotation.x = t * 12;
+        }
+        if (item.kind === 'camera' && Number.isFinite(item.yaw)) g.rotation.y = item.yaw;
+        g.visible = item !== m.cameraFeed?.source && item.active && !(item.kind === 'smoke' && focus.thermal);
         if (g.userData.special && item.kind === 'fire') g.scale.y = 0.28 + Math.sin(t * 14) * 0.041;
       }
       for (const decal of decals) if (decal.userData.box && !decal.userData.box.active) decal.visible = false;
@@ -350,16 +425,23 @@
             sprint * 0.5 +
             Math.sin(focus.stride * 2) * 0.008 * bounce -
             Math.min(0.23, focus.use * 0.6),
-          -0.586 + 0.127 * a + k * 0.043
+          (focus.slot && focus.op.gun < 9 ? -0.505 : -0.586) + 0.127 * a + k * 0.043
         );
         view.rotation.set(
-          0.04 * v + k * 0.062 - 0.48 * r - sprint,
+          0.04 * v +
+            k * 0.062 -
+            0.48 * r -
+            sprint -
+            Math.sin((Math.PI * (focus.swapDelay || 0)) / 0.26) * 0.64,
           0.116 * v + 0.28 * r + sprint * 2.8,
           -0.043 * v - 0.79 * r + focus.lean * 0.055 * v,
           'YXZ'
         );
         glow.visible = !!focus.flash && view.visible;
-        glow.position.set(0, 0.026, -0.48).applyEuler(view.rotation).add(view.position);
+        glow.position
+          .set(0, focus.slot ? 0.074 : 0.026, focus.slot ? (focus.op.gun < 9 ? -0.145 : -0.54) : -0.48)
+          .applyEuler(view.rotation)
+          .add(view.position);
         glow.rotation.set(t * 51, t * 32, 0);
         glow.scale.set(1, 1, 1.83);
       }

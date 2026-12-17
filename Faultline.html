@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="theme-color" content="#101518">
-  <title>Faultline — Killhouse</title>
+  <title>FAULTLINE · Tactical Operations</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%23ff5823' d='M9 3h27l-4 8H6zM5 14h21l-4 8H12L6 33H0z'/%3E%3C/svg%3E">
   <style>
 @font-face {
@@ -2310,6 +2310,197 @@ dialog:has(#map:not([hidden])) {
   }
 }
 
+#mapButtons {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow-y: auto;
+  max-height: 34vh;
+  scrollbar-color: #7890a1 #12202c;
+  scrollbar-width: thin;
+  touch-action: pan-y;
+}
+#mapButtons button {
+  min-height: clamp(36px, 5.15vh, 52px);
+  padding: 0 9px;
+  letter-spacing: 0.03em;
+  font-size: clamp(15px, 1.25vw, 20px);
+  touch-action: pan-y;
+}
+#mapButtons button.selected:after {
+  content: '◆';
+  font-size: 0.55em;
+}
+#mapButtons button:hover:not(:disabled),
+#gunChoices button:hover {
+  background: #405369;
+}
+#mapButtons button:disabled {
+  cursor: default;
+}
+#locations h3 small {
+  color: #82a5b4;
+}
+#backupNote,
+#kitNote {
+  font: 13px/1.4 var(--mono);
+  margin: 8px 0 14px;
+}
+#kitGrid label,
+#gunChoices button {
+  min-height: clamp(34px, 5vh, 54px);
+}
+#kitGrid #backupKit {
+  max-width: 74%;
+}
+#briefRows div {
+  min-height: clamp(31px, 4.65vh, 54px);
+}
+#aScore,
+#dScore {
+  background: #071522df;
+  font: 24px Anton;
+  padding: 8px;
+  color: var(--a);
+}
+#dScore {
+  color: var(--d);
+}
+#hud #roundNo {
+  font: 11px var(--mono);
+  color: #aecbd8;
+}
+#hud #objective {
+  top: calc(2.8vh + clamp(20px, 2vw, 38px) + 57px);
+}
+#stash {
+  position: absolute;
+  right: 3.5vw;
+  bottom: calc(6vh + 78px);
+  font: 12px var(--mono);
+  color: #e4eff7;
+  background: #0c1824cf;
+  padding: 6px 11px;
+  white-space: pre;
+}
+#scoreTable {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 12;
+  white-space: pre;
+  background: #071420f5;
+  border-top: 3px solid #60deea;
+  padding: 3vh 3vw;
+  color: #f5f8fc;
+  font: clamp(12px, 1.3vw, 18px) / 1.7 var(--mono);
+  margin: 0;
+  box-shadow: 0 15px 65px #0008;
+}
+#history {
+  color: #9de1ef;
+  font: 14px var(--mono);
+  margin: 1.5vh auto 2vh;
+}
+#draft {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 14px var(--mono);
+  color: #a8c1d4;
+  margin: 1.4vh auto 2.6vh;
+}
+#nextRole {
+  max-width: 65vw;
+  background: #20303e;
+  border: 1px solid #ffffff40;
+  padding: 10px;
+  color: white;
+  font: 18px Barlow;
+}
+#scanBtn,
+#nextCam {
+  position: absolute;
+  right: 3%;
+  top: 31%;
+  padding: 12px;
+  background: #14242fe6;
+  border: 1px solid #ffffff35;
+}
+#nextCam {
+  top: 45%;
+}
+#summary {
+  overflow-y: auto;
+  padding: 14px;
+}
+#summary h2 {
+  font-size: min(13vw, 14vh);
+}
+#summary .eyebrow {
+  text-align: center;
+}
+@media (max-width: 760px) {
+  #mapButtons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 34dvh;
+  }
+  #kitGrid label {
+    padding: 4px 7px;
+  }
+  #kitGrid select {
+    font-size: 13px;
+  }
+  #stash {
+    font-size: 10px;
+    right: 2vw;
+    bottom: 16vh;
+  }
+  #aScore,
+  #dScore {
+    font-size: 15px;
+    padding: 3px;
+  }
+  #summary #draft {
+    flex-direction: column;
+    gap: 5px;
+  }
+  #history {
+    font-size: 10px;
+  }
+  #summary #nextRole {
+    max-width: 90vw;
+  }
+  #teams {
+    gap: 2px;
+  }
+}
+@media (pointer: coarse) {
+  #stash {
+    display: none;
+  }
+  #actions button {
+    height: clamp(29px, 6.4vh, 46px);
+  }
+}
+@media (max-height: 510px) {
+  #hud #objective {
+    top: 19vh;
+    font-size: 10px;
+  }
+  #hud #roundNo {
+    font-size: 9px;
+  }
+  #summary h2 {
+    font-size: 10vh;
+  }
+  #clockBox {
+    padding: 2px;
+  }
+  #mapButtons {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 </style>
 <!-- Third-party notices
 anton-LICENSE.txt
@@ -2662,16 +2853,16 @@ THE SOFTWARE.
   <symbol id="reload" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 0 5"/></symbol>
   <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 3v18M16 3v18"/></symbol>
 </defs></svg>
-<canvas id="world" aria-label="Killhouse 3D training floor" tabindex="-1"></canvas>
+<canvas id="world" aria-label="Glass House 3D grounds" tabindex="-1"></canvas>
 <section id="selection" data-step="0" hidden>
   <div class="prepFrame">
-    <div class="pickTitle"><button id="back" aria-label="Return to menu"><svg style="transform:rotate(180deg)"><use href="#next"/></svg></button><span>Killhouse / 5v5</span><div id="prepTeams"></div></div>
+    <div class="pickTitle"><button id="back" aria-label="Return to menu"><svg style="transform:rotate(180deg)"><use href="#next"/></svg></button><span>Faultline / Bomb</span><div id="prepTeams"></div></div>
     <div class="stepTabs"><button>Locations</button><button>Operators</button><button>Loadout</button><button>Ready</button></div>
     <div id="setupBody">
       <div class="setupLeft">
         <div id="sides"><button data-side="0">Attack</button><button data-side="1">Defend</button></div>
         <div id="locations">
-          <h3>Choose map</h3>
+          <h3>Choose map <small> / 32</small></h3>
           <div id="mapButtons"></div>
           <select id="arena" hidden><option value="0">Killhouse</option><option value="1">Cold Store</option><option value="2">Switchyard</option></select>
           <h3>Starting position</h3>
@@ -2684,6 +2875,7 @@ THE SOFTWARE.
         </div>
         <div id="kitGrid" hidden>
           <h3>Primary weapon</h3><div id="gunChoices"></div>
+          <label>Secondary<select id="backupKit"><option value="0">Standard</option></select></label><p id="backupNote"></p>
           <label>Optic<select id="opticKit"><option value="0">Reflex</option><option value="1">1.5× scope</option><option value="2">2.5× scope</option></select></label>
           <label>Utility<select id="utilityKit"><option value="0">Motion sensor</option><option value="1">Med patch</option><option value="2">Disruptor</option><option value="3">Breach kit</option></select></label>
           <select hidden id="primaryKit"><option value="0">Signature</option><option value="1">Kestrel AR</option><option value="2">Vapor SMG</option><option value="3">Quartz DMR</option><option value="4">Talon LMG</option></select>
@@ -2707,14 +2899,16 @@ THE SOFTWARE.
   <div class="eyebrow"><i></i><span id="resultTeam"></span></div>
   <h2 id="outcome"></h2><p id="why"></p>
   <div id="report"></div>
+  <div id="history"></div>
+  <label id="draft">Next operator <select id="nextRole"></select></label>
   <div class="endBtns"><button id="again">Play again</button><button id="return">Main menu</button></div>
 </section>
 <div id="hud" hidden>
   <div id="droneTint" hidden></div><div id="wound"></div>
-  <div id="teams"><div id="attackers" class="squad"></div>
-    <div id="clockBox"><div id="clock"></div><div id="phase"></div></div>
-    <div id="defenders" class="squad"></div></div>
-  <div id="dazzle"></div><div id="performance"></div><div id="objective"></div><div id="pointA" hidden><b>A</b><span></span></div><div id="pointB" hidden><b>B</b><span></span></div><div id="pingMarker" hidden>◆</div>
+  <pre id="scoreTable" hidden></pre><div id="teams"><div id="attackers" class="squad"></div>
+    <strong id="aScore"></strong><div id="clockBox"><small id="roundNo"></small><div id="clock"></div><div id="phase"></div></div>
+    <strong id="dScore"></strong><div id="defenders" class="squad"></div></div>
+  <div id="stash"></div><div id="dazzle"></div><div id="performance"></div><div id="objective"></div><div id="pointA" hidden><b>A</b><span></span></div><div id="pointB" hidden><b>B</b><span></span></div><div id="pingMarker" hidden>◆</div>
   <div id="tags"></div>
   <div id="feed"></div><div id="hitmark"></div>
   <div id="vitals"><div><strong id="health"></strong><span id="hpMax"></span></div><div id="life"><i></i></div></div>
@@ -2724,7 +2918,7 @@ THE SOFTWARE.
   <div id="interaction" hidden><span></span><div><i></i></div></div>
   <div id="observe"></div>
   <div id="scoutBar" hidden></div>
-  <div class="touch"><button id="feedExit" data-tap="Digit5" hidden>Exit view</button><button id="feedUse" data-tap="KeyG" hidden>Activate</button><button id="skip" data-tap="Enter">Skip prep</button><button id="trigger" data-hold="Fire">Fire</button>
+  <div class="touch"><button hidden data-tap="KeyX" id="scanBtn">Scan</button><button hidden data-tap="Digit6" id="nextCam">Cycle</button><button id="feedExit" data-tap="Digit5" hidden>Exit view</button><button id="feedUse" data-tap="KeyG" hidden>Activate</button><button id="skip" data-tap="Enter">Skip prep</button><button id="trigger" data-hold="Fire">Fire</button>
     <button id="aimTouch" data-tap="Aim">ADS</button><button id="jumpTouch" data-tap="Space">Jump</button></div>
   <div id="readout"><i></i><span id="area"></span><b></b><span id="stance"></span></div>
   <div id="reticle"></div>
@@ -2735,7 +2929,7 @@ THE SOFTWARE.
     <div id="stick"><div></div></div>
     <div id="actions"><button data-hold="KeyQ">Lean L</button><button data-hold="KeyE">Lean R</button>
       <button data-tap="KeyC">Crouch</button><button data-tap="ControlLeft">Prone</button>
-      <button data-hold="ShiftLeft">Sprint</button><button id="breakBtn" data-tap="KeyV">Break</button><button data-tap="KeyR">Reload</button><button data-hold="KeyF">Use</button><button data-tap="KeyG">Gadget</button><button data-tap="Secondary">Utility</button><button data-tap="Digit5">Intel</button><button data-tap="KeyZ">Ping</button><button data-tap="Space">Vault</button></div>
+      <button data-hold="ShiftLeft">Sprint</button><button id="breakBtn" data-tap="KeyV">Break</button><button data-tap="KeyR">Reload</button><button data-hold="KeyF">Use</button><button data-tap="KeyG">Gadget</button><button data-tap="Secondary">Utility</button><button data-tap="Digit5">Intel</button><button data-tap="KeyZ">Ping</button><button data-hold="Space">Vault / Rope</button><button data-tap="Switch">Switch</button><button data-tap="KeyB">Flash</button><button data-tap="KeyT">Camera</button></div>
   </div>
 </div>
 <main id="menu">
@@ -2749,8 +2943,8 @@ THE SOFTWARE.
   </header>
   <section class="intro">
     <div class="eyebrow"><i></i> Tactical operations</div>
-    <h1>Killhouse</h1>
-    <div class="meta"><svg><use href="#person"/></svg>1v1 – 5v5<b></b><svg><use href="#infinite"/></svg>Bomb site</div>
+    <h1>Faultline</h1>
+    <div class="meta"><svg><use href="#person"/></svg>1v1 – 5v5<b></b>4–9 rounds<b></b><svg><use href="#infinite"/></svg>Bomb site</div>
     <div class="deployRow">
       <button id="deploy" disabled><svg><use href="#fast"/></svg><span>Loading</span><kbd>Enter</kbd></button>
       <button id="reset" hidden title="Leave round and return to menu" aria-label="Leave round"><svg><use href="#reload"/></svg></button>
@@ -2787,7 +2981,7 @@ THE SOFTWARE.
     <div class="lineups"><div><h3>Attack</h3><div id="redTeam"></div></div><div><h3>Defend</h3><div id="blueTeam"></div></div></div>
     <div class="inlineRow"><span id="occupancy"></span><button class="socialButton" id="inviteFriends">Invite friends</button></div>
     <p id="roomHint"></p>
-    <button class="prime" id="startRoom">Start round</button>
+    <button class="prime" id="startRoom">Start match</button>
     <button class="flat" id="leaveRoom">Leave room</button>
   </section>
   <section id="social" hidden>
@@ -2807,9 +3001,10 @@ THE SOFTWARE.
     <div class="rows">
       <p>Move <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></p>
       <p>Look around <kbd>Mouse</kbd></p><p>Fire / aim down sights <span><kbd>LMB</kbd><kbd>RMB</kbd></span></p>
+      <p>Primary / secondary <span><kbd>1</kbd><kbd>2</kbd></span></p><p>Flash / toss camera <span><kbd>B</kbd><kbd>T</kbd></span></p><p>Scan room in camera <kbd>X</kbd></p><p>Scoreboard <kbd>Tab</kbd></p>
       <p>Reload <kbd>R</kbd></p><p>Operator gadget <kbd>G</kbd></p>
       <p>Plant, disable, armor or reinforce <small>hold</small><kbd>F</kbd></p>
-      <p>Vault / drone jump / spectate <kbd>Space</kbd></p>
+      <p>Vault / jump / spectate · Hold outside to rappel <kbd>Space</kbd></p>
       <p>Skip preparation <kbd>Enter</kbd></p>
       <p>Quiet walk <kbd>Alt</kbd></p>
       <p>Ping <kbd>Z</kbd></p>
@@ -6597,156 +6792,160 @@ globalThis.FL = globalThis.FL || {};
       }
       segment(cursor, end, 0, height, 'wall');
     }
+    if (arena >= 24) return FL.estatePlan(arena, { box, wall, solids, openings, blocks, markings });
     for (const s of [-1, 1]) {
       wall('x', 13.16 * s, -16.3, 16.3, 'perimeter', [], 11);
       wall('z', 16.15 * s, -13.1, 13.1, 'perimeter', [], 11);
     }
-    // Unit 01, with a high parapet and a boarded entrance.
-    wall('x', 4, -2, 0.86, 'oxide', [], 4.32);
-    wall(
-      'x',
-      4,
-      0.86,
-      7.8,
-      'stone',
-      [
-        [2.06, 1.94, 'door', 2.78],
-        [5.86, 2.4, 'window', 2.42],
-      ],
-      4.32
-    );
-    wall(
-      'z',
-      -2,
-      -3.5,
-      4,
-      'slate',
-      [
-        [-1.95, 1.9, 'open'],
-        [1.52, 2.45, 'soft'],
-      ],
-      4.32
-    );
-    wall(
-      'z',
-      7.8,
-      -3.5,
-      4,
-      'stone',
-      [
-        [-1.8, 2.1, 'soft'],
-        [1.95, 1.82, 'open'],
-      ],
-      4.32
-    );
-    wall(
-      'x',
-      -3.5,
-      -2,
-      7.8,
-      'slate',
-      [
-        [0.1, 1.8, 'open'],
-        [4.8, 2.8, 'soft'],
-      ],
-      4.32
-    );
-    wall('z', 2.95, -3.48, 0.65, 'oxide', [[-1.8, 1.65, 'crouch', 1.38]]);
-    wall('x', 0.65, 2.95, 5.85, 'stone');
-    if (arena === 1) {
-      wall('x', -5.18, -15.98, -3.45, 'stone', [
-        [-11.6, 2.3, 'open'],
-        [-6.08, 1.9, 'soft'],
-      ]);
-      wall('z', -5.35, -4.8, 4.8, 'slate', [
-        [-2, 2.1, 'open'],
-        [1.8, 2.4, 'soft'],
-      ]);
-      wall('z', -10, -4.9, 4.1, 'oxide', [
-        [-1.5, 1.9, 'door'],
-        [2, 1.77, 'open'],
-      ]);
-      wall('x', 4.9, -15.9, -5.35, 'slate', [
-        [-13.2, 2, 'open'],
-        [-8.15, 1.9, 'door'],
-      ]);
-      wall('x', -7.15, -3.5, 15.9, 'slate', [
-        [0.15, 2.52, 'open'],
-        [7.8, 2.6, 'soft'],
-        [13.3, 1.82, 'open'],
-      ]);
-      wall('z', 11.55, -6.9, 6.37, 'stone', [
-        [-3.5, 2.45, 'door'],
-        [1.3, 2.73, 'soft'],
-        [4.6, 2.09, 'open'],
-      ]);
-      wall('x', 6.37, 11.55, 15.98, 'oxide', [[13.8, 1.86, 'open']]);
-    } else if (arena === 2) {
-      wall('x', 5, -15.98, -6.4, 'oxide', [
-        [-13, 1.82, 'door'],
-        [-8, 1.91, 'open'],
-      ]);
-      wall('x', -2.5, -15.98, -6.4, 'stone', [
-        [-11.9, 2.05, 'soft'],
-        [-8.6, 1.92, 'open'],
-      ]);
-      wall('z', -6.4, -9, 4.99, 'slate', [
-        [-6.7, 1.96, 'open'],
-        [-1, 2.4, 'soft'],
-        [2.4, 1.86, 'open'],
-      ]);
-      wall('x', -9, -14, 3.7, 'slate', [
-        [-10.9, 2.2, 'door'],
-        [-4.3, 2.6, 'soft'],
-        [1.24, 2.1, 'open'],
-      ]);
-      wall('x', -5.5, 4.5, 15.98, 'stone', [
-        [8.72, 1.9, 'open'],
-        [13.75, 2.5, 'soft'],
-      ]);
-      wall('z', 10.54, -5.39, 5.85, 'oxide', [
-        [-2.85, 2.35, 'soft'],
-        [1, 1.86, 'door'],
-        [4.37, 1.84, 'open'],
-      ]);
-      wall('x', 5.85, 10.54, 15.98, 'slate', [
-        [12, 1.93, 'open'],
-        [14.73, 1.66, 'crawl', 0.75],
-      ]);
-    } else {
-      // West annex and low service cut-through.
-      wall('x', 5, -15.98, -6.4, 'slate', [
-        [-13.5, 2.3, 'soft'],
-        [-8.2, 1.84, 'open'],
-      ]);
-      wall('z', -6.4, -4, 5, 'stone', [
-        [-1.95, 1.86, 'door'],
-        [2.6, 1.9, 'crawl', 0.76],
-      ]);
-      wall('x', -4, -15.98, -6.4, 'stone', [
-        [-13.1, 1.85, 'open'],
-        [-9, 2.45, 'soft'],
-      ]);
-      wall('z', -11, -1.9, 5, 'oxide', [[1.5, 1.95, 'open']]);
-      // North loading area and maintenance route.
-      wall('x', -7, -9.8, 3.3, 'slate', [
-        [-7.2, 1.92, 'door'],
-        [-3.75, 2.45, 'soft'],
-        [1.2, 1.96, 'open'],
-      ]);
-      wall('z', 3.3, -13, -7, 'stone', [[-10, 2, 'crouch', 1.39]]);
-      wall('z', 10.8, -8.8, 2.65, 'slate', [
-        [-6.55, 2.1, 'open'],
-        [-2.85, 2.65, 'soft'],
-        [1, 1.76, 'door'],
-      ]);
-      wall('x', -8.8, 10.8, 16, 'oxide', [[13.54, 2.04, 'open']]);
-      wall('x', 6.55, 9.85, 16, 'stone', [
-        [12, 1.66, 'open'],
-        [14.6, 1.68, 'crawl', 0.74],
-      ]);
+    const venue = arena >= 3 ? FL.venuePlan(arena, wall, solids) : null;
+    if (!venue) {
+      // Unit 01, with a high parapet and a boarded entrance.
+      wall('x', 4, -2, 0.86, 'oxide', [], 4.32);
+      wall(
+        'x',
+        4,
+        0.86,
+        7.8,
+        'stone',
+        [
+          [2.06, 1.94, 'door', 2.78],
+          [5.86, 2.4, 'window', 2.42],
+        ],
+        4.32
+      );
+      wall(
+        'z',
+        -2,
+        -3.5,
+        4,
+        'slate',
+        [
+          [-1.95, 1.9, 'open'],
+          [1.52, 2.45, 'soft'],
+        ],
+        4.32
+      );
+      wall(
+        'z',
+        7.8,
+        -3.5,
+        4,
+        'stone',
+        [
+          [-1.8, 2.1, 'soft'],
+          [1.95, 1.82, 'open'],
+        ],
+        4.32
+      );
+      wall(
+        'x',
+        -3.5,
+        -2,
+        7.8,
+        'slate',
+        [
+          [0.1, 1.8, 'open'],
+          [4.8, 2.8, 'soft'],
+        ],
+        4.32
+      );
+      wall('z', 2.95, -3.48, 0.65, 'oxide', [[-1.8, 1.65, 'crouch', 1.38]]);
+      wall('x', 0.65, 2.95, 5.85, 'stone');
+      if (arena === 1) {
+        wall('x', -5.18, -15.98, -3.45, 'stone', [
+          [-11.6, 2.3, 'open'],
+          [-6.08, 1.9, 'soft'],
+        ]);
+        wall('z', -5.35, -4.8, 4.8, 'slate', [
+          [-2, 2.1, 'open'],
+          [1.8, 2.4, 'soft'],
+        ]);
+        wall('z', -10, -4.9, 4.1, 'oxide', [
+          [-1.5, 1.9, 'door'],
+          [2, 1.77, 'open'],
+        ]);
+        wall('x', 4.9, -15.9, -5.35, 'slate', [
+          [-13.2, 2, 'open'],
+          [-8.15, 1.9, 'door'],
+        ]);
+        wall('x', -7.15, -3.5, 15.9, 'slate', [
+          [0.15, 2.52, 'open'],
+          [7.8, 2.6, 'soft'],
+          [13.3, 1.82, 'open'],
+        ]);
+        wall('z', 11.55, -6.9, 6.37, 'stone', [
+          [-3.5, 2.45, 'door'],
+          [1.3, 2.73, 'soft'],
+          [4.6, 2.09, 'open'],
+        ]);
+        wall('x', 6.37, 11.55, 15.98, 'oxide', [[13.8, 1.86, 'open']]);
+      } else if (arena === 2) {
+        wall('x', 5, -15.98, -6.4, 'oxide', [
+          [-13, 1.82, 'door'],
+          [-8, 1.91, 'open'],
+        ]);
+        wall('x', -2.5, -15.98, -6.4, 'stone', [
+          [-11.9, 2.05, 'soft'],
+          [-8.6, 1.92, 'open'],
+        ]);
+        wall('z', -6.4, -9, 4.99, 'slate', [
+          [-6.7, 1.96, 'open'],
+          [-1, 2.4, 'soft'],
+          [2.4, 1.86, 'open'],
+        ]);
+        wall('x', -9, -14, 3.7, 'slate', [
+          [-10.9, 2.2, 'door'],
+          [-4.3, 2.6, 'soft'],
+          [1.24, 2.1, 'open'],
+        ]);
+        wall('x', -5.5, 4.5, 15.98, 'stone', [
+          [8.72, 1.9, 'open'],
+          [13.75, 2.5, 'soft'],
+        ]);
+        wall('z', 10.54, -5.39, 5.85, 'oxide', [
+          [-2.85, 2.35, 'soft'],
+          [1, 1.86, 'door'],
+          [4.37, 1.84, 'open'],
+        ]);
+        wall('x', 5.85, 10.54, 15.98, 'slate', [
+          [12, 1.93, 'open'],
+          [14.73, 1.66, 'crawl', 0.75],
+        ]);
+      } else {
+        // West annex and low service cut-through.
+        wall('x', 5, -15.98, -6.4, 'slate', [
+          [-13.5, 2.3, 'soft'],
+          [-8.2, 1.84, 'open'],
+        ]);
+        wall('z', -6.4, -4, 5, 'stone', [
+          [-1.95, 1.86, 'door'],
+          [2.6, 1.9, 'crawl', 0.76],
+        ]);
+        wall('x', -4, -15.98, -6.4, 'stone', [
+          [-13.1, 1.85, 'open'],
+          [-9, 2.45, 'soft'],
+        ]);
+        wall('z', -11, -1.9, 5, 'oxide', [[1.5, 1.95, 'open']]);
+        // North loading area and maintenance route.
+        wall('x', -7, -9.8, 3.3, 'slate', [
+          [-7.2, 1.92, 'door'],
+          [-3.75, 2.45, 'soft'],
+          [1.2, 1.96, 'open'],
+        ]);
+        wall('z', 3.3, -13, -7, 'stone', [[-10, 2, 'crouch', 1.39]]);
+        wall('z', 10.8, -8.8, 2.65, 'slate', [
+          [-6.55, 2.1, 'open'],
+          [-2.85, 2.65, 'soft'],
+          [1, 1.76, 'door'],
+        ]);
+        wall('x', -8.8, 10.8, 16, 'oxide', [[13.54, 2.04, 'open']]);
+        wall('x', 6.55, 9.85, 16, 'stone', [
+          [12, 1.66, 'open'],
+          [14.6, 1.68, 'crawl', 0.74],
+        ]);
+      }
     }
-    const cases = [
+    const cases = venue?.cases || [
       [-10.5, 8.6, 1.9, 0.97, 1.22, 2],
       [-13.8, 10.45, 2.3, 1.2, 1.6, 1],
       [-6.7, 7.6, 1.7, 0.84, 1.08, 1],
@@ -6770,7 +6969,7 @@ globalThis.FL = globalThis.FL || {};
       [6.41, -1.66, 1.5, 0.89, 1.34, 2],
       [4.6, 2.7, 1.2, 0.67, 1.08, 1],
     ];
-    if (arena) {
+    if (arena && !venue) {
       cases.splice(
         8,
         11,
@@ -6825,14 +7024,19 @@ globalThis.FL = globalThis.FL || {};
       [-4, 2.35, 12.87, Math.PI, 'S', 2]
     );
     if (arena) markings.splice(1, 3);
-    const siteB = [
-      { x: -8.72, z: -1.54 },
-      { x: -2.51, z: -10.42 },
-      { x: 13.21, z: -0.36 },
-    ][arena];
+    if (venue) markings.shift();
+    const siteB =
+      venue?.siteB ||
+      [
+        { x: -8.72, z: -1.54 },
+        { x: -2.51, z: -10.42 },
+        { x: 13.21, z: -0.36 },
+      ][arena];
     return {
       arena,
       siteB,
+      venue,
+      siteA: venue?.siteA,
       solids,
       openings,
       blocks,
@@ -6850,6 +7054,776 @@ globalThis.FL = globalThis.FL || {};
     return 'Unit 01';
   }
   Object.assign(FL, { createLayout, zone });
+})();
+
+</script>
+<script>
+'use strict';
+(() => {
+  // Room partitions are deterministic. Wider halls and shorter routes alternate across the catalog.
+  const places = [
+    ['Killhouse', 'Central warehouse with branching passages.'],
+    ['Cold Store', 'Cross the freezer aisles to reach the north objective.'],
+    ['Switchyard', 'Split lanes lead to the east maintenance bay.'],
+    ['Meridian', 'A brass-lined lobby with a west vault.', 0xb98336, 0x273849, 'vault', 0, 12],
+    ['Snowline', 'Pale timber dividers around a winter lodge.', 0xb15b41, 0x556a7d, 'timber', 1, 942],
+    ['Tideworks', 'Loading sheds on either side of a dry dock.', 0xeb6037, 0x126282, 'freight', 2, 326],
+    ['Observatory', 'Satellite control and midnight-blue data rooms.', 0x6974d3, 0x343052, 'data', 3, 16],
+    ['Orchard', 'Long planter beds divide a glass atrium.', 0x4b9075, 0x2c554d, 'garden', 4, 57],
+    ['Night Train', 'Red luggage bays and an open concourse.', 0xbb3846, 0x404456, 'freight', 5, 183],
+    ['Pavilion', 'Slatted tea rooms with a garden perimeter.', 0xba7759, 0x33454b, 'timber', 6, 454],
+    ['Helix', 'Clean-room cabinets in a cyan research wing.', 0x0eb2b4, 0x345164, 'data', 1, 176],
+    ['Galleria', 'A gold exhibit hall with two cross galleries.', 0xd9943e, 0x404250, 'vault', 2, 254],
+    ['Ironworks', 'A foundry with rust-colored loading bays.', 0xb94d21, 0x323a3b, 'freight', 3, 795],
+    ['Palm Court', 'A warm sandstone courtyard with split lanes.', 0xdda555, 0x437263, 'garden', 4, 202],
+    ['Sundial', 'Oak display cases in a high desert archive.', 0x995d40, 0x785b4a, 'timber', 5, 900],
+    ['Undercurrent', 'Subsea signal racks with blue access lanes.', 0x247bbc, 0x183b54, 'data', 6, 234],
+    ['Mint', 'Dark steel and bank lockers surround a vault.', 0x31ac89, 0x233839, 'vault', 0, 903],
+    ['Ember Hall', 'A copper exhibition floor with timber counters.', 0xc5532e, 0x673e36, 'timber', 2, 488],
+    ['Skylink', 'Bright hangar freight lanes with a west bypass.', 0x298fd9, 0x445469, 'freight', 3, 912],
+    ['Wintergarden', 'A climate-controlled botanical conservatory.', 0x80af46, 0x2c5549, 'garden', 5, 682],
+    ['Redshift', 'Signal hubs behind vermilion cross passages.', 0xd84448, 0x39283b, 'data', 4, 905],
+    ['North Quay', 'Lime storage cages in a port customs yard.', 0xa6b73d, 0x364855, 'freight', 1, 33],
+    ['Arcade Row', 'Indigo modular cabinets in a split-lane arcade hall.', 0x9056df, 0x373360, 'data', 6, 38],
+    ['Citrine', 'Sunlit exhibition cases around a central rotunda.', 0xf0a725, 0x504637, 'vault', 0, 1701],
+  ];
+  function plan(arena, wall, solids) {
+    const [name, note, color, dark, style, pattern, seed] = places[arena];
+    let r = seed * 8363 + 23;
+    const rand = () => (r = (Math.imul(r, 1664525) + 1013904223) >>> 0) / 4294967296;
+    const pick = (a) => a[Math.floor(rand() * a.length)];
+    const xL = -5.3 - rand() * 2.5,
+      xR = 7.15 + rand() * 2.8,
+      zN = -4.2 - rand() * 2.25,
+      zS = 4 + rand() * 1.45;
+    const xs = [-16, xL, xR, 16],
+      zs = [-13, zN, zS, 13];
+    const siteA = { x: pick([-2.75, 1.45, 3.95]), z: pick([0.35, -0.48, 1.05]) };
+    const siteB = pick([
+      { x: -11.8, z: 0.6 },
+      { x: -9.65, z: -9.28 },
+      { x: 1.5, z: -9.75 },
+      { x: 12.4, z: -9.6 },
+      { x: 12.9, z: 0 },
+    ]);
+    const keep = [
+      [-0.86, 2.32],
+      [2.2, -2],
+      [5.75, 2.32],
+      [0.39, -0.69],
+      [4.85, -1.61],
+      [-3.8, 10.8],
+      [1.95, 11.52],
+      [-8.1, 11.5],
+      [8.5, 11.62],
+      [12, 8.55],
+      [siteA.x, siteA.z],
+      [siteB.x, siteB.z],
+    ];
+    function divider(axis, line, a, b, feature) {
+      const len = b - a,
+        center = (a + b) / 2,
+        dir = rand() < 0.5 ? 1 : -1;
+      const gaps =
+        len < 6.6
+          ? [[center, 2.15, 'open']]
+          : [
+              [center + dir * len * 0.23, 2.18, 'open'],
+              [center - dir * len * 0.23, 2.04, feature],
+            ];
+      if (len > 11) gaps.push([center, 1.72, pick(['door', 'window', 'open', 'soft'])]);
+      wall(
+        axis,
+        line,
+        a,
+        b,
+        pick(['stone', 'slate', 'oxide']),
+        gaps.sort((a, b) => a[0] - b[0]),
+        3.97
+      );
+    }
+    const omit = [
+      [1, 9],
+      [3, 8],
+      [6, 11],
+      [0, 5],
+      [2, 4],
+      [7, 10],
+      [0, 11],
+    ][pattern];
+    for (let k = 0; k < 12; k++) {
+      if (omit.includes(k)) continue;
+      const vert = k >= 6,
+        i = k % 3,
+        j = Math.floor((k % 6) / 3) + 1,
+        arr = vert ? zs : xs;
+      const kind = pick(['soft', 'soft', 'window', 'door', 'crawl', 'crouch']);
+      divider(vert ? 'z' : 'x', vert ? xs[j] : zs[j], arr[i], arr[i + 1], kind);
+    }
+    // Interior corners protect the site approaches while leaving clear staging areas.
+    if (pattern % 2 === 0) wall('z', -3.9, zN, 1.98, 'oxide', [[-1.55, 1.95, 'open']]);
+    else
+      wall('x', -0.14, -2.1, 5.66, 'oxide', [
+        [0.23, 1.9, 'open'],
+        [3.61, 2.1, 'soft'],
+      ]);
+    if (pattern === 1 || pattern === 4 || pattern === 6)
+      wall('z', -3.5, -13, zN, 'slate', [[(zN - 13) / 2, 2.23, 'open']]);
+    if (pattern === 0 || pattern === 3 || pattern === 5)
+      wall('x', 7.08, -5.5, 6.8, 'stone', [
+        [-3.4, 2.2, 'open'],
+        [0.5, 2.2, 'soft'],
+        [4.5, 1.9, 'door'],
+      ]);
+    // Reserve space at all doors, spawns, sites and movement lanes.
+    const cases = [];
+    for (let n = 0; n < 300 && cases.length < 23; n++) {
+      const x = rand() * 28.6 - 14.3,
+        z = rand() * 21.5 - 10.75;
+      let w = 1.28 + rand() * 0.9,
+        d = 1.04 + rand() * 0.33;
+      if (rand() < 0.45) [w, d] = [d, w];
+      if (keep.some(([a, b]) => Math.abs(a - x) < w / 2 + 1.44 && Math.abs(b - z) < d / 2 + 1.44)) continue;
+      if (
+        solids.some(
+          (b) => Math.abs(b.x - x) < (b.w + w) / 2 + 1.08 && Math.abs(b.z - z) < (b.d + d) / 2 + 1.08
+        )
+      )
+        continue;
+      if (
+        cases.some(
+          ([a, b, c, , e]) => Math.abs(a - x) < (w + c) / 2 + 1.21 && Math.abs(b - z) < (d + e) / 2 + 1.21
+        )
+      )
+        continue;
+      cases.push([x, z, w, pick([0.91, 1.27, 1.86]), d, 1]);
+    }
+    return { name, color, dark, style, cases, siteA, siteB };
+  }
+  function props(batch, b, v) {
+    const { box, cylinder } = batch,
+      { x, z, w, h, d } = b;
+    const { color, dark, style } = v;
+    const add = (paint, y, dx, dy, dz, offset = 0) => box('steel', paint, x, y, z + offset, dx, dy, dz);
+    add(dark, h * 0.47, w * 0.96, h * 0.94, d * 0.96);
+    add(color, h - 0.05, w, 0.1, d);
+    if (style === 'timber' || style === 'freight') {
+      for (let k = 0; k < 8; k++) {
+        const f = (k - 3.5) * w * 0.117;
+        box(
+          style === 'timber' ? 'wood' : 'steel',
+          k % 3 ? color : dark,
+          x + f,
+          h * 0.51,
+          z,
+          w * 0.093,
+          h * 0.81,
+          d
+        );
+      }
+    } else if (style === 'garden') {
+      add(0x978772, h * 0.79, w, 0.22, d);
+      for (let k = 0; k < 9; k++)
+        cylinder(
+          'flat',
+          k % 2 ? 0x467256 : 0x74a754,
+          x + Math.sin(k * 15) * w * 0.31,
+          h + 0.08,
+          z + Math.cos(k * 12) * d * 0.25,
+          0.22,
+          0.32,
+          0.24,
+          k,
+          0.4 * Math.sin(k)
+        );
+    } else
+      for (const dir of [-1, 1]) {
+        const n = Math.floor(h * 4);
+        for (let k = 0; k < n; k++) {
+          const y = 0.14 + k * 0.23;
+          add(style === 'vault' ? 0x928569 : 0x141e29, y, w * 0.91, 0.195, 0.06, dir * d * 0.484);
+          box(
+            style === 'vault' ? 'steel' : 'light',
+            style === 'vault' ? 0xffd899 : k % 2 ? color : 0x9affda,
+            x + 0.21 * w,
+            y,
+            z + dir * (d * 0.484 + 0.037),
+            0.18,
+            0.036,
+            0.024
+          );
+          if (style === 'vault')
+            cylinder('steel', 0x282c33, x - 0.23 * w, y, z + dir * d * 0.5, 0.09, 0.1, 0.09, 0, Math.PI / 2);
+        }
+      }
+    add(0x242b31, 0.072, w, 0.14, d);
+  }
+  Object.assign(FL, { venues: places, venuePlan: plan, venueProp: props });
+})();
+
+</script>
+<script>
+'use strict';
+(() => {
+  // Footprints, annex anchor, skylight, cladding, tree canopy, sky and grass.
+  const homes = [
+    [
+      'Glass House',
+      'Garden villa with a west garage and a skylight over the front lounge.',
+      11,
+      7,
+      -20,
+      -4,
+      -6,
+      3.7,
+      0xc27646,
+      0x396349,
+      0x9fcde9,
+      0x66875c,
+    ],
+    [
+      'North Pines',
+      'Timber lodge with a detached workshop and a rear roof entry.',
+      12.8,
+      8,
+      20,
+      -5,
+      7,
+      -4.8,
+      0x925036,
+      0x2e514c,
+      0xc0d2dc,
+      0x708472,
+    ],
+    [
+      'Sun Court',
+      'Warm stone courtyard, terraced gardens and a guest house.',
+      10,
+      8.7,
+      -19,
+      5,
+      6,
+      4.8,
+      0xb55632,
+      0x678444,
+      0xffdac0,
+      0xb3a06a,
+    ],
+    [
+      'Slate Ridge',
+      'Wide slate residence with a carport facing the front lawn.',
+      13.4,
+      6.8,
+      21,
+      4,
+      -7,
+      -3.9,
+      0x476778,
+      0x345568,
+      0xadcce5,
+      0x839781,
+    ],
+    [
+      'Rain Garden',
+      'Tea house, bamboo screens and a dark green roof court.',
+      10.7,
+      7.75,
+      19,
+      -6,
+      -6,
+      -4.6,
+      0x548b80,
+      0x264832,
+      0x94b0bb,
+      0x4d7358,
+    ],
+    [
+      'Driftwood',
+      'Whitewashed retreat with a long approach through parked trucks.',
+      12.1,
+      9,
+      -21,
+      -3,
+      7.3,
+      5,
+      0x2f879b,
+      0x658869,
+      0x8ccde3,
+      0xbaa77a,
+    ],
+    [
+      'Amber Hills',
+      'Sunset guest lodge with an offset garage and split hedgerows.',
+      13,
+      8.2,
+      -21,
+      4,
+      7.2,
+      -4.3,
+      0xa34233,
+      0x904b2c,
+      0xf4bd91,
+      0xa58255,
+    ],
+    [
+      'Frostline',
+      'Snow on the grounds of a mountain retreat and remote gatehouse.',
+      11.3,
+      7.4,
+      20,
+      3,
+      -6,
+      3.9,
+      0x477094,
+      0x375866,
+      0xc0dced,
+      0xdde4ea,
+    ],
+  ];
+  FL.venues.push(...homes.map(([n, d]) => [n, d + '  •  56 × 44 m  /  Rappel']));
+  const entries = [
+    [-3.8, 18, -0.37],
+    [1.95, 18, 0],
+    [-12, 17, -0.52],
+    [8.5, 18, 0.45],
+    [15, 16, 0.65],
+    [-0.86, 2.32, 1.11],
+    [2.2, -2, Math.PI],
+    [5.75, 2.32, -1.3],
+    [0.39, -0.69, 1.52],
+    [4.85, -1.61, 0.1],
+  ];
+  function estatePlan(arena, { box, wall, solids, openings, blocks, markings }) {
+    const i = arena - 24,
+      [title, , w, d, gx, gz, hx, hz, color, green, sky, grass] = homes[i],
+      roofs = [];
+    solids.outdoor = true;
+    const yard = (x, z, a, h, b, kind, y = 0) => box(x, y + h / 2, z, a, h, b, 'yard', kind);
+    for (const s of [-1, 1]) {
+      wall('x', 22.14 * s, -28.3, 28.3, 'perimeter', [], 2.72);
+      wall('z', 28.14 * s, -22.1, 22.1, 'perimeter', [], 2.72);
+    }
+    function house(x, z, u, v, H, main) {
+      const top = H + 0.2,
+        x0 = x - u,
+        x1 = x + u,
+        z0 = z - v,
+        z1 = z + v;
+      roofs.push({ x0, x1, z0, z1, top });
+      const door = i % 3 === 1 ? -1 : 1.7;
+      wall(
+        'x',
+        z1,
+        x0,
+        x1,
+        'stone',
+        main
+          ? [
+              [-w * 0.63, 2.7, 'window'],
+              [door, 2.2, 'door'],
+              [w * 0.67, 2.5, 'window'],
+            ]
+          : [[gx, 4.3, 'door']],
+        H
+      );
+      wall(
+        'x',
+        z0,
+        x0,
+        x1,
+        'slate',
+        main
+          ? [
+              [-w * 0.65, 2.2, i % 2 ? 'open' : 'soft'],
+              [0, 2.4, i % 2 ? 'window' : 'open'],
+              [w * 0.67, 2.6, 'soft'],
+            ]
+          : [[gx, 2.1, 'window']],
+        H
+      );
+      for (const s of [-1, 1]) {
+        wall(
+          'z',
+          x + s * u,
+          z0,
+          z1,
+          s === 1 ? 'stone' : 'oxide',
+          main
+            ? [
+                [-d * 0.58, 2.3, s < 0 ? 'door' : 'window'],
+                [0, 1.85, s < 0 ? 'open' : 'soft'],
+                [d * 0.57, 2.15, s > 0 ? 'open' : 'window'],
+              ]
+            : [[z, 1.85, s * gx < 0 ? 'open' : 'soft']],
+          H
+        );
+      }
+      const slab = (a, b, c, e) => box((a + b) / 2, H + 0.1, (c + e) / 2, b - a, 0.2, e - c, 'roof', 'roof');
+      if (main) {
+        slab(x0, hx - 1.38, z0, z1);
+        slab(hx + 1.38, x1, z0, z1);
+        slab(hx - 1.38, hx + 1.38, z0, hz - 1.21);
+        slab(hx - 1.38, hx + 1.38, hz + 1.21, z1);
+      } else slab(x0, x1, z0, z1);
+    }
+    house(0, 0, w, d, 4, true);
+    house(gx, gz, 3.6, 4.2, 3.22, false);
+    // Offset cross passages give every footprint two unbarricaded ground routes.
+    const left = -3.25 - (i % 3) * 0.31,
+      right = 3.48 + (i % 2) * 0.22;
+    for (const [k, line] of [
+      [0, left],
+      [1, right],
+    ]) {
+      const offset = (((i + k) % 3) - 1) * 0.48;
+      wall(
+        'z',
+        line,
+        -d,
+        d,
+        k ? 'slate' : 'stone',
+        [
+          [-d * 0.62, 2.28, (i + k) % 2 ? 'open' : 'soft'],
+          [offset, 2.15, 'open'],
+          [d * 0.61, 2.15, (i + k) % 2 ? 'soft' : 'open'],
+        ],
+        4
+      );
+    }
+    for (const s of [-1, 1]) {
+      const x0 = s < 0 ? -w : right,
+        x1 = s < 0 ? left : w;
+      const split = i % 4 === 1 || i === 6 ? 3.45 : 0;
+      wall('x', split, x0, x1, 'stone', [[(x0 + x1) * 0.5 + (i % 2 ? 0.7 : -0.7), 2.18, 'open']], 4);
+    }
+    const bx = (i & 1 ? 1 : -1) * (w * 0.67);
+    const siteA = { x: 1.45, z: -0.68 },
+      siteB = { x: bx, z: -d * 0.48 };
+    yard(-1.56, -3.95, 2.2, 1.02, 1.04, 'island');
+    yard(i % 2 ? 1.8 : -1.9, d - 1.9, 1.85, 0.88, 0.98, 'sofa');
+    yard(-Math.sign(hx) * w * 0.73, d - 1.75, 2.55, 0.91, 0.96, 'sofa');
+    yard(gx - 1.8, gz - 2, 2.2, 1, 0.78, 'island');
+    for (const s of [-1, 1]) {
+      yard(s * (w - 2.6), d + 3.15, 4.4, 1.4, 0.88, 'hedge');
+      yard(s * 6.4, -d - 3.6, 5.4, 1.62, 1.04, 'hedge');
+      yard(s * (w - 2.9), -d + 1.85, 1.72, 0.92, 1.16, 'ac', 4.2);
+      yard(s * 24.85, 15, 1.25, 5, 1.25, 'tree');
+      yard(s * 24.15, -16, 1.35, 5, 1.35, 'tree');
+    }
+    yard(gx, 14.2, 2.2, 1.86, 4.7, 'truck');
+    yard(-gx, -4 + (i % 4) * 3, 2.2, 1.86, 4.7, 'truck');
+    yard(-gx, -12, 5, 1.22, 0.98, 'hedge');
+    if (i % 2) yard(2, 12.45, 4, 1.21, 0.8, 'hedge');
+    else yard(-1, -16.5, 2.2, 1.86, 4.7, 'truck');
+    const cameras = [
+      [w - 1.1, d - 1, 1],
+      [-w + 1.1, -d + 1, -2.26],
+      [2.76, -d + 0.7, 2.7],
+      [gx + 2.9, gz + 3, 1.1],
+    ];
+    return {
+      estate: true,
+      arena,
+      title,
+      w,
+      d,
+      gx,
+      gz,
+      hx,
+      hz,
+      color,
+      green,
+      sky,
+      grass,
+      roofs,
+      cameras,
+      siteA,
+      siteB,
+      solids,
+      openings,
+      blocks,
+      markings,
+      entries,
+      spawn: { x: -3.8, z: 18, yaw: -0.37, pitch: -0.032 },
+    };
+  }
+
+  function buildGround({ box, cylinder, face }, art, m, scene, T) {
+    const { w, d, gx, gz, hx, hz, color, green, sky, grass, arena } = m;
+    scene.background = new T.Color(sky);
+    scene.fog = new T.FogExp2(sky, 0.0135);
+    const rand = FL.randomSequence(8912 + arena),
+      rim = 0x27353d,
+      snow = arena === 31;
+    const stone = (x, z, a, b, c, y = 0) => box('slab', c, x, y - 0.06, z, a, 0.12, b);
+    stone(0, 0, 138, 138, grass);
+    stone(gx, (gz + 22) * 0.5, 6, 22 - gz, 0x727a7d, 0.006);
+    for (let i = 0; i < 10; i++)
+      stone(1.3, d + (i + 0.5) * ((22 - d) / 10), 3.33, (22 - d) / 10 - 0.08, 0xbabaa9, 0.008);
+    for (const r of m.roofs) {
+      const { x0, x1, z0, z1, top } = r,
+        x = (x0 + x1) / 2,
+        z = (z0 + z1) / 2,
+        a = x1 - x0,
+        b = z1 - z0;
+      stone(x, z, a, b, 0xb0a69b, 0.015);
+      for (const s of [-1, 1]) {
+        const u = x + (s * a) / 2,
+          v = z + (s * b) / 2;
+        box('steel', rim, x, top - 0.17, v, a + 0.58, 0.28, 0.56);
+        box('steel', rim, u, top - 0.17, z, 0.56, 0.28, b + 0.58);
+        box('light', 0xffc989, x, top - 0.29, v + s * 0.29, a - 0.28, 0.035, 0.026);
+        box('light', 0xffc989, u + s * 0.29, top - 0.29, z, 0.026, 0.035, b - 0.28);
+        for (const t of [-1, 1]) {
+          box('wood', color, u, top * 0.46, z + (t * b) / 2, 0.34, top * 0.92, 0.36);
+          for (let j = 0; j < 5; j++)
+            box(
+              'wood',
+              color,
+              u - s * (0.28 + j * 0.135),
+              top * 0.46,
+              z + t * (b / 2 + 0.16),
+              0.082,
+              top * 0.92,
+              0.13
+            );
+          box('steel', rim, u - s * 1.13, 2.31, z + t * (b / 2 + 0.2), 0.25, 0.73, 0.17);
+          box('light', 0xffdda3, u - s * 1.13, 2.31, z + t * (b / 2 + 0.295), 0.12, 0.52, 0.03);
+        }
+      }
+      for (let p = x0 + 2; p < x1; p += 4) {
+        box('light', 0xffefd3, p, top - 0.245, z, 1.55, 0.052, 0.26);
+        for (let q = z0 + 2; q < z1 - 1; q += 4) box('light', 0xffefd3, p, top - 0.245, q, 0.25, 0.052, 0.25);
+      }
+    }
+    for (const s of [-1, 1]) {
+      box('steel', 0xfdad25, hx + s * 1.41, 4.215, hz, 0.07, 0.04, 2.52);
+      box('steel', 0xfdad25, hx, 4.215, hz + s * 1.25, 2.89, 0.04, 0.07);
+    }
+    for (const [k, site] of [
+      ['A', m.siteA],
+      ['B', m.siteB],
+    ]) {
+      for (const s of [-1, 1]) {
+        box('flat', 0xffbc42, site.x + 1.52 * s, 0.021, site.z, 0.055, 0.012, 3.04);
+        box('flat', 0xffbc42, site.x, 0.021, site.z + 1.52 * s, 3.04, 0.012, 0.055);
+        face(art.plate(k), 0xffc872, site.x, 3.13, site.z + 0.055 * s, 1.25, 0.94, s < 0 ? Math.PI : 0);
+      }
+      box('steel', rim, site.x, 3.13, site.z, 1.28, 1, 0.099);
+      cylinder('steel', rim, site.x, 3.8, site.z, 0.05, 0.4, 0.05);
+    }
+    face(art.plate(m.title.toUpperCase()), 0xf9e6ce, 0, 3.31, d + 0.152, 4, 0.56);
+    // Variable-height treeline and distant angled peaks beyond the playable fence.
+    function pine(x, z, h) {
+      cylinder('wood', 0x724739, x, h * 0.27, z, h * 0.067, h * 0.54, h * 0.067);
+      for (let j = 0; j < 4; j++) {
+        const b = h * (0.49 - j * 0.086);
+        cylinder(
+          'flat',
+          j === 3 && snow ? 0xe0e7f2 : green,
+          x,
+          h * (0.46 + j * 0.145),
+          z,
+          b,
+          h * 0.226,
+          b,
+          0.73 * j
+        );
+        if (!FL.fast)
+          cylinder(
+            'flat',
+            j === 3 && snow ? 0xe0e7f2 : green,
+            x,
+            h * (0.52 + j * 0.145),
+            z,
+            b * 0.81,
+            h * 0.212,
+            b * 0.81,
+            0.51 * j
+          );
+      }
+    }
+    for (let j = 0; j < 56; j++) {
+      const turn = (j * 2 * Math.PI) / 56,
+        cos = Math.cos(turn),
+        sin = Math.sin(turn);
+      const r = Math.min(30 / Math.abs(cos), 24 / Math.abs(sin)) + rand() * 4;
+      pine(r * cos, r * sin, 4 + rand() * 8);
+      if (j % 2 === 0)
+        box(
+          'flat',
+          snow ? 0xd0d7dd : 0x74878a,
+          52 * cos,
+          1,
+          52 * sin,
+          17,
+          8 + rand() * 14,
+          18,
+          turn,
+          0.15,
+          rand() * 0.58 - 0.25
+        );
+    }
+    for (const p of m.solids) {
+      const { x, y, z, w: a, h, d: b, kind, style } = p;
+      if (kind === 'roof') {
+        box('slab', snow ? 0xe0e5e7 : 0x848a8d, x, y, z, a, h, b);
+        continue;
+      }
+      if (kind !== 'yard') continue;
+      const part = (c, u, v, t, width, height, depth, mat = 'steel') =>
+        box(mat, c, x + u, p.y0 + v, z + t, width, height, depth);
+      if (style === 'tree') {
+        pine(x, z, h);
+        continue;
+      }
+      if (style === 'hedge') {
+        part(0x8a7151, 0, 0.25, 0, a, 0.5, b, 'wood');
+        part(green, 0, h * 0.58, 0, a, h * 0.68, b, 'flat');
+        for (let i = 0; i < 8; i++)
+          cylinder(
+            'flat',
+            snow ? 0xdde5e8 : green,
+            x + ((i - 3.5) * a) / 8,
+            h * 0.89,
+            z,
+            a / 6,
+            0.22 + rand() * 0.23,
+            b * (0.65 + 0.38 * rand()),
+            rand() * 0.36
+          );
+      } else if (style === 'truck') {
+        part(rim, 0, 0.51, 0, 2.14, 0.34, 4.66);
+        part(color, 0, 0.91, 0, 2.2, 0.58, 4.58);
+        part(0x263a49, 0, 1.49, -0.31, 1.97, 0.6, 2.59);
+        part(color, 0, 1.8, -0.31, 2.02, 0.14, 2.7);
+        for (const s of [-1, 1]) {
+          for (const t of [-1, 1]) {
+            cylinder('flat', 0x171c23, x + s, 0.43, z + t * 1.48, 0.86, 0.34, 0.86, 0, 0, Math.PI / 2);
+            cylinder(
+              'steel',
+              0x8b9294,
+              x + s * 1.18,
+              0.43,
+              z + t * 1.48,
+              0.49,
+              0.04,
+              0.49,
+              0,
+              0,
+              Math.PI / 2
+            );
+            part(color, s * 0.99, 1.48, t * 1.245 - 0.31, 0.09, 0.64, 0.14);
+          }
+          part(rim, s * 1.02, 1.49, -0.27, 0.12, 0.59, 0.105);
+          part(0xfff6bf, s * 0.77, 0.98, 2.31, 0.52, 0.18, 0.06, 'light');
+          part(0xf44b27, s * 0.77, 0.93, -2.305, 0.47, 0.23, 0.065, 'light');
+          part(rim, s * 0.7, 1.95, -0.27, 0.09, 0.11, 2.64);
+        }
+        for (let j = 0; j < 5; j++) part(rim, 0, 0.8 + j * 0.065, 2.3, 0.87, 0.04, 0.04);
+      } else if (style === 'sofa') {
+        part(rim, 0, 0.21, 0, a, 0.4, b, 'wood');
+        for (let j = -1; j <= 1; j++)
+          part(color, (j * a) / 3, 0.45, -0.04, a / 3 - 0.023, 0.24, b - 0.14, 'flat');
+        part(color, 0, 0.68, 0.34, a, 0.5, 0.23, 'flat');
+        for (const s of [-1, 1]) part(0xe5c998, s * a * 0.39, 0.68, 0.12, 0.28, 0.29, 0.24, 'flat');
+      } else if (style === 'ac') {
+        part(0x7a858c, 0, h * 0.5, 0, a, h, b);
+        for (let j = 0; j < 9; j++) part(rim, 0, 0.11 + j * 0.086, b / 2, a * 0.87, 0.047, 0.032);
+        for (const s of [-1, 1]) {
+          cylinder('steel', rim, x + s * 0.4, p.y1, z, 0.66, 0.04, 0.66);
+          for (let j = 0; j < 7; j++) part(0x929ea8, s * 0.4, h + 0.025, (j - 3) * 0.077, 0.58, 0.023, 0.028);
+        }
+      } else {
+        part(color, 0, h * 0.49, 0, a * 0.96, h * 0.98, b * 0.93, 'wood');
+        part(0xe1d6c1, 0, h, 0, a, 0.095, b);
+        for (const s of [-1, 1])
+          for (let j = 0; j < 3; j++) part(rim, s * 0.43, 0.27 + j * 0.265, b * 0.47, 0.35, 0.043, 0.043);
+      }
+    }
+  }
+
+  function edgeFor(a) {
+    if (!a.roofs || a.side || a.vault || a.use || a.mode === 'prone' || a.fall) return null;
+    let best = null,
+      score = Infinity;
+    for (const r of a.roofs)
+      for (const axis of ['x', 'z'])
+        for (const sign of [-1, 1]) {
+          const lateral = axis === 'x' ? 'z' : 'x',
+            edge = r[axis + (sign < 0 ? '0' : '1')],
+            offset = sign * (a[axis] - edge);
+          const min = r[lateral + '0'] + 0.54,
+            max = r[lateral + '1'] - 0.54;
+          if (a[lateral] < min || a[lateral] > max) continue;
+          if (
+            a.lift === 0
+              ? offset < 0.3 || offset > 1.6
+              : Math.abs(a.lift - r.top) > 0.05 || offset < -1.2 || offset > 0.2
+          )
+            continue;
+          if (Math.abs(offset) < score) {
+            score = Math.abs(offset);
+            best = { axis, lateral, edge, min, max, sign, top: r.top };
+          }
+        }
+    return best;
+  }
+  function climb(a, dt) {
+    const key = (k) => Number(a.keys.has(k)),
+      space = key('Space');
+    if (!space) {
+      a.hold = 0;
+      a.latched = false;
+    }
+    if (a.line && space && !a.latched) {
+      a.line = null;
+      a.latched = true;
+    }
+    if (!a.line && space && !a.latched) {
+      const near = edgeFor(a);
+      a.hold = near ? a.hold + dt : 0;
+      if (a.hold >= 0.34) {
+        a.line = near;
+        a.latched = true;
+        a.mode = 'stand';
+        a.eye = 1.66;
+        a.wave = a.vx = a.vz = a.lean = 0;
+        a.lift = Math.max(0.12, a.lift - 0.13);
+        a.sprinting = false;
+      }
+    }
+    if (a.line) {
+      const { axis, lateral, edge, min, max, sign, top } = a.line;
+      const vertical = key('KeyW') - key('KeyS') + a.stickZ,
+        side = key('KeyD') - key('KeyA') + a.stickX;
+      const step = (key('ShiftLeft') || key('ShiftRight') ? 4.95 : 2.52) * dt;
+      a[axis] = edge + sign * 0.72;
+      a[lateral] = FL.clamp(a[lateral] + (axis === 'x' ? -1 : 1) * sign * side * step, min, max);
+      a.lift = FL.clamp(a.lift + vertical * step, 0, top);
+      if (a.lift === top || !a.lift) {
+        if (a.lift === top) a[axis] = edge - sign * 0.67;
+        a.line = null;
+        a.latched = !!space;
+      }
+      a.view = { x: a.x, z: a.z, y: a.lift + 1.66, roll: side * -0.085 + 0.035 * Math.sin(4 * a.lift) };
+      return true;
+    }
+    if (a.lift > 0) {
+      let base = 0;
+      for (const b of a.solids) {
+        if (!b.active || b.y1 > a.lift + 0.001 || b.y1 <= base) continue;
+        const dx = a.x - FL.clamp(a.x, b.x0, b.x1),
+          dz = a.z - FL.clamp(a.z, b.z0, b.z1);
+        if (dx * dx + dz * dz < a.r * a.r) base = b.y1;
+      }
+      a.fall += 15 * dt;
+      a.lift = Math.max(base, a.lift - a.fall * dt);
+      if (a.lift === base) a.fall = 0;
+    }
+    return false;
+  }
+  Object.assign(FL, { estatePlan, buildGround, edgeFor, climb });
 })();
 
 </script>
@@ -6905,6 +7879,7 @@ globalThis.FL = globalThis.FL || {};
     constructor(layout) {
       this.solids = layout.solids;
       this.spawn = layout.spawn;
+      this.roofs = layout.roofs;
       this.keys = new Set();
       this.reset();
     }
@@ -6917,15 +7892,25 @@ globalThis.FL = globalThis.FL || {};
       this.release();
       Object.assign(this, this.spawn);
       this.r = 0.31;
+      this.lift = this.fall = this.hold = 0;
+      this.latched = false;
+      this.line = null;
       this.mode = 'stand';
       this.eye = profiles.stand.eye;
       this.lean = this.wave = this.stride = this.fovLift = 0;
       this.view = { x: this.x, y: this.eye, z: this.z, roll: 0 };
     }
     canStand(height) {
-      return !this.solids.some((b) => b.active && b.y0 < height && overlap(b, this.x, this.z, this.r));
+      return !this.solids.some(
+        (b) =>
+          b.active &&
+          b.y0 < height + this.lift &&
+          b.y1 > this.lift + 0.001 &&
+          overlap(b, this.x, this.z, this.r)
+      );
     }
     toggle(next) {
+      if (this.line) return false;
       const target = this.mode === next ? 'stand' : next;
       if (!this.canStand(profiles[target].height)) return false;
       this.mode = target;
@@ -6969,6 +7954,7 @@ globalThis.FL = globalThis.FL || {};
       }
     }
     tryVault() {
+      if (this.line || this.lift) return false;
       if (this.vault || this.mode === 'prone' || this.use || this.stun) return false;
       const d = { x: -Math.sin(this.yaw), z: -Math.cos(this.yaw), y: 0 };
       const start = { x: this.x, z: this.z, y: 0.42 };
@@ -6996,6 +7982,7 @@ globalThis.FL = globalThis.FL || {};
       return true;
     }
     step(dt, bob = 75) {
+      if (this.roofs && FL.climb(this, dt)) return this.view;
       if (this.vault) {
         const v = this.vault,
           t = (v.t = Math.min(1, v.t + dt / 0.55));
@@ -7034,14 +8021,14 @@ globalThis.FL = globalThis.FL || {};
       this.eye = damp(this.eye, profile.eye, 14, dt);
       const prevX = this.x,
         prevZ = this.z;
-      this.slide(dt, Math.max(profile.height, this.eye + 0.125));
+      this.slide(dt, Math.max(profile.height, this.eye + 0.125) + this.lift, this.lift + 0.001);
       const travel = Math.hypot(this.x - prevX, this.z - prevZ);
       this.stride += travel * 2.34;
       this.wave = damp(this.wave, Math.min(1, travel / (dt * 3 || 1)), 12, dt);
       this.lean = damp(this.lean, tilt, 15, dt);
       this.fovLift = damp(this.fovLift, this.sprinting ? 5 : 0, 9, dt);
       const sway = (this.wave * bob) / 100;
-      const actualY = this.eye + Math.sin(this.stride * 2) * 0.027 * sway;
+      const actualY = this.lift + this.eye + Math.sin(this.stride * 2) * 0.027 * sway;
       const desired =
         this.lean * (this.mode === 'prone' ? 0.245 : 0.42) + Math.cos(this.stride) * 0.02 * sway;
       const side = Math.sign(desired);
@@ -7350,7 +8337,23 @@ globalThis.FL = globalThis.FL || {};
     const buckets = new Map(),
       cube = new T.BoxGeometry(),
       quad = new T.PlaneGeometry(),
-      tube = new T.CylinderGeometry(0.5, 0.5, 1, FL.fast ? 6 : 10);
+      tube = new T.CylinderGeometry(0.5, 0.5, 1, FL.fast ? 10 : 18);
+    let rounded;
+    // Duplicate face vertices meet at the same rounded edge with matching normals.
+    function bevel() {
+      if (rounded) return rounded;
+      rounded = new T.BoxGeometry(1, 1, 1, 3, 3, 3);
+      const { position: p, normal: n } = rounded.attributes;
+      for (let i = 0; i < p.count; i++) {
+        const v = new T.Vector3().fromBufferAttribute(p, i);
+        const out = v.clone();
+        for (const a of ['x', 'y', 'z']) out[a] = Math.abs(v[a]) > 0.45 ? Math.sign(v[a]) : 0;
+        out.normalize();
+        n.setXYZ(i, out.x, out.y, out.z);
+        p.setXYZ(i, Math.sign(v.x), Math.sign(v.y), Math.sign(v.z));
+      }
+      return rounded;
+    }
     const rot = new T.Euler(),
       mat = new T.Matrix4(),
       q = new T.Quaternion();
@@ -7366,12 +8369,28 @@ globalThis.FL = globalThis.FL || {};
       if (!buckets.has(name)) buckets.set(name, { p: [], n: [], u: [], c: [], i: [] });
       const data = buckets.get(name),
         offset = data.p.length / 3;
+      const radius =
+        source === cube &&
+        (name === 'shell' || (name === 'steel' && Math.max(w, h, d) < 2.6 && Math.min(w, h, d) > 0.17)) &&
+        Math.min(w, h, d) > (FL.fast ? 0.078 : 0.023)
+          ? Math.min(0.036, Math.min(w, h, d) * 0.24)
+          : 0;
+      if (radius) source = bevel();
       const A = source.attributes;
       q.setFromEuler(rot.set(rx, ry, rz, 'YXZ'));
       mat.compose(pos.set(x, y, z), q, scale.set(w, h, d));
       tint.set(color);
       for (let i = 0; i < A.position.count; i++) {
-        v.fromBufferAttribute(A.position, i).applyMatrix4(mat);
+        v.fromBufferAttribute(A.position, i);
+        if (radius) {
+          v.set(
+            v.x * (w / 2 - radius) + radius * A.normal.getX(i),
+            v.y * (h / 2 - radius) + radius * A.normal.getY(i),
+            v.z * (d / 2 - radius) + radius * A.normal.getZ(i)
+          )
+            .applyQuaternion(q)
+            .add(pos);
+        } else v.applyMatrix4(mat);
         data.p.push(v.x, v.y, v.z);
         v.fromBufferAttribute(A.normal, i);
         const edgeX = Math.abs(v.x) > 0.5,
@@ -7424,6 +8443,7 @@ globalThis.FL = globalThis.FL || {};
       cube.dispose();
       quad.dispose();
       tube.dispose();
+      rounded?.dispose();
       return group;
     }
     return { box, face, cylinder, finish };
@@ -7669,6 +8689,8 @@ globalThis.FL = globalThis.FL || {};
       Object.assign(palette, { slate: 0x405d76, oxide: 0x1987a0, stone: 0xb5cedc, perimeter: 0x5f7990 });
     if (layout.arena === 2)
       Object.assign(palette, { slate: 0x515846, oxide: 0xcb941f, stone: 0xd1bba3, perimeter: 0x77634b });
+    const v = layout.venue;
+    if (v) Object.assign(palette, { slate: v.dark, oxide: v.color, stone: 0xc9c6b9, perimeter: v.dark });
     const wallBatches = new Map(),
       bodies = new Map(),
       debris = [];
@@ -7695,7 +8717,13 @@ globalThis.FL = globalThis.FL || {};
     const cold = new T.PointLight(0xbde8ff, 7, 6);
     cold.position.set(-8.4, 3.25, 5.5);
     scene.add(cold);
-    FL.buildHall(batch, art, layout);
+    if (layout.estate) {
+      Object.assign(palette, { oxide: layout.color, stone: 0xd4c9b8, slate: 0x475661, perimeter: 0x73786d });
+      sun.position.set(13, 30, 17);
+      Object.assign(sun.shadow.camera, { left: -32, right: 32, top: 31, bottom: -31, far: 84 });
+      sun.shadow.camera.updateProjectionMatrix();
+      FL.buildGround(batch, art, layout, scene, T);
+    } else FL.buildHall(batch, art, layout);
 
     const bodyFor = (b) => {
       const body = new C.Body({
@@ -7706,7 +8734,7 @@ globalThis.FL = globalThis.FL || {};
       world.addBody(body);
       return body;
     };
-    bodyFor({ x: 0, y: -0.22, z: 0, w: 33, h: 0.44, d: 27 });
+    bodyFor({ x: 0, y: -0.22, z: 0, w: 58, h: 0.44, d: 46 });
     function oriented(axis, line, mid, target) {
       const alongX = axis === 'x',
         turn = alongX ? 0 : -half;
@@ -7873,6 +8901,7 @@ globalThis.FL = globalThis.FL || {};
       }
     }
     function cargo(b) {
+      if (v) return FL.venueProp(batch, b, v);
       const w = b.w,
         d = b.d,
         h = b.h / b.count;
@@ -7934,6 +8963,7 @@ globalThis.FL = globalThis.FL || {};
     }
     for (const b of layout.solids) {
       bodies.set(b.id, bodyFor(b));
+      if (b.kind === 'yard' || b.kind === 'roof') continue;
       if (b.kind === 'case') cargo(b);
       else partition(b);
     }
@@ -7950,53 +8980,77 @@ globalThis.FL = globalThis.FL || {};
         turn
       );
     }
-    face(art.plate('S E C T O R'), bone, -0.54, 3.53, 4.161, 1.56, 0.34);
-    face('strip', bone, -0.54, 0.44, 4.166, 2.6, 0.15);
-    face(art.plate('SOUTH  /  A'), 0x384351, 2.064, 3.837, 4.181, 1.78, 0.395);
-    // Fenced observation deck and amber handrail over the main unit.
-    for (let i = 0; i <= 5; i++) {
-      const x = -1.92 + i * 1.92;
-      box('steel', steel, x, 4.92, 3.97, 0.072, 1.21, 0.075);
-      if (i < 5) {
-        face('grid', 0x4b5659, x + 0.96, 4.95, 3.975, 1.91, 1.09);
-        face('grid', 0x4b5659, x + 0.96, 4.95, 3.974, 1.91, 1.09, pi);
+    if (v) {
+      for (const s of [-1, 1]) {
+        face(art.plate(v.name.toUpperCase()), 0xfaf5e6, 0, 5.72, -s * 12.7, 7, 1.38, s < 0 ? pi : 0);
+        for (let x = -12; x <= 12; x += 6) {
+          box('steel', v.color, x, 5.9, s * 10.6, 0.12, 3.5, 0.12);
+          box('light', v.color, x, 4.16, s * 10.6, 2.84, 0.06, 0.3);
+        }
+      }
+      for (const [letter, site] of [
+        ['A', layout.siteA],
+        ['B', layout.siteB],
+      ]) {
+        for (const sign of [-1, 1]) {
+          box('flat', yellow, site.x + sign * 1.53, 0.014, site.z, 0.046, 0.012, 3.08);
+          box('flat', yellow, site.x, 0.014, site.z + sign * 1.53, 3.08, 0.012, 0.046);
+        }
+        box('steel', v.dark, site.x, 4.95, site.z, 2.04, 1.22, 0.105);
+        for (const s of [-1, 1])
+          face(art.plate(letter), 0xffc269, site.x, 4.95, site.z + 0.064 * s, 1.1, 1.1, s < 0 ? pi : 0);
+        for (const s of [-1, 1])
+          cylinder('steel', black, site.x + s * 0.68, 7.95, site.z, 0.041, 4.81, 0.041);
+      }
+    } else if (!layout.estate) {
+      face(art.plate('S E C T O R'), bone, -0.54, 3.53, 4.161, 1.56, 0.34);
+      face('strip', bone, -0.54, 0.44, 4.166, 2.6, 0.15);
+      face(art.plate('SOUTH  /  A'), 0x384351, 2.064, 3.837, 4.181, 1.78, 0.395);
+      // Fenced observation deck and amber handrail over the main unit.
+      for (let i = 0; i <= 5; i++) {
+        const x = -1.92 + i * 1.92;
+        box('steel', steel, x, 4.92, 3.97, 0.072, 1.21, 0.075);
+        if (i < 5) {
+          face('grid', 0x4b5659, x + 0.96, 4.95, 3.975, 1.91, 1.09);
+          face('grid', 0x4b5659, x + 0.96, 4.95, 3.974, 1.91, 1.09, pi);
+        }
+      }
+      for (const y of [4.45, 5.54]) {
+        box('steel', y < 5 ? black : yellow, 2.88, y, 3.974, 9.76, 0.074, 0.078);
+        box('steel', steel, -1.92, y, 0.22, 0.075, 0.074, 7.52);
+      }
+      for (let z = -3.5; z < 3.4; z += 1.85) {
+        box('steel', steel, -1.92, 4.92, z, 0.074, 1.21, 0.074);
+        face('grid', 0x424a49, -1.93, 4.95, z + 0.92, 1.84, 1.08, -half);
+      }
+      for (const x of [-1.87, 3.34]) {
+        cylinder('steel', steel, x, 2.11, 4.212, 0.089, 4.22, 0.089);
+        for (let i = 0; i < 5; i++) cylinder('steel', trim, x, 0.48 + i * 0.86, 4.212, 0.129, 0.06, 0.129);
+      }
+      // Conduit and service panel.
+      box('steel', steel, 3.93, 1.75, 4.215, 0.5, 0.86, 0.18);
+      box('steel', trim, 3.93, 1.75, 4.32, 0.45, 0.81, 0.052);
+      box('light', 0xff602c, 3.93, 1.85, 4.354, 0.17, 0.057, 0.02);
+      for (let i = 0; i < 4; i++) box('steel', black, 3.93, 1.45 + i * 0.038, 4.351, 0.24, 0.018, 0.021);
+      cylinder('steel', steel, 3.93, 3.28, 4.213, 0.057, 2.23, 0.057);
+      // Annex battery room. Bake service hardware and the cable trays into the static mesh.
+      if (!layout.arena) face(art.plate('WEST  /  B'), 0xb9eaff, -8.22, 3.17, 5.161, 1.72, 0.4);
+      if (!layout.arena) face(art.plate('B'), 0xa3eaff, -9.9, 1.87, -3.862, 1.38, 1.38);
+      face(art.plate('A'), 0xffc043, 1.83, 1.91, -3.362, 1.39, 1.39);
+      for (let i = 0; i < 4; i++) {
+        const z = 2.21 + i * 0.645;
+        box('steel', black, -15.837, 1.21, z, 0.32, 2.42, 0.591);
+        box('steel', steel, -15.66, 1.234, z, 0.052, 2.21, 0.553);
+        for (let j = 0; j < 10; j++) {
+          const y = 0.36 + j * 0.191;
+          box('steel', black, -15.62, y, z, 0.029, 0.151, 0.482);
+          box('light', j % 3 ? 0x5fd1ff : orange, -15.597, y, z + 0.174, 0.012, 0.026, 0.064);
+          for (let k = 0; k < 3; k++)
+            box('steel', trim, -15.598, y - 0.034 + k * 0.035, z - 0.057, 0.011, 0.011, 0.227);
+        }
       }
     }
-    for (const y of [4.45, 5.54]) {
-      box('steel', y < 5 ? black : yellow, 2.88, y, 3.974, 9.76, 0.074, 0.078);
-      box('steel', steel, -1.92, y, 0.22, 0.075, 0.074, 7.52);
-    }
-    for (let z = -3.5; z < 3.4; z += 1.85) {
-      box('steel', steel, -1.92, 4.92, z, 0.074, 1.21, 0.074);
-      face('grid', 0x424a49, -1.93, 4.95, z + 0.92, 1.84, 1.08, -half);
-    }
-    for (const x of [-1.87, 3.34]) {
-      cylinder('steel', steel, x, 2.11, 4.212, 0.089, 4.22, 0.089);
-      for (let i = 0; i < 5; i++) cylinder('steel', trim, x, 0.48 + i * 0.86, 4.212, 0.129, 0.06, 0.129);
-    }
-    // Conduit and service panel.
-    box('steel', steel, 3.93, 1.75, 4.215, 0.5, 0.86, 0.18);
-    box('steel', trim, 3.93, 1.75, 4.32, 0.45, 0.81, 0.052);
-    box('light', 0xff602c, 3.93, 1.85, 4.354, 0.17, 0.057, 0.02);
-    for (let i = 0; i < 4; i++) box('steel', black, 3.93, 1.45 + i * 0.038, 4.351, 0.24, 0.018, 0.021);
-    cylinder('steel', steel, 3.93, 3.28, 4.213, 0.057, 2.23, 0.057);
-    // Annex battery room. Bake service hardware and the cable trays into the static mesh.
-    if (!layout.arena) face(art.plate('WEST  /  B'), 0xb9eaff, -8.22, 3.17, 5.161, 1.72, 0.4);
-    if (!layout.arena) face(art.plate('B'), 0xa3eaff, -9.9, 1.87, -3.862, 1.38, 1.38);
-    face(art.plate('A'), 0xffc043, 1.83, 1.91, -3.362, 1.39, 1.39);
-    for (let i = 0; i < 4; i++) {
-      const z = 2.21 + i * 0.645;
-      box('steel', black, -15.837, 1.21, z, 0.32, 2.42, 0.591);
-      box('steel', steel, -15.66, 1.234, z, 0.052, 2.21, 0.553);
-      for (let j = 0; j < 10; j++) {
-        const y = 0.36 + j * 0.191;
-        box('steel', black, -15.62, y, z, 0.029, 0.151, 0.482);
-        box('light', j % 3 ? 0x5fd1ff : orange, -15.597, y, z + 0.174, 0.012, 0.026, 0.064);
-        for (let k = 0; k < 3; k++)
-          box('steel', trim, -15.598, y - 0.034 + k * 0.035, z - 0.057, 0.011, 0.011, 0.227);
-      }
-    }
-    for (const [x, z, yaw] of [
+    for (const [x, z, yaw] of layout.cameras || [
       [7.34, 3.45, 0.9],
       [-10.56, -3.57, -2.32],
       [9.93, -7.9, 0.86],
@@ -8042,29 +9096,30 @@ globalThis.FL = globalThis.FL || {};
     scene.add(batch.finish());
     // Soft daylight spilling in front of the clerestory.
     const hazeMap = art.mats.glow.map;
-    for (const [x, y, z, w, h, alpha] of [
-      [-6, 8, -11.9, 19, 12, 0.5],
-      [7, 8, -11.9, 18, 13, 0.46],
-      [14.7, 7.4, 1, 11, 10, 0.45],
-      [-14.8, 8.8, -3, 19, 14, 0.38],
-      [4, 8.7, 4.5, 14, 12, 0.3],
-      [-3.4, 7.1, -1, 12, 9, 0.31],
-      [4, 8.4, 11.2, 12, 9, 0.42],
-    ]) {
-      const sprite = new T.Sprite(
-        new T.SpriteMaterial({
-          map: hazeMap,
-          color: 0xb0daff,
-          opacity: alpha,
-          depthWrite: false,
-          blending: T.AdditiveBlending,
-          fog: false,
-        })
-      );
-      sprite.position.set(x, y, z);
-      sprite.scale.set(w, h, 1);
-      scene.add(sprite);
-    }
+    if (!layout.estate)
+      for (const [x, y, z, w, h, alpha] of [
+        [-6, 8, -11.9, 19, 12, 0.5],
+        [7, 8, -11.9, 18, 13, 0.46],
+        [14.7, 7.4, 1, 11, 10, 0.45],
+        [-14.8, 8.8, -3, 19, 14, 0.38],
+        [4, 8.7, 4.5, 14, 12, 0.3],
+        [-3.4, 7.1, -1, 12, 9, 0.31],
+        [4, 8.4, 11.2, 12, 9, 0.42],
+      ]) {
+        const sprite = new T.Sprite(
+          new T.SpriteMaterial({
+            map: hazeMap,
+            color: 0xb0daff,
+            opacity: alpha,
+            depthWrite: false,
+            blending: T.AdditiveBlending,
+            fog: false,
+          })
+        );
+        sprite.position.set(x, y, z);
+        sprite.scale.set(w, h, 1);
+        scene.add(sprite);
+      }
     const dustGeo = new T.BufferGeometry(),
       xyz = [];
     for (let i = 0; i < 1120; i++) xyz.push(rng() * 31 - 15.5, rng() * 8 + 0.12, rng() * 25 - 12.5);
@@ -8080,7 +9135,7 @@ globalThis.FL = globalThis.FL || {};
         blending: T.AdditiveBlending,
       })
     );
-    if (!FL.fast) scene.add(dust);
+    if (!FL.fast && !layout.estate) scene.add(dust);
     const chipGeometry = new T.BoxGeometry();
     const chips = [0x8b5533, 0xbc875c, 0xede1c4, 0xbfa77a].map(
       (color, i) => new T.MeshLambertMaterial({ color, map: (i < 2 ? art.mats.wood : art.mats.slab).map })
@@ -8371,7 +9426,7 @@ globalThis.FL = globalThis.FL || {};
       }
     }
     let normal = { x: 0, y: d.y > 0 ? -1 : 1, z: 0 };
-    const floor = d.y < 0 ? -o.y / d.y : (10.6 - o.y) / d.y;
+    const floor = d.y < 0 ? -o.y / d.y : solids.outdoor ? Infinity : (10.6 - o.y) / d.y;
     if (floor > 0 && floor < t) {
       box = null;
       t = floor;
@@ -8482,6 +9537,10 @@ globalThis.FL = globalThis.FL || {};
       this.armored = false;
       this.charges = this.op.charges;
       this.sensors = 2;
+      this.flashes = 2;
+      this.cams = 1;
+      this.swapDelay = 0;
+      this.slot = 0;
       this.guard = this.thermal = this.cloak = this.boost = this.focusTime = this.dazzle = this.slow = 0;
       this.plates = this.side ? 2 : 0;
       this.ammo = this.op.mag;
@@ -8518,6 +9577,7 @@ globalThis.FL = globalThis.FL || {};
     }
     tick(dt) {
       for (const k of [
+        'swapDelay',
         'cool',
         'gadgetTime',
         'flash',
@@ -8556,10 +9616,20 @@ globalThis.FL = globalThis.FL || {};
       bot = a.bot,
       aim = dir || a.direction(),
       op = a.op;
-    const sigma = bot
+    const pellets = op.pellets || 1;
+    const spreadBase = bot
       ? 0.036 + Math.random() * 0.068
       : (0.0012 + 0.015 * (1 - a.ads) + a.wave * 0.009 + Math.min(a.burst, 10) * 0.0009) *
         (a.mode === 'stand' ? 1 : 0.75);
+    const sigma = pellets > 1 ? 0.057 + spreadBase : spreadBase;
+    for (let i = 0; i < pellets; i++) {
+      if (i && match.phase === 'end') break;
+      firePellet(match, a, o, aim, op, sigma, bot, i);
+    }
+    if (a.ammo === 0 && a.reload()) match.emit('reload', { a });
+    return true;
+  }
+  function firePellet(match, a, o, aim, op, sigma, bot, pellet) {
     const angle = Math.random() * Math.PI * 2,
       spread = Math.sqrt(Math.random()) * sigma;
     const d = vec(
@@ -8581,7 +9651,14 @@ globalThis.FL = globalThis.FL || {};
       const body = rayBox(
         o,
         d,
-        bounds((e.x + other.x) * 0.5, top * 0.5, (e.z + other.z) * 0.5, 0.54, top, 0.43)
+        bounds(
+          (e.x + other.x) * 0.5,
+          (top + other.lift) * 0.5,
+          (e.z + other.z) * 0.5,
+          0.54,
+          top - other.lift,
+          0.43
+        )
       );
       const skull = rayBox(o, d, bounds(e.x, e.y, e.z, 0.34, 0.335, 0.34));
       if (Math.min(body, skull) < hit.t) {
@@ -8604,19 +9681,22 @@ globalThis.FL = globalThis.FL || {};
         hit.t = t;
       }
     }
-    a.guard = 0;
-    a.ammo--;
-    a.cool = bot ? 0.34 + Math.random() * 0.31 : op.interval;
-    a.flash = 0.055;
-    a.kick = 1;
-    a.burst++;
-    if (!bot) {
-      a.ky +=
-        (a.focusTime ? 0.28 : 1) * (0.009 + (a.ads < 0.5 ? 0.013 : 0.005) + Math.min(a.burst, 12) * 0.00075);
-      a.kx += Math.sin(a.burst * 0.82 + op.id) * 0.007;
+    if (!pellet) {
+      a.guard = 0;
+      a.ammo--;
+      a.cool = bot ? 0.34 + Math.random() * 0.31 : op.interval;
+      a.flash = 0.055;
+      a.kick = 1;
+      a.burst++;
+      if (!bot) {
+        a.ky +=
+          (a.focusTime ? 0.28 : 1) *
+          (0.009 + (a.ads < 0.5 ? 0.013 : 0.005) + Math.min(a.burst, 12) * 0.00075);
+        a.kx += Math.sin(a.burst * 0.82 + op.id) * 0.007;
+      }
     }
     const end = along(o, d, hit.t);
-    match.emit('shot', { a, o, end });
+    if (!pellet) match.emit('shot', { a, o, end });
     if (target?.guard && Math.sin(target.yaw) * d.x + Math.cos(target.yaw) * d.z > 0.32) {
       match.emit('burst', { point: end });
       return true;
@@ -8630,8 +9710,6 @@ globalThis.FL = globalThis.FL || {};
       }
     } else if (hit.box?.breakable && !(hit.box.parent || hit.box).metal) damagePanel(match, hit.box, end, d);
     else if (hit.t < 55) match.emit('decal', hit);
-    if (a.ammo === 0 && a.reload()) match.emit('reload', { a });
-    return true;
   }
   Object.assign(FL, {
     roster,
@@ -8815,11 +9893,44 @@ globalThis.FL = globalThis.FL || {};
       icon: badges[(id + Math.floor(id / 6)) % badges.length],
     });
   }
-  const maps = ['Killhouse', 'Cold Store', 'Switchyard'];
+  const maps = FL.venues?.map((v) => v[0]) || ['Killhouse', 'Cold Store', 'Switchyard'];
+  const backups = [
+    ['Kite P12', 12, 34, 0.195, 1.36, 1, 'Pistol'],
+    ['Flint .45', 8, 46, 0.275, 1.61, 1, 'Heavy pistol'],
+    ['Wren M20', 20, 20, 0.075, 1.77, 1, 'Machine pistol'],
+    ['Argo Six', 6, 57, 0.38, 2.27, 1, 'Revolver'],
+    ['Boreal Short', 4, 16, 0.65, 2.6, 7, 'Pump shotgun'],
+    ['Duet S2', 2, 19, 0.32, 1.97, 8, 'Twin shotgun'],
+  ].map(([weapon, mag, damage, interval, reload, pellets, type], index) => ({
+    weapon,
+    mag,
+    damage,
+    interval,
+    reload,
+    pellets,
+    type,
+    gun: index + 5,
+    scope: 0,
+  }));
+  function sidearms(id) {
+    const seed = (id * 7 + Math.floor(id / 6)) % 4;
+    return [backups[seed], backups[(seed + 1 + (id % 2)) % 4], backups[4 + ((id + Math.floor(id / 6)) % 2)]];
+  }
+  function swap(a, slot, remote = false) {
+    if (!a.weapons || slot === a.slot || (!remote && (!a.hp || a.use || a.stun || a.swapDelay))) return false;
+    a.pouches[a.slot] = [a.ammo, a.reserve];
+    a.op = a.weapons[slot];
+    a.slot = slot;
+    [a.ammo, a.reserve] = a.pouches[slot];
+    a.reloadTime = a.burst = a.ads = 0;
+    a.cool = Math.max(0.26, a.cool);
+    a.swapDelay = 0.26;
+    return true;
+  }
   function equipped(op, kit) {
     const gun = kit % 5,
       scope = Math.floor(kit / 5) % 3,
-      utility = Math.floor(kit / 15);
+      utility = Math.floor(kit / 15) % 4;
     const [weapon, mag, damage, interval, reload] = guns[gun - 1] || [
       op.weapon,
       op.mag,
@@ -8831,14 +9942,17 @@ globalThis.FL = globalThis.FL || {};
   }
   function equipKit(a, kit) {
     a.op = equipped(FL.roster[a.op.id], kit);
+    a.slot = 0;
+    a.weapons = [a.op, { ...a.op, ...sidearms(a.op.id)[Math.floor(kit / 60) % 3] }];
+    a.pouches = a.weapons.map((w) => [w.mag, w.mag * 5]);
     a.ammo = a.op.mag;
     a.reserve = a.ammo * 5;
   }
   function chosenKit() {
     const val = (id) => +document.getElementById(id + 'Kit').value;
-    return val('primary') + val('optic') * 5 + val('utility') * 15;
+    return val('primary') + val('optic') * 5 + val('utility') * 15 + 60 * val('backup');
   }
-  Object.assign(FL, { maps, equipKit, equipped, chosenKit });
+  Object.assign(FL, { sidearms, swap, maps, equipKit, equipped, chosenKit });
 })();
 
 </script>
@@ -8861,7 +9975,13 @@ globalThis.FL = globalThis.FL || {};
     );
   function mark(m, side, v, t = 6) {
     if (!v) return;
-    m.pings[side] = { x: v.x, y: v.eye || v.y || 0.3, z: v.z, until: m.elapsed + t, track: v.id };
+    m.pings[side] = {
+      x: v.x,
+      y: v.view?.y || v.eye || v.y || 0.3,
+      z: v.z,
+      until: m.elapsed + t,
+      track: v.id,
+    };
     m.emit('scan', {});
   }
   function disable(m, a, p, r, t) {
@@ -8873,7 +9993,7 @@ globalThis.FL = globalThis.FL || {};
     const d = vec({ ...p, y: 0 }, { x: b.x, y: 0, z: b.z });
     b.vx = d.x * 8;
     b.vz = d.z * 8;
-    b.slide(0.24, 1.83);
+    b.slide(0.24, 1.83 + b.lift, b.lift + 0.001);
     b.vx = b.vz = 0;
   }
   function make(m, a, kind, p, secs = 240, radius = 2.5, door = null, panel = null) {
@@ -9364,11 +10484,160 @@ globalThis.FL = globalThis.FL || {};
 <script>
 'use strict';
 (() => {
+  const { trace, facing, along, bounds } = FL;
+  function toss(m, a, cam) {
+    if (a.gadgetTime || a.use || a.reloadTime || a.stun || !a.hp || (!cam && m.phase === 'prep')) return;
+    const k = cam ? 'cams' : 'flashes';
+    if (!a[k]) return m.notify(cam ? 'Camera already deployed' : 'No flashes left');
+    a[k]--;
+    a.gadgetTime = 0.76;
+    const o = a.origin(),
+      d = a.direction(),
+      v = cam ? 18 : 12;
+    const i = m.place(a, cam ? 'probe' : 'flashbang', o);
+    i.motion = { x: v * d.x, y: v * d.y + 1.93, z: v * d.z };
+    i.fuse = cam ? 4 : 1.25;
+    i.yaw = a.yaw;
+    m.emit('equip', { a });
+  }
+  function tickToss(m, i, dt) {
+    const v = i.motion,
+      owner = i.owner;
+    let t = dt;
+    while (t > 1e-7 && i.active) {
+      const step = Math.min(t, 1 / 90);
+      t -= step;
+      v.y -= 14 * step;
+      const speed = Math.hypot(v.x, v.y, v.z) || 0.001,
+        d = { x: v.x / speed, y: v.y / speed, z: v.z / speed };
+      const h = trace(m.layout.solids, i, d, speed * step + 0.072);
+      const contact = h.t < speed * step + 0.07199;
+      if (contact) {
+        const p = along(h.point, h.normal, 0.087);
+        Object.assign(i, p);
+        if (i.kind === 'probe') {
+          i.active = false;
+          if (FL.blocked(m, owner, p)) return;
+          const c = m.place(
+            owner,
+            'camera',
+            along(h.point, h.normal, 0.17),
+            null,
+            h.box?.breakable ? h.box.parent || h.box : null
+          );
+          c.yaw = h.normal.y ? i.yaw : Math.atan2(-h.normal.x, -h.normal.z);
+          c.tilt = h.normal.y === -1 ? -1.15 : h.normal.y ? 0.28 : -0.22;
+          if (owner === m.player) m.notify('Camera mounted  /  5 to view  /  X to scan');
+          return;
+        }
+        const n = h.normal,
+          proj = 1.54 * (v.x * n.x + v.y * n.y + v.z * n.z);
+        for (const a of ['x', 'y', 'z']) v[a] = (v[a] - proj * n[a]) * 0.79;
+      } else Object.assign(i, along(i, d, speed * step));
+      i.box = bounds(i.x, i.y, i.z, 0.15, 0.15, 0.15);
+      i.fuse -= step;
+      if (i.fuse > 0) continue;
+      i.active = false;
+      if (i.kind === 'probe' || FL.blocked(m, owner, i)) return;
+      m.emit('burst', { point: i });
+      for (const a of m.units) {
+        if (!a.hp || a.thermal) continue;
+        const eye = a.origin(),
+          dist = Math.hypot(eye.x - i.x, eye.y - i.y, eye.z - i.z);
+        if (dist > 9) continue;
+        const ray = FL.vec(eye, i),
+          aim = a.direction();
+        if (FL.pick(m.layout.solids, eye, ray, dist - 0.08)) continue;
+        const facing = Math.max(0, aim.x * ray.x + aim.y * ray.y + aim.z * ray.z);
+        a.dazzle = Math.max(a.dazzle, (1 - dist / 9) * (0.5 + 3.1 * facing));
+      }
+    }
+  }
+  // A panoramic depth sweep samples only the first visible surface along each ray.
+  function sweep(m, origin, columns = 136, rows = 48) {
+    const pts = [],
+      colors = [];
+    for (let i = 0; i < columns; i++) {
+      for (let j = 0; j < rows; j++) {
+        const dir = facing((i * Math.PI * 2) / columns, Math.PI * ((j + 0.5) / rows - 0.5));
+        const hit = trace(m.layout.solids, origin, dir, 16);
+        if (hit.t >= 16 || hit.t < 0.18) continue;
+        const p = hit.point,
+          light = 0.47 + 0.53 * (1 - hit.t / 16);
+        const color = hit.box?.breakable ? [1, 0.57, 0.18] : hit.box ? [0.2, 0.96, 0.94] : [0.23, 0.5, 0.79];
+        pts.push(p.x, p.y, p.z);
+        colors.push(...color.map((n) => n * light));
+      }
+    }
+    return { pts, colors };
+  }
+  function scanRenderer(T, renderer) {
+    const scene = new T.Scene(),
+      cam = new T.PerspectiveCamera(48, 1, 0.1, 80);
+    scene.background = new T.Color(0x04101b);
+    const mat = new T.PointsMaterial({ size: 0.095, vertexColors: true, transparent: true, opacity: 0.83 });
+    const source = new T.Mesh(new T.OctahedronGeometry(0.21), new T.MeshBasicMaterial({ color: 0xfffaba }));
+    const contacts = Array.from(
+      { length: 10 },
+      () => new T.Mesh(new T.CylinderGeometry(0.19, 0.24, 1.42, 8), new T.MeshBasicMaterial())
+    );
+    scene.add(source, ...contacts);
+    let last, points, revision;
+    return (m, f, aspect) => {
+      const o = f.view;
+      if (last !== f || revision !== m.revision) {
+        last = f;
+        revision = m.revision;
+        if (points) {
+          scene.remove(points);
+          points.geometry.dispose();
+        }
+        const { pts, colors } = sweep(m, o);
+        const geo = new T.BufferGeometry();
+        geo.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
+        geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+        points = new T.Points(geo, mat);
+        scene.add(points);
+        source.position.set(o.x, o.y, o.z);
+      }
+      for (const pin of contacts) pin.visible = false;
+      for (const u of m.units) {
+        if (!u.hp || u.cloak) continue;
+        const pos = u.origin(),
+          r = Math.hypot(o.x - pos.x, o.y - pos.y, o.z - pos.z);
+        if (r > 16 || FL.pick(m.layout.solids, o, FL.vec(o, pos), r - 0.08) || FL.obscured(m, o, pos))
+          continue;
+        const pin = contacts[u.id];
+        pin.visible = true;
+        pin.position.set(u.x, u.eye * 0.5, u.z);
+        pin.scale.y = u.eye / 1.5;
+        pin.material.color.setHex(u.side === m.side ? 0x6cceff : 0xff4e3a);
+      }
+      cam.aspect = aspect;
+      cam.updateProjectionMatrix();
+      const h = FL.clamp(0.45 - f.pitch * 0.36, 0.23, 1.41),
+        radius = 17 / Math.min(1, aspect);
+      cam.position.set(
+        o.x + Math.sin(f.yaw) * Math.cos(h) * radius,
+        o.y + Math.sin(h) * radius,
+        o.z + Math.cos(f.yaw) * Math.cos(h) * radius
+      );
+      cam.lookAt(o.x, o.y * 0.64, o.z);
+      renderer.render(scene, cam);
+    };
+  }
+  Object.assign(FL, { toss, tickToss, scanRenderer, sweep });
+})();
+
+</script>
+<script>
+'use strict';
+(() => {
   const { vec, clamp, distance, pick, damagePanel } = FL;
-  const width = 65,
-    height = 53,
+  const width = 113,
+    height = 89,
     count = width * height;
-  const cell = (i) => ({ x: (i % width) * 0.5 - 16, z: Math.floor(i / width) * 0.5 - 13 });
+  const cell = (i) => ({ x: (i % width) * 0.5 - 28, z: Math.floor(i / width) * 0.5 - 22 });
   const clear = (a, b, solids) =>
     !pick(solids, a, vec(a, b), Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) - 0.04);
 
@@ -9385,11 +10654,11 @@ globalThis.FL = globalThis.FL || {};
       this.open.fill(1);
       for (const b of this.m.layout.solids) {
         if (!b.active || b.y0 >= 1.83) continue;
-        const left = Math.max(0, Math.ceil((b.x0 + 16 - 0.34) * 2)),
-          right = Math.min(width - 1, Math.floor((b.x1 + 16 + 0.34) * 2));
+        const left = Math.max(0, Math.ceil((b.x0 + 28 - 0.34) * 2)),
+          right = Math.min(width - 1, Math.floor((b.x1 + 28 + 0.34) * 2));
         for (
-          let j = Math.max(0, Math.ceil((b.z0 + 13 - 0.34) * 2));
-          j <= Math.min(height - 1, Math.floor((b.z1 + 13 + 0.34) * 2));
+          let j = Math.max(0, Math.ceil((b.z0 + 22 - 0.34) * 2));
+          j <= Math.min(height - 1, Math.floor((b.z1 + 22 + 0.34) * 2));
           j++
         )
           for (let i = left; i <= right; i++) this.open[j * width + i] = 0;
@@ -9398,8 +10667,8 @@ globalThis.FL = globalThis.FL || {};
     nearest(p) {
       let best = -1,
         score = Infinity;
-      const cx = Math.round((p.x + 16) * 2),
-        cz = Math.round((p.z + 13) * 2);
+      const cx = Math.round((p.x + 28) * 2),
+        cz = Math.round((p.z + 22) * 2);
       for (let j = Math.max(0, cz - 6); j <= Math.min(height - 1, cz + 6); j++)
         for (let i = Math.max(0, cx - 6); i <= Math.min(width - 1, cx + 6); i++) {
           const id = j * width + i;
@@ -9534,19 +10803,23 @@ globalThis.FL = globalThis.FL || {};
       });
       job(3, 8, () => {
         const a = specialist(4),
-          door = m.doors.find((o) => o.x === 7.8);
+          door = m.doors.find((o) => o.x === 7.8) || m.doors[0];
         if (a && door && !m.items.some((i) => i.door === door)) {
           m.setLaser(a, door);
           a.charges--;
         }
       });
       job(4, 12, () => {
-        const b = m.panels.find((p) => p.x === 7.8 && p.kind === 'drywall'),
+        const b =
+            m.panels.find((p) => p.x === 7.8 && p.kind === 'drywall') ||
+            m.panels.find((p) => p.kind === 'drywall'),
           a = this.bots.find((a) => a.side && a.plates);
         if (a && FL.reinforce(m, b)) a.plates--;
       });
       job(5, 21, () => {
-        const b = m.panels.find((p) => p.z === -3.5 && p.kind === 'drywall'),
+        const b =
+            m.panels.find((p) => p.z === -3.5 && p.kind === 'drywall') ||
+            m.panels.find((p) => p.kind === 'drywall' && !p.metal),
           a = this.bots.find((a) => a.side && a.plates);
         if (a && FL.reinforce(m, b)) a.plates--;
       });
@@ -9653,6 +10926,11 @@ globalThis.FL = globalThis.FL || {};
       if (m.phase === 'prep') this.prepare(m.age);
       for (const a of this.bots) {
         if (!a.hp || m.phase === 'end') continue;
+        if (a.dazzle > 0.3 && !a.thermal) {
+          a.target = null;
+          a.step(dt);
+          continue;
+        }
         if (m.phase === 'prep') {
           if (!a.side) continue;
           const bag = m.items.find((i) => i.kind === 'armor' && i.active);
@@ -9700,10 +10978,10 @@ globalThis.FL = globalThis.FL || {};
         if (e) {
           m.interact(a, null, dt);
           const target = e.origin();
-          target.y *= 0.64 + Math.random() * 0.095;
+          target.y = e.lift + (target.y - e.lift) * (0.64 + Math.random() * 0.095);
           // Move the aim point to the visible part of a partially obscured target.
           if (!clear(a.origin(), target, m.layout.solids)) {
-            target.y = e.origin().y * 0.73;
+            target.y = e.lift + (e.origin().y - e.lift) * 0.73;
             if (!clear(a.origin(), target, m.layout.solids)) target.y = e.origin().y;
           }
           const dir = vec(a.origin(), target);
@@ -9881,7 +11159,10 @@ globalThis.FL = globalThis.FL || {};
       this.revision = 0;
       this.items = [];
       this.units = [];
-      this.sites = [{ ...site }, { ...annex, ...layout.siteB }];
+      this.sites = [
+        { ...site, ...layout.siteA },
+        { ...annex, ...layout.siteB },
+      ];
       this.site = this.sites[0];
       this.pings = [null, null];
       this.carrier = 0;
@@ -9912,7 +11193,13 @@ globalThis.FL = globalThis.FL || {};
           : human
             ? opId
             : side * 3 + (((id % 5) + (this.side === side ? opId : 0)) % 3);
-        const u = new FL.Unit(layout, id, role, spawns[practice ? 0 : id], !room && !human);
+        const u = new FL.Unit(
+          layout,
+          id,
+          role,
+          (layout.entries || spawns)[practice ? 0 : id],
+          !room && !human
+        );
         if (human) {
           this.player = u;
           this.focus = u;
@@ -9933,7 +11220,7 @@ globalThis.FL = globalThis.FL || {};
       return this.cameraFeed || this.scout || this.focus;
     }
     observe(cycle = false) {
-      if (!this.player.hp || this.phase === 'prep' || this.phase === 'end') return;
+      if (this.phase === 'prep' || this.phase === 'end') return;
       const a = this.player;
       a.release();
       this.cameraFeed?.release();
@@ -9944,7 +11231,15 @@ globalThis.FL = globalThis.FL || {};
       const placed = this.items.filter(
         (i) => i.active && i.kind === 'camera' && i.owner.side === a.side && i.paused <= this.elapsed
       );
-      if (!a.side && (!placed.length || a.rover || (cycle && this.cameraFeed?.fixed))) {
+      this.scan = false;
+      if (!a.side && !a.hp && !placed.length) return this.notify('No active team cameras');
+      if (
+        !a.side &&
+        a.hp &&
+        (!placed.length ||
+          a.rover ||
+          (cycle && this.cameraFeed?.fixed && this.cameraIndex === placed.length - 1))
+      ) {
         if (!this.fieldDrone) {
           this.fieldDrone = new Scout(this.layout);
           Object.assign(this.fieldDrone, {
@@ -9958,34 +11253,50 @@ globalThis.FL = globalThis.FL || {};
         this.cameraFeed = this.fieldDrone;
         this.notify('Recon drone  /  5 to exit');
       } else {
-        const feeds = [
+        const feeds = this.layout.cameras?.slice() || [
           [7.34, 3.45, 0.9],
           [-10.56, -3.57, -2.32],
           [9.93, -7.9, 0.86],
           [2.65, -12.35, 2.64],
         ];
         if (!a.side) feeds.length = 0;
-        for (const i of placed) feeds.push([i.x, i.z, i.owner.yaw, i.y]);
-        if (cycle && this.cameraFeed) this.cameraIndex = (this.cameraIndex + 1) % feeds.length;
+        feeds.unshift(...placed.reverse().map((i) => [i.x, i.z, i.yaw ?? i.owner.yaw, i.y, i]));
+        if (!this.cameraFeed?.fixed) this.cameraIndex = 0;
+        if (cycle && this.cameraFeed?.fixed) this.cameraIndex = (this.cameraIndex + 1) % feeds.length;
         this.cameraIndex %= feeds.length;
-        const [x, z, yaw, height = 3.21] = feeds[this.cameraIndex],
+        const [x, z, yaw, height = 3.21, source] = feeds[this.cameraIndex],
           f = new FL.Motion(this.layout);
-        Object.assign(f, { x, z, yaw, pitch: -0.4, fixed: true, view: { x, z, y: height, roll: 0 } });
+        Object.assign(f, {
+          x,
+          z,
+          yaw,
+          pitch: source?.tilt ?? -0.4,
+          source,
+          fixed: true,
+          view: { x, z, y: height, roll: 0 },
+        });
         this.cameraFeed = f;
         this.notify('Camera ' + (this.cameraIndex + 1) + '  /  6 to switch  /  5 to exit');
       }
     }
     updateFeed(dt) {
-      if (!this.player.hp) this.cameraFeed = null;
+      const source = this.cameraFeed?.source;
+      if (source && (!source.active || source.paused > this.elapsed || source.owner.side !== this.side)) {
+        this.cameraFeed = null;
+        this.scan = false;
+        this.notify('Feed offline');
+      }
+      if (!this.player.hp && !this.cameraFeed?.fixed) this.cameraFeed = null;
+      if (this.cameraFeed?.fixed) this.cameraFeed.jammed = !this.side && this.jammed(this.cameraFeed);
       if (this.cameraFeed && !this.cameraFeed.fixed) this.cameraFeed.tick(dt, this);
     }
     pingAt(a, p) {
       if (!p || this.elapsed < (a.nextPing || 0) || !a.hp) return;
       a.nextPing = this.elapsed + 1;
       this.pings[a.side] = {
-        x: clamp(p.x, -16, 16),
-        y: clamp(p.y, 0.2, 6),
-        z: clamp(p.z, -13, 13),
+        x: clamp(p.x, -28, 28),
+        y: clamp(p.y, 0.2, 9),
+        z: clamp(p.z, -22, 22),
         until: this.elapsed + 5,
       };
       this.emit('scan', {});
@@ -10142,6 +11453,7 @@ globalThis.FL = globalThis.FL || {};
       return true;
     }
     interaction(a = this.player) {
+      if (a.line || a.lift > 0) return null;
       if (a.hp <= 0 || (this.phase === 'prep' && !a.side) || this.phase === 'end') return null;
       if (a.side === 1) {
         if (this.planted && this.siteFor(a) === this.site)
@@ -10211,6 +11523,16 @@ globalThis.FL = globalThis.FL || {};
       }
       return true;
     }
+    dropPack(a) {
+      // A carrier eliminated while descending leaves the pack on the first solid surface below.
+      const below = trace(
+        this.layout.solids,
+        { x: a.x, y: a.lift + 0.09, z: a.z },
+        { x: 0, y: -1, z: 0 },
+        10
+      );
+      return { x: a.x, z: a.z, y: Math.max(0, below.point.y) + 0.18 };
+    }
     hurt(v, amount, attacker, method) {
       if (v.hp <= 0 || this.phase === 'end' || this.phase === 'prep') return;
       v.hp = Math.max(0, v.hp - amount);
@@ -10222,7 +11544,7 @@ globalThis.FL = globalThis.FL || {};
         v.release();
         if (v === this.player) this.cameraFeed = null;
         if (!this.planted && v.id === this.carrier) {
-          this.dropped = { x: v.x, z: v.z, y: 0.18 };
+          this.dropped = this.dropPack(v);
           this.carrier = -1;
         }
         v.task = null;
@@ -10232,9 +11554,9 @@ globalThis.FL = globalThis.FL || {};
         this.check();
       }
     }
-    spectate() {
+    spectate(dir = 1) {
       const team = this.units.filter((a) => a.hp > 0 && a.side === this.side);
-      this.focus = team[(team.indexOf(this.focus) + 1) % team.length] || this.player;
+      this.focus = team[(team.indexOf(this.focus) + dir + team.length) % team.length] || this.player;
     }
     check() {
       if (this.practice || this.phase === 'end') return;
@@ -10263,6 +11585,15 @@ globalThis.FL = globalThis.FL || {};
     }
     command(code, a = this.player, scout = this.scout) {
       if (this.phase === 'end') return;
+      if (a === this.player && code === 'KeyX' && this.cameraFeed?.fixed && !this.cameraFeed.jammed) {
+        this.scan = !this.scan;
+        return;
+      }
+      if (a === this.player && !a.hp && ['KeyQ', 'KeyE', 'Space'].includes(code)) {
+        this.cameraFeed = null;
+        this.spectate(code === 'KeyQ' ? -1 : 1);
+        return;
+      }
       if (code === 'KeyZ' && a === this.player) {
         this.pingAt(a, this.pingPoint());
         return;
@@ -10290,6 +11621,14 @@ globalThis.FL = globalThis.FL || {};
       }
       if (code === 'KeyC' || code.startsWith('Control')) {
         if (!a.toggle(code === 'KeyC' ? 'crouch' : 'prone')) this.notify('Low clearance');
+      }
+      if (code === 'KeyB' || code === 'KeyT') {
+        FL.toss(this, a, code === 'KeyT');
+        return;
+      }
+      if (['Digit1', 'Digit2', 'Switch'].includes(code)) {
+        if (FL.swap(a, code === 'Switch' ? 1 - a.slot : +(code === 'Digit2'))) this.emit('equip', { a });
+        return;
       }
       if (code === 'KeyR' && a.reload()) this.emit('reload', { a });
       if (code === 'Space') a.tryVault();
@@ -10323,6 +11662,10 @@ globalThis.FL = globalThis.FL || {};
           }
         }
       for (const item of this.items) {
+        if (item.motion) {
+          if (item.active) FL.tickToss(this, item, dt);
+          continue;
+        }
         FL.devices?.(this, item, dt);
         if (!item.active || this.elapsed < item.paused) continue;
         if (item.kind === 'sensor' && this.phase !== 'prep' && this.elapsed >= (item.next || 0)) {
@@ -10361,7 +11704,7 @@ globalThis.FL = globalThis.FL || {};
         if (item.kind === 'laser' && this.phase !== 'prep') {
           const o = item.door;
           for (const a of this.units) {
-            if (a.side || !a.hp) continue;
+            if (a.side || !a.hp || a.lift > 0.6) continue;
             const x = Math.abs(a.x - o.x),
               z = Math.abs(a.z - o.z);
             if ((o.axis === 'x' ? x : z) < o.width / 2 && (o.axis === 'x' ? z : x) < 0.24) {
@@ -10402,7 +11745,13 @@ globalThis.FL = globalThis.FL || {};
       }
       this.updateFeed(dt);
       if (this.dropped) {
-        const runner = this.units.find((u) => !u.side && u.hp && distance(u, this.dropped) < 0.95);
+        const runner = this.units.find(
+          (u) =>
+            !u.side &&
+            u.hp &&
+            Math.abs(u.lift + 0.18 - this.dropped.y) < 0.85 &&
+            distance(u, this.dropped) < 0.95
+        );
         if (runner) {
           this.carrier = runner.id;
           this.dropped = null;
@@ -10457,7 +11806,58 @@ globalThis.FL = globalThis.FL || {};
       mesh.position.set(x, y, z);
       return mesh;
     };
+    function compact(op, held) {
+      const accent = op.color,
+        pump = op.gun === 9,
+        twin = op.gun === 10,
+        long = pump || twin;
+      const top = [0x536579, 0x997351, 0x4c695c, 0x868d99, 0x505861, 0x8c6146][op.gun - 5];
+      return build((b, c, e) => {
+        const mid = long ? -0.081 : 0.054;
+        b(ink, 0, 0.024, 0.09, 0.081, 0.091, 0.216);
+        b(top, 0, 0.075, mid, 0.086, 0.067, long ? 0.36 : 0.314);
+        b(black, 0, -0.085, 0.139, 0.066, 0.192, 0.094, 0, -0.2);
+        b(top, 0, -0.182, 0.16, 0.078, 0.022, 0.109);
+        b(ink, 0, -0.057, 0.043, 0.04, 0.013, 0.084);
+        b(black, 0, -0.023, 0.008, 0.039, 0.078, 0.015);
+        for (let i = 0; i < 6; i++) b(black, 0, 0.072, 0.178 - i * 0.012, 0.09, 0.052, 0.005, 0, -0.22);
+        b(accent, 0, 0.036, 0.204, 0.069, 0.018, 0.016);
+        for (let s of [-1, 1]) {
+          b(black, s * 0.028, 0.117, 0.162, 0.026, 0.042, 0.034);
+          e(0xcff8ab, s * 0.028, 0.125, 0.181, 0.008, 0.01, 0.007);
+        }
+        if (long) {
+          for (const s of twin ? [-1, 1] : [0])
+            c(ink, s * 0.034, 0.079, -0.34, 0.067, 0.388, 0.067, 0, Math.PI / 2);
+          if (pump) {
+            c(rim, 0, 0.011, -0.331, 0.052, 0.351, 0.052, 0, Math.PI / 2);
+            for (let n = 0; n < 9; n++)
+              b(n % 2 ? grey : ink, 0, -0.006, -0.237 - n * 0.02, 0.109, 0.094, 0.019);
+          } else b(top, 0, 0.004, -0.246, 0.102, 0.087, 0.236);
+          for (let i = 0; i < 4; i++) c(accent, -0.055, 0.029, 0.07 - i * 0.042, 0.038, 0.103, 0.038);
+        } else {
+          c(black, 0, 0.068, -0.104, 0.046, 0.035, 0.046, 0, Math.PI / 2);
+          if (op.gun === 8) {
+            c(rim, 0, 0.024, 0.043, 0.133, 0.104, 0.133, 0, Math.PI / 2);
+            c(grey, 0, 0.061, -0.136, 0.053, 0.171, 0.053, 0, Math.PI / 2);
+          }
+          if (op.gun === 7) b(ink, 0, -0.212, 0.17, 0.06, 0.156, 0.076, 0, -0.15);
+          if (op.gun === 6) b(grey, 0, 0.024, -0.046, 0.087, 0.048, 0.13);
+        }
+        b(black, 0, 0.12, long ? -0.506 : -0.08, 0.019, 0.045, 0.036);
+        e(accent, 0, 0.133, long ? -0.49 : -0.061, 0.012, 0.022, 0.008);
+        if (held) {
+          c(grey, 0.108, -0.247, 0.286, 0.131, 0.401, 0.118, 0.33, 0.77);
+          b(ink, 0.042, -0.099, 0.161, 0.126, 0.136, 0.159, 0, -0.29);
+          c(ink, -0.163, -0.202, long ? -0.026 : 0.191, 0.12, 0.46, 0.131, -0.42, -1.05);
+          b(black, -0.071, -0.082, long ? -0.228 : 0.088, 0.124, 0.135, 0.166, 0.1, -0.28);
+          for (let j = 0; j < 4; j++)
+            b(grey, -0.042, -0.042, long ? -0.301 + j * 0.032 : 0.036 + j * 0.026, 0.099, 0.08, 0.024);
+        }
+      });
+    }
     function pulse(op, held) {
+      if (op.gun >= 5) return compact(op, held);
       const accent = op.color;
       return build((b, c, e) => {
         if (op.gun === 1) b(rim, 0, -0.069, -0.235, 0.096, 0.064, 0.192);
@@ -10596,11 +11996,22 @@ globalThis.FL = globalThis.FL || {};
             b(black, 0.326 * s, 0.54, 0.004, 0.139, 0.102, 0.195, 0, 0.08, s * 0.21);
             b(armor, 0.33 * s, 0.554, -0.005, 0.127, 0.098, 0.167, 0, 0.08, s * 0.21);
           }
-          if (op.id === 0) {
+          // A physical sidearm holster, webbing, and a team radio.
+          b(black, 0.26, 0.018, 0.071, 0.096, 0.204, 0.135, 0, 0, 0.08);
+          b(rim, 0.266, 0.147, 0.116, 0.066, 0.12, 0.071, 0, -0.29);
+          b(ink, -0.163, 0.454, -0.202, 0.104, 0.161, 0.068);
+          c(black, -0.18, 0.614, -0.196, 0.017, 0.178, 0.017);
+          for (let i = 0; i < 4; i++) b(rim, -0.16, 0.465 - i * 0.017, -0.24, 0.081, 0.009, 0.009);
+          e(accent, -0.168, 0.509, -0.237, 0.06, 0.021, 0.012);
+          if (op.id % 4 === 1)
+            for (const dir of [-1, 1])
+              b(armor, dir * 0.321, 0.394, -0.067, 0.131, 0.278, 0.241, 0, 0.23, dir * 0.22);
+          if (op.id % 4 === 2) c(grey, 0, 0.586, 0, 0.477, 0.134, 0.402);
+          if (op.id % 6 === 0) {
             c(ink, -0.258, 0.36, 0.289, 0.046, 0.88, 0.046, 0, 0, -0.31);
             b(rim, -0.145, 0.754, 0.287, 0.313, 0.131, 0.119, 0, 0, -0.31);
             b(accent, -0.252, 0.792, 0.289, 0.029, 0.143, 0.13, 0, 0, -0.31);
-          } else if (op.id === 2 || op.id === 5) {
+          } else if (op.id % 6 === 2 || op.id % 6 === 5) {
             for (const s of [-1, 1]) {
               c(grey, s * 0.155, 0.394, 0.296, 0.115, 0.52, 0.115);
               c(accent, s * 0.155, 0.589, 0.296, 0.117, 0.026, 0.117);
@@ -10665,6 +12076,18 @@ globalThis.FL = globalThis.FL || {};
               for (const sign of [-1, 1])
                 c(black, sign * 0.112, 0.011, -0.195, 0.09, 0.067, 0.09, 0, Math.PI / 2);
           }
+          if (op.id % 5 === 1) {
+            b(armor, 0, 0.063, -0.17, 0.36, 0.152, 0.072, 0, 0.08);
+            b(black, 0, 0.045, -0.21, 0.326, 0.082, 0.053);
+            e(accent, 0, 0.052, -0.239, 0.274, 0.03, 0.014);
+          }
+          if (op.id % 5 === 3)
+            for (const s of [-1, 1]) {
+              c(ink, s * 0.069, 0.097, -0.191, 0.114, 0.136, 0.114, 0, Math.PI / 2);
+              c(rim, s * 0.069, 0.097, -0.26, 0.092, 0.022, 0.092, 0, Math.PI / 2);
+              e(accent, s * 0.069, 0.097, -0.273, 0.068, 0.012, 0.068, 0, Math.PI / 2);
+            }
+          if (op.id % 5 === 4) c(armor, 0, 0.126, -0.084, 0.421, 0.051, 0.473, 0, 0.11);
           if (op.id === 0) b(accent, 0, 0.162, 0, 0.05, 0.066, 0.32);
         }),
         0,
@@ -10701,7 +12124,14 @@ globalThis.FL = globalThis.FL || {};
     }
     function device(item) {
       return build((b, c, e) => {
-        if (item.block) {
+        if (item.kind === 'flashbang' || item.kind === 'probe') {
+          c(ink, 0, 0, 0, 0.131, 0.221, 0.131);
+          for (const s of [-1, 1]) {
+            c(rim, 0, 0.1 * s, 0, 0.139, 0.029, 0.139);
+            e(item.kind === 'probe' ? 0x54edff : 0xfade79, 0, 0.063 * s, 0, 0.137, 0.012, 0.137);
+          }
+          b(grey, 0.044, 0.087, 0, 0.063, 0.134, 0.068);
+        } else if (item.block) {
           const w = item.door.width,
             h = item.y * 2;
           for (const s of [-1, 1]) {
@@ -10712,7 +12142,11 @@ globalThis.FL = globalThis.FL || {};
           for (const s of [-1, 1]) e(item.owner.op.color, 0, 0.31 * h * s, 0, w, 0.033, 0.144);
         } else if (item.kind === 'camera') {
           c(black, 0, 0, 0, 0.23, 0.15, 0.23);
-          e(0xff6050, 0, 0, 0.113, 0.047, 0.037, 0.035);
+          c(rim, 0, 0.063, 0, 0.254, 0.04, 0.254);
+          c(grey, 0, 0, -0.103, 0.155, 0.126, 0.155, 0, Math.PI / 2);
+          c(ink, 0, 0, -0.165, 0.121, 0.018, 0.121, 0, Math.PI / 2);
+          e(0x31d5ef, 0, 0.012, -0.178, 0.074, 0.039, 0.013);
+          e(0xff6050, 0, 0.046, 0.113, 0.047, 0.037, 0.035);
         } else if (item.kind === 'sensor') {
           c(ink, 0, 0, 0, 0.32, 0.14, 0.32);
           c(rim, 0, 0.067, 0, 0.27, 0.034, 0.27);
@@ -10866,8 +12300,11 @@ globalThis.FL = globalThis.FL || {};
           });
       inventory.clear();
       for (const g of actors.values()) {
+        g.userData.sidearm?.traverse((n) => n.geometry?.dispose());
         g.userData.shield.traverse((n) => n.geometry?.dispose());
         g.userData.heat.geometry.dispose();
+        g.userData.rope.geometry.dispose();
+        g.userData.rope.material.dispose();
         g.userData.heat.material.dispose();
       }
       actors.clear();
@@ -10923,6 +12360,22 @@ globalThis.FL = globalThis.FL || {};
         heat.visible = false;
         g.add(heat);
         g.userData.heat = heat;
+        g.userData.rifle = g.userData.held;
+        if (a.weapons) {
+          const other = kit.pulse(a.weapons[1], false);
+          other.position.copy(g.userData.held.position);
+          other.rotation.copy(g.userData.held.rotation);
+          g.userData.torso.add(other);
+          g.userData.sidearm = other;
+          other.visible = false;
+        }
+        const rope = new T.Mesh(
+          new T.CylinderGeometry(0.014, 0.014, 1, 8),
+          new T.MeshBasicMaterial({ color: 0x242c30 })
+        );
+        rope.visible = false;
+        g.userData.rope = rope;
+        space.add(rope);
         actors.set(a, g);
         space.add(g);
         const shade = shadow.clone();
@@ -11022,7 +12475,33 @@ globalThis.FL = globalThis.FL || {};
         lines.push(line);
       }
     }
-    function preview(op, t) {
+    let display = null;
+    function preview(op, t, gear = false) {
+      if (gear) {
+        const idx = [op.id, op.gun, op.scope].join('/');
+        if (display?.name !== idx) {
+          if (display) display.traverse((n) => n.geometry?.dispose());
+          studio.clear();
+          select = null;
+          display = kit.pulse(op, false);
+          display.name = idx;
+          studio.add(display);
+        }
+        lens.aspect = camera.aspect;
+        lens.updateProjectionMatrix();
+        lens.position.set(0, 0.1, op.gun >= 5 && op.gun < 9 ? 0.98 : 1.61);
+        studio.position.set(lens.aspect * lens.position.z * 0.19, 0.247, 0);
+        studio.rotation.set(0.26, -1.22 + Math.sin(t * 0.7) * 0.39, -0.18, 'YXZ');
+        renderer.clear();
+        renderer.render(stage, lens);
+        return;
+      }
+      if (display) {
+        display.traverse((n) => n.geometry?.dispose());
+        display = null;
+        studio.rotation.set(0, 0, 0);
+      }
+
       if (select?.userData.id !== op.id) {
         studio.clear();
         select = actor(op);
@@ -11044,6 +12523,7 @@ globalThis.FL = globalThis.FL || {};
       renderer.clear();
       renderer.render(stage, lens);
     }
+    const scanView = FL.scanRenderer(T, renderer);
     function render(m, dt, t) {
       renderer.clear();
       if (!m) {
@@ -11051,10 +12531,11 @@ globalThis.FL = globalThis.FL || {};
         return;
       }
       const focus = m.view;
+      if (m.scan && m.cameraFeed?.fixed && !focus.jammed) return scanView(m, focus, camera.aspect);
       beacon.visible = m.planted;
       if (m.planted) beacon.position.set(m.site.x - 0.45, 0.018, m.site.z + 0.38);
       drop.visible = !!m.dropped;
-      if (m.dropped) drop.position.set(m.dropped.x, 0.025, m.dropped.z);
+      if (m.dropped) drop.position.set(m.dropped.x, m.dropped.y - 0.155, m.dropped.z);
       ring.visible = !m.planted || m.site === m.sites[0];
       ringB.visible = !m.planted || m.site === m.sites[1];
       for (const [a, g] of actors) {
@@ -11064,29 +12545,57 @@ globalThis.FL = globalThis.FL || {};
         u.shield.visible = !!a.guard && a.hp > 0;
         u.heat.visible = !!focus.thermal && focus.ads > 0.35 && focus.side !== a.side && a.hp > 0;
         g.rotation.y = a.yaw;
-        g.position.set(a.x, 0, a.z);
+        const hang = (u.hang = FL.damp(u.hang || 0, a.line && a.hp ? 1 : 0, 13, dt));
+        const fallen = (u.fallen = FL.damp(u.fallen || 0, a.hp ? 0 : 1, 7, dt));
+        g.position.set(a.x, a.lift + 0.24 * fallen, a.z);
+        g.rotation.x = fallen * 1.51 - hang * 0.13;
+        u.rope.visible = !!a.line && !!a.hp;
+        if (u.rope.visible) {
+          const from = new T.Vector3(a.x, a.lift + 1, a.z),
+            to = from.clone();
+          to[a.line.axis] = a.line.edge + a.line.sign * 0.16;
+          to.y = a.line.top + 0.025;
+          u.rope.position.lerpVectors(from, to, 0.5);
+          u.rope.scale.y = from.distanceTo(to);
+          u.rope.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), to.sub(from).normalize());
+        }
         const shade = propShadow.get(a);
-        shade.visible = g.visible;
-        shade.position.set(a.x, 0.024, a.z);
+        shade.visible = g.visible && !a.line && !a.fall;
+        shade.position.set(a.x, a.lift + 0.026, a.z);
         const low = FL.clamp((1.1 - a.eye) / 0.7, 0, 1);
         g.scale.y = Math.max(0.56, a.eye / 1.66);
-        if (!a.hp) g.scale.y = 0.102;
-        u.torso.rotation.x = -low * 1.29;
+        g.scale.y *= 1 - 0.16 * fallen;
+        u.torso.rotation.x = -low * 1.29 + hang * 0.25 + Math.sin(t * 2.7 + a.id) * 0.008;
         u.torso.rotation.z = a.view.roll;
         u.head.rotation.x = a.pitch + low * 1.12;
-        u.legs[0].rotation.x = walk * 0.53 - low * 1.37;
-        u.legs[1].rotation.x = -walk * 0.53 - low * 1.37;
+        u.legs[0].rotation.x = walk * 0.53 - low * 1.37 + hang * (0.71 + Math.sin(a.lift * 3) * 0.19);
+        u.legs[1].rotation.x = -walk * 0.53 - low * 1.37 + hang * (0.71 - Math.sin(a.lift * 3) * 0.19);
         u.torso.position.y = 0.88 + Math.abs(walk) * 0.045 - low * 0.445;
         u.torso.position.z = low * 0.54;
         for (const leg of u.legs) {
           leg.position.y = 0.895 - low * 0.468;
           leg.position.z = low * 0.54;
         }
-        u.held.rotation.y = a.target?.hp ? -0.33 : -0.79;
-        u.held.rotation.x = (a.reloadTime ? -0.64 : -0.06 + a.kick * 0.13) + low * 1.13;
+        if (u.sidearm) {
+          u.rifle.visible = !a.slot;
+          u.sidearm.visible = !!a.slot;
+          u.held = a.slot ? u.sidearm : u.rifle;
+        }
+        u.held.rotation.y = FL.damp(u.held.rotation.y, a.ads > 0.1 || a.target?.hp ? -0.33 : -0.79, 17, dt);
+        u.held.rotation.x = FL.damp(
+          u.held.rotation.x,
+          (a.reloadTime ? -0.64 : -0.06 + a.kick * 0.13 + a.pitch * 0.33) + low * 1.13,
+          22,
+          dt
+        );
       }
       for (const [item, g] of inventory) {
-        g.visible = item.active && !(item.kind === 'smoke' && focus.thermal);
+        if (item.kind === 'probe' || item.kind === 'flashbang') {
+          g.position.set(item.x, item.y, item.z);
+          g.rotation.x = t * 12;
+        }
+        if (item.kind === 'camera' && Number.isFinite(item.yaw)) g.rotation.y = item.yaw;
+        g.visible = item !== m.cameraFeed?.source && item.active && !(item.kind === 'smoke' && focus.thermal);
         if (g.userData.special && item.kind === 'fire') g.scale.y = 0.28 + Math.sin(t * 14) * 0.041;
       }
       for (const decal of decals) if (decal.userData.box && !decal.userData.box.active) decal.visible = false;
@@ -11137,16 +12646,23 @@ globalThis.FL = globalThis.FL || {};
             sprint * 0.5 +
             Math.sin(focus.stride * 2) * 0.008 * bounce -
             Math.min(0.23, focus.use * 0.6),
-          -0.586 + 0.127 * a + k * 0.043
+          (focus.slot && focus.op.gun < 9 ? -0.505 : -0.586) + 0.127 * a + k * 0.043
         );
         view.rotation.set(
-          0.04 * v + k * 0.062 - 0.48 * r - sprint,
+          0.04 * v +
+            k * 0.062 -
+            0.48 * r -
+            sprint -
+            Math.sin((Math.PI * (focus.swapDelay || 0)) / 0.26) * 0.64,
           0.116 * v + 0.28 * r + sprint * 2.8,
           -0.043 * v - 0.79 * r + focus.lean * 0.055 * v,
           'YXZ'
         );
         glow.visible = !!focus.flash && view.visible;
-        glow.position.set(0, 0.026, -0.48).applyEuler(view.rotation).add(view.position);
+        glow.position
+          .set(0, focus.slot ? 0.074 : 0.026, focus.slot ? (focus.op.gun < 9 ? -0.145 : -0.54) : -0.48)
+          .applyEuler(view.rotation)
+          .add(view.position);
         glow.rotation.set(t * 51, t * 32, 0);
         glow.scale.set(1, 1, 1.83);
       }
@@ -11332,7 +12848,8 @@ globalThis.FL = globalThis.FL || {};
   ];
   function spawn(u, choice, m) {
     if (!choice) return;
-    const [x, z, yaw] = spawns[u.side][choice - 1];
+    const [x, z, yaw] =
+      m.layout.estate && !u.side ? m.layout.entries[[0, 2, 4][choice - 1]] : spawns[u.side][choice - 1];
     u.yaw = yaw;
     const avoid = m.units.filter((a) => a !== u && (a.bot || a.spawned));
     for (let i = 0; i < 65; i++) {
@@ -11353,43 +12870,54 @@ globalThis.FL = globalThis.FL || {};
     c.fillRect(0, 0, 960, 780);
     c.save();
     c.translate(480, 390);
-    c.scale(27, 27);
+    const scale = map.estate ? 16 : 27,
+      xx = map.estate ? 28 : 16,
+      zz = map.estate ? 22 : 13;
+    c.scale(scale, scale);
     c.fillStyle = '#233643';
-    c.fillRect(-16, -13, 32, 26);
-    for (let i = -16; i <= 16; i++) {
+    c.fillRect(-xx, -zz, xx * 2, zz * 2);
+    for (let i = -xx; i <= xx; i++) {
       c.fillStyle = '#ffffff0c';
-      c.fillRect(i, -13, 0.027, 26);
-      c.fillRect(-16, i, 32, 0.027);
+      c.fillRect(i, -zz, 0.027, zz * 2);
+      c.fillRect(-xx, i, 2 * xx, 0.027);
     }
     for (const b of map.solids) {
-      if (b.kind === 'lintel') continue;
+      if (b.y0 >= 1.83 || b.kind === 'lintel') continue;
       c.fillStyle = { case: '#556873', drywall: '#ffca5b', boards: '#d67f56' }[b.kind] || '#a6b7c3';
       c.fillRect(b.x0, b.z0, Math.max(0.22, b.w), Math.max(0.22, b.d));
     }
     c.restore();
     c.textAlign = 'center';
     c.font = '25px Plex';
-    for (const [name, x, z] of [
-      ['SOUTH ENTRY', 0, 12.4],
-      ['SERVICE', 13, 1],
-      ['WEST', -13, 1],
-      ['NORTH', 0, -11.6],
-    ]) {
+    for (const [name, x, z] of map.estate
+      ? [
+          ['SOUTH', 0, 21],
+          ['GARAGE', map.gx, map.gz],
+          ['SKYLIGHT', map.hx, map.hz],
+          ['NORTH', 0, -20],
+        ]
+      : [
+          ['SOUTH ENTRY', 0, 12.4],
+          ['SERVICE', 13, 1],
+          ['WEST', -13, 1],
+          ['NORTH', 0, -11.6],
+        ]) {
       c.fillStyle = '#a2afba';
-      c.fillText(name, 480 + x * 27, 390 + z * 27);
+      c.fillText(name, 480 + x * scale, 390 + z * scale);
     }
     function dot(x, z, label, color) {
       c.fillStyle = color;
       c.beginPath();
-      c.arc(480 + x * 27, 390 + z * 27, 23, 0, Math.PI * 2);
+      c.arc(480 + x * scale, 390 + z * scale, 23, 0, Math.PI * 2);
       c.fill();
       c.fillStyle = '#0c1822';
       c.font = '700 28px Barlow';
-      c.fillText(label, 480 + x * 27, 399 + z * 27);
+      c.fillText(label, 480 + x * scale, 399 + z * scale);
     }
-    dot(1.45, -0.68, 'A', '#ffbf53');
+    dot(map.siteA?.x ?? 1.45, map.siteA?.z ?? -0.68, 'A', '#ffbf53');
     dot(map.siteB.x, map.siteB.z, 'B', '#ffbf53');
-    const [x, z] = spawns[FL.roster[state.id].side][state.spawn - 1];
+    const side = FL.roster[state.id].side,
+      [x, z] = map.estate && !side ? map.entries[[0, 2, 4][state.spawn - 1]] : spawns[side][state.spawn - 1];
     dot(x, z, 'S', '#5bffe2');
   }
   let state;
@@ -11402,6 +12930,8 @@ globalThis.FL = globalThis.FL || {};
     return b;
   };
   function setup({ pick, commit }) {
+    $('arena').replaceChildren(...FL.maps.map((title, i) => new Option(title, i)));
+    $('arena').value = '24';
     const ui = $('selection'),
       tabs = [...ui.querySelectorAll('.stepTabs button')];
     const label = () => ($('arena').disabled ? 'Join room' : state.online ? 'Create room' : 'Deploy');
@@ -11469,8 +12999,11 @@ globalThis.FL = globalThis.FL || {};
           pick(next.id);
         };
       }
+      const scroll = $('mapButtons').scrollTop;
       $('mapButtons').replaceChildren(
-        ...FL.maps.map((title, i) => {
+        ...FL.maps.map((_, k) => {
+          const i = (k + 24) % FL.maps.length,
+            title = FL.maps[i];
           const b = btn(
             title,
             () => {
@@ -11483,6 +13016,9 @@ globalThis.FL = globalThis.FL || {};
           return b;
         })
       );
+      $('mapButtons').scrollTop = scroll;
+      if (step === 0 && $('arena').disabled)
+        $('mapButtons').querySelector('.selected')?.scrollIntoView({ block: 'nearest' });
       $('startPoints').replaceChildren(
         ...spawnNames[side].map((title, i) =>
           btn(
@@ -11497,11 +13033,7 @@ globalThis.FL = globalThis.FL || {};
       );
       $('mapNote').textContent = $('arena').disabled
         ? 'The host selected this map. Choose a team and starting position.'
-        : [
-            'Central warehouse with branching passages.',
-            'Cross the freezer aisles to reach the north objective.',
-            'Fight through split lanes and the east maintenance bay.',
-          ][+$('arena').value];
+        : FL.venues[+$('arena').value][1];
       if (step === 0) plan();
       if (step === 1) drawCards();
       if (step === 2) {
@@ -11511,6 +13043,7 @@ globalThis.FL = globalThis.FL || {};
             const b = btn(
               i ? gun.weapon : 'Signature · ' + gun.weapon,
               () => {
+                ui.dataset.backup = '';
                 $('primaryKit').value = i;
                 draw();
               },
@@ -11524,6 +13057,20 @@ globalThis.FL = globalThis.FL || {};
             return b;
           })
         );
+        const last = $('backupKit').value || 0;
+        $('backupKit').replaceChildren(
+          ...FL.sidearms(op.id).map((g, i) => new Option(g.weapon + ' · ' + g.type, i))
+        );
+        $('backupKit').value = last;
+        const gun = FL.sidearms(op.id)[last];
+        $('backupNote').textContent =
+          gun.mag +
+          ' rounds   /   ' +
+          (gun.pellets > 1 ? gun.pellets + ' × ' : '') +
+          gun.damage +
+          ' damage   /   ' +
+          gun.reload +
+          ' s reload';
         $('kitNote').textContent = 'Middle mouse  /  ' + options[+$('utilityKit').value];
       }
       info(op);
@@ -11534,6 +13081,7 @@ globalThis.FL = globalThis.FL || {};
         ['Entry', spawnNames[side][state.spawn - 1]],
         ['Operator', op.name],
         ['Primary', $('weapon').textContent],
+        ['Secondary', FL.sidearms(op.id)[+$('backupKit').value].weapon],
         ['Optic', $('opticKit').selectedOptions[0].text],
         ['Utility', $('utilityKit').selectedOptions[0].text],
       ]) {
@@ -11559,7 +13107,14 @@ globalThis.FL = globalThis.FL || {};
         })
     );
     $('findOp').oninput = drawCards;
-    $('opticKit').onchange = $('utilityKit').onchange = draw;
+    $('backupKit').onchange = () => {
+      ui.dataset.backup = '1';
+      draw();
+    };
+    $('opticKit').onchange = $('utilityKit').onchange = () => {
+      ui.dataset.backup = '';
+      draw();
+    };
     $('ready').onclick = () => {
       if (state.step < 3) {
         state.step++;
@@ -11613,6 +13168,7 @@ globalThis.FL = globalThis.FL || {};
       (_, i) => '<span>' + bearings[i % 8] + '</span>'
     ).join('');
     function start(m) {
+      $('scoreTable').hidden = true;
       tags.clear();
       icons.clear();
       feed.length = 0;
@@ -11678,7 +13234,25 @@ globalThis.FL = globalThis.FL || {};
         spectate = !p.hp,
         live = !scout && !spectate;
       const timer = Math.ceil(m.time);
-      $('feedExit').hidden = !m.cameraFeed;
+      const s = m.series;
+      if (s) {
+        write($('roundNo'), (s.n > 6 ? 'OT ' : 'ROUND ') + s.n);
+        write($('aScore'), s.wins[+s.flip]);
+        write($('dScore'), s.wins[1 - Number(s.flip)]);
+        if (!$('scoreTable').hidden) write($('scoreTable'), FL.board(m));
+      } else for (const el of ['aScore', 'dScore', 'roundNo']) write($(el), '');
+      $('feedExit').hidden = !m.cameraFeed && !spectate;
+      $('scanBtn').hidden = $('nextCam').hidden = !scout?.fixed;
+      write($('feedExit'), m.cameraFeed ? 'Exit view' : 'Intel');
+      $('stash').hidden = !live;
+      write(
+        $('stash'),
+        (a.slot ? '2  /  SIDEARM' : '1  /  PRIMARY') +
+          '     B  FLASH ×' +
+          a.flashes +
+          '     T  CAM ×' +
+          a.cams
+      );
       $('feedUse').hidden = !m.cameraFeed || !p.rover;
       $('dazzle').style.opacity = a.thermal ? '0' : String(Math.min(0.92, (a.dazzle || 0) * 1.4));
       for (const [actor, el] of icons) el.classList.toggle('dead', !actor.hp);
@@ -11749,7 +13323,8 @@ globalThis.FL = globalThis.FL || {};
           ? scout.jammed
             ? 'Signal lost'
             : scout.fixed
-              ? '6 · Cycle camera   /   5 · Exit'
+              ? (m.scan ? '3D SCAN   /   Look to orbit   /   X · Live' : 'X · 3D scan') +
+                '   /   6 · Cycle   /   5 · Exit'
               : '5 · Exit drone   /   Z · Ping'
           : (scout
               ? scout.jammed
@@ -11766,9 +13341,11 @@ globalThis.FL = globalThis.FL || {};
       write(
         $('observe'),
         spectate
-          ? a.hp
-            ? 'Spectating  ' + a.name + (touch ? '' : '   /   Space · Switch')
-            : 'Squad eliminated  /  Defuser live'
+          ? scout
+            ? 'Team camera'
+            : a.hp
+              ? 'Spectating  ' + a.name + (touch ? '' : '   /   Q E · Switch    5 · Intel')
+              : 'Squad eliminated  /  Defuser live'
           : ''
       );
       for (const k of ['actions', 'aimTouch', 'trigger']) $(k).hidden = !live;
@@ -11804,7 +13381,13 @@ globalThis.FL = globalThis.FL || {};
       const barrier = live ? FL.pick(m.layout.solids, a.origin(), a.direction(), 2.15) : null;
       let label = '',
         key = 'F';
-      if (task) label = task.label;
+      if (live && a.line) {
+        key = 'Space';
+        label = 'Detach · W/S climb · A/D slide · Shift fast';
+      } else if (live && FL.edgeFor?.(a)) {
+        key = 'Space';
+        label = 'Hold to rappel';
+      } else if (task) label = task.label;
       else if (barrier?.kind === 'boards') {
         key = 'V';
         label = 'Break barricade';
@@ -11819,13 +13402,26 @@ globalThis.FL = globalThis.FL || {};
       $('hint').hidden = !label || !!a.task || !!a.reloadTime;
       write(
         $('hint').querySelector('kbd'),
-        touch ? { F: 'Use', V: 'Break', G: 'Gadget', R: 'Reload' }[key] : key
+        touch ? { Space: 'Rope', F: 'Use', V: 'Break', G: 'Gadget', R: 'Reload' }[key] : key
       );
       write($('hint').querySelector('span'), (task ? 'Hold · ' : '') + label);
       $('interaction').hidden = !a.reloadTime && !a.task;
       write($('interaction').firstElementChild, a.reloadTime ? 'Reloading' : a.task?.label || '');
       $('interaction').querySelector('i').style.width = 100 * progress + '%';
-      write($('area'), FL.zone(v.x, v.z));
+      write(
+        $('area'),
+        m.layout.estate
+          ? a.line
+            ? 'Rappel'
+            : a.lift >= 3
+              ? 'Rooftop'
+              : Math.abs(v.x) < m.layout.w && Math.abs(v.z) < m.layout.d
+                ? m.layout.title
+                : Math.abs(v.x - m.layout.gx) < 3.6 && Math.abs(v.z - m.layout.gz) < 4.2
+                  ? 'Garage'
+                  : 'Grounds'
+          : FL.zone(v.x, v.z)
+      );
       write(
         $('stance'),
         scout
@@ -11857,10 +13453,108 @@ globalThis.FL = globalThis.FL || {};
 <script>
 'use strict';
 (() => {
+  const seat = (i, flip) => (flip ? (i + 5) % 10 : i);
+  const reversed = (n) => (n >= 4 && n <= 6) || n === 8;
+  const role = (id, team) => (FL.roster[id]?.side === team ? id : id + (team ? 3 : -3));
+  const team = (s, i) => Number(i >= 5) ^ Number(s.flip);
+  function newSet(m) {
+    const roster = Array(10).fill(null);
+    for (const a of m.units) roster[a.id] = a.op.id;
+    return {
+      n: 1,
+      flip: false,
+      wins: [0, 0],
+      history: [],
+      roster,
+      stats: roster.map(() => [0, 0]),
+      more: false,
+    };
+  }
+  function settle(m) {
+    const s = m.series;
+    if (s.history.length >= s.n) return;
+    const victor = m.winner ^ Number(s.flip);
+    s.history.push(victor);
+    s.wins[victor]++;
+    for (const u of m.units) {
+      const row = s.stats[seat(u.id, s.flip)];
+      row[0] += u.kills;
+      row[1] += Number(!u.hp);
+    }
+    s.more = s.wins[victor] < (s.n <= 6 ? 4 : 5) && !m.forfeit;
+  }
+  function preferred(s, id) {
+    const side = Number(id >= 5) ^ Number(reversed(s.n + 1));
+    return role(s.roster[id], side);
+  }
+  function advance(s, choices = {}, left = []) {
+    const used = new Set(),
+      n = s.n + 1,
+      flip = reversed(n);
+    const roster = s.roster.map((id, slot) => {
+      if (id == null || left.includes(slot)) return null;
+      const side = Number(slot >= 5) ^ Number(flip);
+      const requested = choices[slot];
+      const pick = [requested, preferred(s, slot), ...FL.roster.map((o) => o.id)].find(
+        (v) => Number.isInteger(v) && FL.roster[v]?.side === side && !used.has(v)
+      );
+      used.add(pick);
+      return pick;
+    });
+    return { ...s, n, flip, roster, more: false };
+  }
+  function oriented(room, s) {
+    const map = (arr) => Array.from({ length: 10 }, (_, i) => arr?.[seat(i, s.flip)] ?? 0);
+    return {
+      ...room,
+      roster: s.roster.map((_, i) => s.roster[seat(i, s.flip)]),
+      kits: map(room.kits),
+      entries: map(room.entries),
+      host: seat(room.host, s.flip),
+    };
+  }
+  function board(m) {
+    const s = m.series;
+    if (!s) return '';
+    return [0, 1]
+      .map((side) => {
+        const rows = m.units
+          .filter((u) => u.side === side)
+          .map((u) => {
+            const id = seat(u.id, s.flip),
+              stat = s.stats[id],
+              playing = s.history.length < s.n;
+            return (
+              (u === m.player ? '▶ ' : '  ') +
+              (u.hp ? '● ' : '× ') +
+              u.name.padEnd(17) +
+              '   ' +
+              (stat[0] + (playing ? u.kills : 0)) +
+              '   ' +
+              (stat[1] + (playing && !u.hp ? 1 : 0))
+            );
+          });
+        return (
+          (side ? 'DEFENSE' : 'ATTACK ') +
+          '   ' +
+          s.wins[side ^ Number(s.flip)] +
+          '             K   D\n' +
+          rows.join('\n')
+        );
+      })
+      .join('\n\n');
+  }
+  Object.assign(FL, { seat, reversed, teamIndex: team, newSet, settle, preferred, advance, oriented, board });
+})();
+
+</script>
+<script>
+'use strict';
+(() => {
   const xyz = (p) => p && [p.x, p.y, p.z];
   const point = (v) => v && { x: v[0], y: v[1], z: v[2] };
   const fields =
-    'x z yaw pitch eye lean wave stride ads fovLift vx vz mode sprinting hp maxHp kills armored charges plates ammo reserve reloadTime gadgetTime use kx ky kick flash bot sensors quiet guard thermal cloak boost focusTime dazzle slow'.split(
+    'x z yaw pitch eye lean wave stride ads fovLift vx vz mode sprinting hp maxHp kills armored charges plates ammo reserve reloadTime gadgetTime use kx ky kick flash bot sensors quiet guard thermal cloak boost focusTime dazzle slow slot flashes cams swapDelay lift line'.split(
       ' '
     );
   const events = new Set([
@@ -11878,6 +13572,11 @@ globalThis.FL = globalThis.FL || {};
     'beep',
   ]);
   const commands = new Set([
+    'Digit1',
+    'Digit2',
+    'Switch',
+    'KeyB',
+    'KeyT',
     'Secondary',
     'KeyG',
     'KeyR',
@@ -11888,7 +13587,7 @@ globalThis.FL = globalThis.FL || {};
     'Space',
     'Fire',
   ]);
-  const smooth = ['x', 'z', 'pitch', 'eye', 'lean', 'wave', 'stride', 'ads', 'fovLift'];
+  const smooth = ['lift', 'x', 'z', 'pitch', 'eye', 'lean', 'wave', 'stride', 'ads', 'fovLift'];
   // Keep dynamic references (scene objects, collision meshes, navigation and audio) out of packets.
   class OnlineRound extends FL.Match {
     constructor(layout, room, slot, emit = () => {}) {
@@ -11978,6 +13677,8 @@ globalThis.FL = globalThis.FL || {};
     }
     command(code, a = this.player, scout = this.scout) {
       if (!this.guest) return super.command(code, a, scout);
+      if (code === 'KeyX' || (!a.hp && ['KeyQ', 'KeyE', 'Space'].includes(code)))
+        return super.command(code, a, scout);
       if (code === 'KeyZ') {
         this.pendingPing = this.pingPoint();
         return;
@@ -12010,6 +13711,8 @@ globalThis.FL = globalThis.FL || {};
     controls() {
       const d = this.scout || (this.player.rover && this.cameraFeed) || this.player;
       return {
+        round: this.series?.n || 1,
+        next: this.nextPicks?.[this.identity],
         keys: [...d.keys],
         yaw: d.yaw,
         pitch: d.pitch,
@@ -12032,9 +13735,10 @@ globalThis.FL = globalThis.FL || {};
         if (this.phase === 'prep') this.carrier = this.units.find((b) => !b.side && b.hp)?.id ?? -1;
         else {
           this.carrier = -1;
-          this.dropped = { x: a.x, z: a.z, y: 0.18 };
+          this.dropped = this.dropPack(a);
         }
       }
+      if (!this.units.some((u) => u.side === a.side && u.hp)) this.forfeit = true;
       this.notify(a.name + ' disconnected');
       this.check();
     }
@@ -12110,10 +13814,13 @@ globalThis.FL = globalThis.FL || {};
         i.paused,
         i.door?.axis,
         i.door?.width,
+        i.yaw,
+        i.tilt,
       ]);
       const drones = this.scouts.map((d) => d && [d.x, d.y, d.z, d.vx, d.vy, d.vz, d.jammed, d.grounded]);
       const { phase, time, elapsed, planted, scanned, winner, reason, changes, history, ack } = this;
       return {
+        series: this.series,
         phase,
         time,
         elapsed,
@@ -12200,6 +13907,7 @@ globalThis.FL = globalThis.FL || {};
         before = this.phase;
       this.lastSeq = seq;
       const f = frame;
+      if (f.series) this.series = f.series;
       this.site = this.sites[f.site];
       this.carrier = f.carrier;
       this.dropped = f.dropped;
@@ -12220,7 +13928,8 @@ globalThis.FL = globalThis.FL || {};
       this.actions = this.actions.filter(([id]) => id > f.ack[this.local]);
       while (this.applied < f.changes.length) this.applyWall(f.changes[this.applied++]);
       for (let i = 0; i < f.items.length; i++) {
-        const [kind, owner, pos, door, panel, active, fuse, jammed, used, paused, axis, width] = f.items[i];
+        const [kind, owner, pos, door, panel, active, fuse, jammed, used, paused, axis, width, yaw, tilt] =
+          f.items[i];
         const item =
           this.items[i] ||
           this.place(
@@ -12230,12 +13939,22 @@ globalThis.FL = globalThis.FL || {};
             this.doors[door] || (axis ? { axis, width } : null),
             this.panels[panel]
           );
-        Object.assign(item, { active, fuse, jammed, used, paused, owner: this.bySlot[owner] });
+        Object.assign(item, point(pos), {
+          active,
+          fuse,
+          jammed,
+          used,
+          paused,
+          yaw,
+          tilt,
+          owner: this.bySlot[owner],
+        });
         if (item.block) item.block.active = active;
       }
       for (const a of this.units) {
         const [values, view, task, rover] = f.units[a.id];
         const target = Object.fromEntries(fields.map((k, j) => [k, values[j]]));
+        if (a.slot !== target.slot) FL.swap(a, target.slot, true);
         target.view = { ...point(view), roll: view[3] };
         a.task = task ? { label: String(task[0]), duration: task[1] } : null;
         if (a === this.player) {
@@ -12263,7 +13982,14 @@ globalThis.FL = globalThis.FL || {};
               ].includes(key)
             )
               a[key] = target[key];
-          if (!this.scout && !a.vault) this.reconcile(a, target, lag);
+          if (!this.scout && !a.vault) {
+            if (target.line) {
+              a.latched = a.keys.has('Space');
+              a.x = target.x;
+              a.z = target.z;
+              a.correction = null;
+            } else this.reconcile(a, target, lag);
+          }
         } else {
           if (first) Object.assign(a, target);
           else {
@@ -12284,7 +14010,7 @@ globalThis.FL = globalThis.FL || {};
         }
         this.reconcile(d, { x, z, vx, vz }, lag);
       }
-      if (!this.player.hp) this.cameraFeed = null;
+      if (!this.player.hp && !this.cameraFeed?.fixed) this.cameraFeed = null;
       if (!this.focus.hp) this.spectate();
       for (const event of f.history) this.replay(event);
       if (this.phase === 'end') {
@@ -12331,15 +14057,19 @@ globalThis.FL = globalThis.FL || {};
 'use strict';
 (() => {
   const $ = (id) => document.getElementById(id);
-  const hosted = !!document.querySelector('meta[name="faultline-relay"]');
-  const liveURL = 'https://faultline-killhouse.husheddock2.chatgpt.site/';
+  const liveURL = 'https://iceyballs34-jpg.github.io/faultline/';
+  const pages = location.href.startsWith(liveURL);
+  const hosted = pages || !!document.querySelector('meta[name="faultline-relay"]');
+  const endpoint = pages ? 'https://faultline-killhouse.husheddock2.chatgpt.site/api/room' : '/api/room';
   async function request(payload, keepalive = false) {
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), 6500);
     try {
-      const res = await fetch('/api/room', {
+      const res = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        headers: { 'Content-Type': pages ? 'text/plain;charset=UTF-8' : 'application/json' },
         body: JSON.stringify(payload, (_, v) =>
           typeof v === 'number' && Math.abs(v) < 1e5 ? Math.round(v * 10000) / 10000 : v
         ),
@@ -12444,7 +14174,8 @@ globalThis.FL = globalThis.FL || {};
         message('Select and copy this code manually.');
       }
     }
-    $('copyRoom').onclick = () => session && copy(location.origin + '/#room=' + session.code);
+    $('copyRoom').onclick = () =>
+      session && copy((pages ? liveURL : location.origin + '/') + '#room=' + session.code);
     $('copyFriend').onclick = () => profile && copy(profile.tag);
     function displayPeople() {
       if (!book) return;
@@ -12685,19 +14416,29 @@ globalThis.FL = globalThis.FL || {};
           if (s.start) delay = 0;
         } else {
           delay = Math.max(0, 74 - ping);
-          if (!m) {
+          const series = r.state?.series;
+          if (!m || (!s.host && series && series.n > m.series.n)) {
             if (!s.host && !r.state) {
               delay = 100;
               return;
             }
             panel.close();
-            enter(r, s.slot);
+            enter(r, s.slot, series);
           }
           const match = current();
           if (!match) return;
           match.pingMs = ping;
-          if (s.host) match.receive(r.inputs);
-          else if (r.state) match.sync(r.state, r.seq, Math.min(0.28, 0.075 + ping / 1000));
+          if (s.host && match === m) {
+            const inputs = [];
+            for (const [key, seq, age, data] of r.inputs) {
+              if (age > 12000 && !match.absent.includes(key)) match.absent.push(key);
+              if (data?.round === match.series.n && Number.isInteger(data.next))
+                match.nextPicks[key] = data.next;
+              if (!data || data.round === match.series.n || age > 12000)
+                inputs.push([FL.seat(key, match.series.flip), seq, age, data]);
+            }
+            match.receive(inputs);
+          } else if (r.state) match.sync(r.state, r.seq, Math.min(0.28, 0.075 + ping / 1000));
           if (r.stage === 'done') s.done = true;
         }
       } catch (e) {
@@ -12767,9 +14508,16 @@ globalThis.FL = globalThis.FL || {};
     ['KeyE', 'Lean right', 'KeyE'],
     ['KeyC', 'Crouch', 'KeyC'],
     ['ControlLeft', 'Prone', 'ControlLeft', 'ControlRight'],
-    ['Space', 'Vault / jump', 'Space'],
+    ['Space', 'Vault / rappel / jump', 'Space'],
     ['Fire', 'Fire', 'Mouse0', 'KeyJ'],
     ['Aim', 'Aim', 'Mouse2', 'KeyK'],
+    ['Digit1', 'Primary', 'Digit1'],
+    ['Digit2', 'Secondary weapon', 'Digit2'],
+    ['Switch', 'Swap weapons', 'KeyY'],
+    ['KeyB', 'Throw flash', 'KeyB'],
+    ['KeyT', 'Throw camera', 'KeyT'],
+    ['KeyX', 'Room scan', 'KeyX'],
+    ['Tab', 'Scoreboard', 'Tab'],
     ['KeyR', 'Reload', 'KeyR'],
     ['KeyV', 'Break boards', 'KeyV'],
     ['KeyF', 'Use', 'KeyF'],
@@ -12938,15 +14686,18 @@ globalThis.FL = globalThis.FL || {};
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.save();
     ctx.translate(480, 390);
-    ctx.scale(28, 28);
+    const scale = layout.estate ? 16 : 28,
+      xx = layout.estate ? 28 : 16,
+      zz = layout.estate ? 22 : 13;
+    ctx.scale(scale, scale);
     ctx.fillStyle = '#19262d';
-    ctx.fillRect(-16, -13, 32, 26);
+    ctx.fillRect(-xx, -zz, xx * 2, zz * 2);
     ctx.fillStyle = '#24353d';
-    for (let i = -16; i < 17; i++) ctx.fillRect(i, -13, 0.024, 26);
-    for (let j = -13; j < 14; j++) ctx.fillRect(-16, j, 32, 0.024);
+    for (let i = -xx; i <= xx; i++) ctx.fillRect(i, -zz, 0.024, zz * 2);
+    for (let j = -zz; j <= zz; j++) ctx.fillRect(-xx, j, xx * 2, 0.024);
     for (const b of layout.solids) {
       if (!b.active) continue;
-      if (b.kind === 'lintel' && b.y0 > 1.83) continue;
+      if (b.y0 >= 1.83) continue;
       ctx.fillStyle = b.metal
         ? '#74c9eb'
         : { case: '#637380', drywall: '#fec95d', boards: '#fe6734', lintel: '#b394ee' }[b.kind] || '#b4bfc3';
@@ -12955,18 +14706,25 @@ globalThis.FL = globalThis.FL || {};
       ctx.fillRect(b.x - w / 2, b.z - d / 2, w, d);
     }
     ctx.save();
-    ctx.scale(1 / 28, 1 / 28);
+    ctx.scale(1 / scale, 1 / scale);
     ctx.textAlign = 'center';
     ctx.font = '18px Plex,monospace';
     ctx.fillStyle = '#d1dfe4';
-    for (const [x, z, name] of [
-      [0, 10.9, 'SOUTH ENTRY'],
-      [-13.48, 0.76, 'WEST ANNEX'],
-      [0.44, -1.26, 'UNIT 01'],
-      [13, -2, 'SERVICE'],
-      [0.1, -11, 'LOADING BAY'],
-    ]) {
-      ctx.fillText(name, x * 28, z * 28);
+    for (const [x, z, name] of layout.estate
+      ? [
+          [0, 21, 'SOUTH'],
+          [layout.gx, layout.gz, 'GARAGE'],
+          [layout.hx, layout.hz, 'SKYLIGHT'],
+          [0, -20, 'NORTH'],
+        ]
+      : [
+          [0, 10.9, 'SOUTH ENTRY'],
+          [-13.48, 0.76, 'WEST ANNEX'],
+          [0.44, -1.26, 'UNIT 01'],
+          [13, -2, 'SERVICE'],
+          [0.1, -11, 'LOADING BAY'],
+        ]) {
+      ctx.fillText(name, x * scale, z * scale);
     }
     ctx.restore();
     if (match && !match.practice && match.found) {
@@ -13024,7 +14782,7 @@ globalThis.FL = globalThis.FL || {};
     renderer.shadowMap.autoUpdate = false;
     renderer.shadowMap.needsUpdate = true;
     renderer.outputColorSpace = T.SRGBColorSpace;
-    let layout = FL.createLayout();
+    let layout = FL.createLayout(24);
     let player = new FL.Motion(layout),
       match = null,
       op = 0;
@@ -13076,7 +14834,10 @@ globalThis.FL = globalThis.FL || {};
       pad = FL.controller();
     const rooms = FL.lobby({
       choose: (suggested, info) => choose(suggested ?? op, info),
-      enter: (room, id) => begin(false, room, id),
+      enter: (room, id, s) => {
+        if (match) resetRound();
+        begin(false, room, id, s);
+      },
       quit: cleanup,
       current: () => match,
       advanceHost,
@@ -13089,11 +14850,43 @@ globalThis.FL = globalThis.FL || {};
       settings: 'Settings',
       map: 'Floor plan',
     };
-    const views = [
-      { title: 'South entry', x: -4.73, y: 1.36, z: 12.48, yaw: -0.194, pitch: 0.068, fov: 53 },
-      { title: 'West passage', x: -4.7, y: 1.32, z: 10.05, yaw: 0.37, pitch: 0.068, fov: 61 },
-      { title: 'Loading bay', x: -9.4, y: 1.48, z: -5.1, yaw: -0.97, pitch: 0.108, fov: 64 },
-    ];
+    function views() {
+      return layout.estate
+        ? [
+            {
+              title: layout.title + ' · Drive',
+              x: -9.8,
+              y: 3.53,
+              z: 20.6,
+              yaw: -0.36,
+              pitch: -0.09,
+              fov: 52,
+            },
+            {
+              title: 'Skylight',
+              x: layout.hx - 3,
+              y: 9.5,
+              z: layout.hz + 5,
+              yaw: -0.56,
+              pitch: -0.74,
+              fov: 60,
+            },
+            {
+              title: 'Garage',
+              x: layout.gx - 2.6,
+              y: 2.3,
+              z: layout.gz + 10.1,
+              yaw: -0.32,
+              pitch: -0.087,
+              fov: 61,
+            },
+          ]
+        : [
+            { title: 'South entry', x: -4.73, y: 1.36, z: 12.48, yaw: -0.194, pitch: 0.068, fov: 53 },
+            { title: 'West passage', x: -4.7, y: 1.32, z: 10.05, yaw: 0.37, pitch: 0.068, fov: 61 },
+            { title: 'Loading bay', x: -9.4, y: 1.48, z: -5.1, yaw: -0.97, pitch: 0.108, fov: 64 },
+          ];
+    }
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     function resize() {
       const w = innerWidth,
@@ -13137,9 +14930,11 @@ globalThis.FL = globalThis.FL || {};
       resize();
     };
     function preview(index) {
-      activeCamera = (index + views.length) % views.length;
-      $('camName').textContent = views[activeCamera].title;
+      const list = views();
+      activeCamera = (index + list.length) % list.length;
+      $('camName').textContent = list[activeCamera].title;
       document.querySelectorAll('.indicators button').forEach((btn, i) => {
+        btn.setAttribute('aria-label', list[i].title);
         btn.classList.toggle('active', i === activeCamera);
         btn.setAttribute('aria-pressed', String(i === activeCamera));
       });
@@ -13155,6 +14950,7 @@ globalThis.FL = globalThis.FL || {};
       toastTimer = setTimeout(() => ($('toast').textContent = ''), duration);
     }
     function clearInput() {
+      $('scoreTable').hidden = true;
       current().release();
       stickId = lookId = null;
       $('stick').firstElementChild.style.transform = '';
@@ -13219,7 +15015,22 @@ globalThis.FL = globalThis.FL || {};
         fallback();
       }
     }
+    let interval = null;
+    function resetRound() {
+      clearInterval(interval);
+      clearInput();
+      playing = false;
+      if (dialog.open) dialog.close();
+      if (document.pointerLockElement === canvas) document.exitPointerLock();
+      visual.clear();
+      house.reset();
+      match = null;
+      $('summary').hidden = true;
+      menu.classList.remove('paused');
+      $('reset').hidden = true;
+    }
     function cleanup() {
+      clearInterval(interval);
       rooms.leave();
       $('error').textContent = '';
       if (dialog.open) {
@@ -13256,7 +15067,29 @@ globalThis.FL = globalThis.FL || {};
       $('selection').hidden = false;
       op = picker(id, opening, rooms.choosing, info);
     }
+    function nextRound() {
+      const m = match;
+      if (!m?.series?.more || m.guest) return;
+      const key = m.identity;
+      m.nextPicks[key] = +$('nextRole').value;
+      const s = FL.advance(m.series, m.nextPicks, m.absent || []);
+      if (
+        m.online &&
+        (!s.roster.slice(0, 5).some((x) => x !== null) || !s.roster.slice(5).some((x) => x !== null))
+      ) {
+        m.series.more = false;
+        clearInterval(interval);
+        $('draft').hidden = true;
+        $('again').textContent = 'Online lobby';
+        $('why').textContent = 'The opposing team left.';
+        return;
+      }
+      resetRound();
+      if (!m.online) op = s.roster[key];
+      begin(false, m.baseRoom, m.online ? key : null, s);
+    }
     function finish() {
+      if (!match.guest) FL.settle(match);
       menu.hidden = true;
       if (dialog.open) {
         returnToPlay = false;
@@ -13270,8 +15103,59 @@ globalThis.FL = globalThis.FL || {};
       if (document.pointerLockElement === canvas) document.exitPointerLock();
       hud.hidden = true;
       $('summary').hidden = false;
-      $('resultTeam').textContent = (match.winner ? 'Defenders' : 'Attackers') + ' win';
-      $('outcome').textContent = match.winner === match.side ? 'Victory' : 'Defeat';
+      const s = match.series;
+      const more = s.more,
+        ourTeam = Number(match.side) ^ Number(s.flip);
+      $('resultTeam').textContent =
+        (more ? 'Round ' + s.n : 'Match complete') +
+        '  /  ' +
+        s.wins[ourTeam] +
+        ' – ' +
+        s.wins[1 - ourTeam] +
+        '  /  ' +
+        (match.winner ? 'Defense' : 'Attack') +
+        ' wins';
+      $('history').textContent = s.history
+        .map((side, i) => i + 1 + (side === ourTeam ? ' W' : ' L'))
+        .join('   ·   ');
+      $('draft').hidden = !more;
+      $('again').hidden = !!(more && match.guest);
+      if (more) {
+        const pick = FL.preferred(s, match.identity),
+          side = FL.roster[pick].side;
+        $('nextRole').replaceChildren(
+          ...FL.roster.filter((q) => q.side === side).map((q) => new Option(q.name + ' · ' + q.gadget, q.id))
+        );
+        $('nextRole').value = pick;
+        $('nextRole').onchange = () => (match.nextPicks[match.identity] = +$('nextRole').value);
+        $('again').textContent = 'Start round ' + (s.n + 1);
+        if (match.online) {
+          const closeAt = performance.now() + 15000;
+          const countdown = () => {
+            const left = Math.max(0, Math.ceil((closeAt - performance.now()) / 1000));
+            $('resultTeam').textContent =
+              'Round ' +
+              s.n +
+              '   /   ' +
+              s.wins[ourTeam] +
+              ' – ' +
+              s.wins[1 - ourTeam] +
+              '   /   Next ' +
+              (side ? 'defend' : 'attack') +
+              ' · ' +
+              left +
+              's';
+            if (!left) {
+              clearInterval(interval);
+              if (!match.guest) nextRound();
+            }
+          };
+          countdown();
+          interval = setInterval(countdown, 300);
+        }
+      }
+      $('outcome').textContent =
+        match.winner === match.side ? (more ? 'Round won' : 'Victory') : more ? 'Round lost' : 'Defeat';
       $('why').textContent = match.reason;
       $('report').textContent =
         match.player.op.name +
@@ -13289,7 +15173,7 @@ globalThis.FL = globalThis.FL || {};
       audio.event(name, data, match);
       overlay.event(name, data, match);
     }
-    function begin(practice = false, room = null, id = null) {
+    function begin(practice = false, room = null, id = null, series = null) {
       if (deploy.disabled || playing || match) return;
       $('selection').hidden = true;
       audio.enable();
@@ -13317,7 +15201,16 @@ globalThis.FL = globalThis.FL || {};
         else visual.setWorld(house.scene);
         renderer.shadowMap.needsUpdate = true;
       }
-      match = room ? new FL.OnlineRound(layout, room, id, event) : new FL.Match(layout, op, event, practice);
+      const active = room && series ? FL.oriented(room, series) : room;
+      match = room
+        ? new FL.OnlineRound(layout, active, FL.seat(id, series?.flip), event)
+        : new FL.Match(layout, op, event, practice);
+      match.series = practice ? null : series || FL.newSet(match);
+      match.baseRoom = room;
+      match.identity = room ? id : FL.seat(match.player.id, series?.flip);
+      match.nextPicks = {};
+      match.absent = [];
+      $('world').setAttribute('aria-label', FL.maps[arena] + ' 3D floor');
       player = match.player;
       if (!room) {
         FL.equipKit(player, FL.chosenKit());
@@ -13341,6 +15234,10 @@ globalThis.FL = globalThis.FL || {};
     $('back').onclick = cleanup;
 
     $('again').onclick = () => {
+      if (match.series?.more) {
+        nextRound();
+        return;
+      }
       const online = match.online;
       cleanup();
       if (online) rooms.open();
@@ -13418,6 +15315,8 @@ globalThis.FL = globalThis.FL || {};
       const n = Math.min(90, Math.max(1, Math.ceil(dt * 60)));
       for (let i = 0; (!match.online || match.guest) && i < n; i++) {
         if (match.practice) {
+          player.cams = 1;
+          player.flashes = 2;
           player.charges = player.op.charges;
           player.reserve = player.op.mag * 5;
           player.sensors = 2;
@@ -13452,15 +15351,20 @@ globalThis.FL = globalThis.FL || {};
       }
     }
     function release(code) {
+      if (code === 'Tab') $('scoreTable').hidden = true;
       current().keys.delete(code);
       player.keys.delete(code);
     }
     function look(dx, dy, scale = config.sensitivity) {
-      if (!match || current().jammed || !player.hp) return;
+      if (!match || current().jammed || (!player.hp && !match.cameraFeed?.fixed)) return;
       current().look(dx, dy, scale * (1 - player.ads * 0.43));
     }
     function inputDown(action) {
       if (!playing || !action) return;
+      if (action === 'Tab') {
+        if (match.series) $('scoreTable').hidden = false;
+        return;
+      }
       if (action === 'KeyM' || action === 'KeyH') {
         showPanel(action === 'KeyM' ? 'map' : 'controls');
         return;
@@ -13488,6 +15392,7 @@ globalThis.FL = globalThis.FL || {};
         return;
       }
       if (!$('summary').hidden) {
+        if (e.target === $('nextRole') && code !== 'Escape') return;
         if (!e.repeat && code === 'Enter') {
           e.preventDefault();
           $('again').click();
@@ -13524,6 +15429,16 @@ globalThis.FL = globalThis.FL || {};
       else inputDown(action);
     });
     window.addEventListener('keyup', (e) => release(resolve(e.code)));
+    window.addEventListener(
+      'wheel',
+      (e) => {
+        if (playing && e.target === canvas) {
+          e.preventDefault();
+          command(e.deltaY > 0 ? 'Digit2' : 'Digit1');
+        }
+      },
+      { passive: false }
+    );
     window.addEventListener('mousedown', (e) => {
       if (!playing || touch || e.target !== canvas) return;
       if (drag && e.button === 0) {
@@ -13597,6 +15512,7 @@ globalThis.FL = globalThis.FL || {};
         if (btn.dataset.tap) command(btn.dataset.tap);
         else {
           press(btn.dataset.hold);
+          if (btn.dataset.hold === 'Space') command('Space');
           btn.classList.add('pressed');
         }
       };
@@ -13651,12 +15567,18 @@ globalThis.FL = globalThis.FL || {};
       clock = now;
       elapsed += dt;
       if (selecting()) {
-        if ($('selection').dataset.step !== '0') visual.preview(FL.roster[op], elapsed);
+        if ($('selection').dataset.step !== '0') {
+          const gear = $('selection').dataset.step === '2';
+          let previewOp = FL.equipped(FL.roster[op], FL.chosenKit());
+          if (gear && $('selection').dataset.backup)
+            previewOp = { ...previewOp, ...FL.sidearms(op)[+$('backupKit').value] };
+          visual.preview(previewOp, elapsed, gear);
+        }
         requestAnimationFrame(render);
         return;
       }
       if (!started) {
-        const v = views[activeCamera],
+        const v = views()[activeCamera],
           portrait = camera.aspect < 0.91;
         const pan = reducedMotion.matches ? 0 : Math.sin(elapsed * 0.21) * 0.1;
         camera.position.set(v.x + pan, v.y, v.z);
@@ -13705,7 +15627,7 @@ globalThis.FL = globalThis.FL || {};
   ];
   async function load([name, url, file]) {
     if (window[name]) return window[name];
-    if (location.protocol !== 'file:' && navigator.onLine) {
+    if (location.protocol !== 'file:' && !location.hostname.endsWith('.github.io') && navigator.onLine) {
       let timeout;
       try {
         return await Promise.race([

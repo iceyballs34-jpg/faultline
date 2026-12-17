@@ -163,11 +163,44 @@
       icon: badges[(id + Math.floor(id / 6)) % badges.length],
     });
   }
-  const maps = ['Killhouse', 'Cold Store', 'Switchyard'];
+  const maps = FL.venues?.map((v) => v[0]) || ['Killhouse', 'Cold Store', 'Switchyard'];
+  const backups = [
+    ['Kite P12', 12, 34, 0.195, 1.36, 1, 'Pistol'],
+    ['Flint .45', 8, 46, 0.275, 1.61, 1, 'Heavy pistol'],
+    ['Wren M20', 20, 20, 0.075, 1.77, 1, 'Machine pistol'],
+    ['Argo Six', 6, 57, 0.38, 2.27, 1, 'Revolver'],
+    ['Boreal Short', 4, 16, 0.65, 2.6, 7, 'Pump shotgun'],
+    ['Duet S2', 2, 19, 0.32, 1.97, 8, 'Twin shotgun'],
+  ].map(([weapon, mag, damage, interval, reload, pellets, type], index) => ({
+    weapon,
+    mag,
+    damage,
+    interval,
+    reload,
+    pellets,
+    type,
+    gun: index + 5,
+    scope: 0,
+  }));
+  function sidearms(id) {
+    const seed = (id * 7 + Math.floor(id / 6)) % 4;
+    return [backups[seed], backups[(seed + 1 + (id % 2)) % 4], backups[4 + ((id + Math.floor(id / 6)) % 2)]];
+  }
+  function swap(a, slot, remote = false) {
+    if (!a.weapons || slot === a.slot || (!remote && (!a.hp || a.use || a.stun || a.swapDelay))) return false;
+    a.pouches[a.slot] = [a.ammo, a.reserve];
+    a.op = a.weapons[slot];
+    a.slot = slot;
+    [a.ammo, a.reserve] = a.pouches[slot];
+    a.reloadTime = a.burst = a.ads = 0;
+    a.cool = Math.max(0.26, a.cool);
+    a.swapDelay = 0.26;
+    return true;
+  }
   function equipped(op, kit) {
     const gun = kit % 5,
       scope = Math.floor(kit / 5) % 3,
-      utility = Math.floor(kit / 15);
+      utility = Math.floor(kit / 15) % 4;
     const [weapon, mag, damage, interval, reload] = guns[gun - 1] || [
       op.weapon,
       op.mag,
@@ -179,12 +212,15 @@
   }
   function equipKit(a, kit) {
     a.op = equipped(FL.roster[a.op.id], kit);
+    a.slot = 0;
+    a.weapons = [a.op, { ...a.op, ...sidearms(a.op.id)[Math.floor(kit / 60) % 3] }];
+    a.pouches = a.weapons.map((w) => [w.mag, w.mag * 5]);
     a.ammo = a.op.mag;
     a.reserve = a.ammo * 5;
   }
   function chosenKit() {
     const val = (id) => +document.getElementById(id + 'Kit').value;
-    return val('primary') + val('optic') * 5 + val('utility') * 15;
+    return val('primary') + val('optic') * 5 + val('utility') * 15 + 60 * val('backup');
   }
-  Object.assign(FL, { maps, equipKit, equipped, chosenKit });
+  Object.assign(FL, { sidearms, swap, maps, equipKit, equipped, chosenKit });
 })();

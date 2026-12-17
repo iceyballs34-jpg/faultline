@@ -137,7 +137,7 @@
       }
     }
     let normal = { x: 0, y: d.y > 0 ? -1 : 1, z: 0 };
-    const floor = d.y < 0 ? -o.y / d.y : (10.6 - o.y) / d.y;
+    const floor = d.y < 0 ? -o.y / d.y : solids.outdoor ? Infinity : (10.6 - o.y) / d.y;
     if (floor > 0 && floor < t) {
       box = null;
       t = floor;
@@ -248,6 +248,10 @@
       this.armored = false;
       this.charges = this.op.charges;
       this.sensors = 2;
+      this.flashes = 2;
+      this.cams = 1;
+      this.swapDelay = 0;
+      this.slot = 0;
       this.guard = this.thermal = this.cloak = this.boost = this.focusTime = this.dazzle = this.slow = 0;
       this.plates = this.side ? 2 : 0;
       this.ammo = this.op.mag;
@@ -284,6 +288,7 @@
     }
     tick(dt) {
       for (const k of [
+        'swapDelay',
         'cool',
         'gadgetTime',
         'flash',
@@ -322,10 +327,20 @@
       bot = a.bot,
       aim = dir || a.direction(),
       op = a.op;
-    const sigma = bot
+    const pellets = op.pellets || 1;
+    const spreadBase = bot
       ? 0.036 + Math.random() * 0.068
       : (0.0012 + 0.015 * (1 - a.ads) + a.wave * 0.009 + Math.min(a.burst, 10) * 0.0009) *
         (a.mode === 'stand' ? 1 : 0.75);
+    const sigma = pellets > 1 ? 0.057 + spreadBase : spreadBase;
+    for (let i = 0; i < pellets; i++) {
+      if (i && match.phase === 'end') break;
+      firePellet(match, a, o, aim, op, sigma, bot, i);
+    }
+    if (a.ammo === 0 && a.reload()) match.emit('reload', { a });
+    return true;
+  }
+  function firePellet(match, a, o, aim, op, sigma, bot, pellet) {
     const angle = Math.random() * Math.PI * 2,
       spread = Math.sqrt(Math.random()) * sigma;
     const d = vec(
@@ -347,7 +362,14 @@
       const body = rayBox(
         o,
         d,
-        bounds((e.x + other.x) * 0.5, top * 0.5, (e.z + other.z) * 0.5, 0.54, top, 0.43)
+        bounds(
+          (e.x + other.x) * 0.5,
+          (top + other.lift) * 0.5,
+          (e.z + other.z) * 0.5,
+          0.54,
+          top - other.lift,
+          0.43
+        )
       );
       const skull = rayBox(o, d, bounds(e.x, e.y, e.z, 0.34, 0.335, 0.34));
       if (Math.min(body, skull) < hit.t) {
@@ -370,19 +392,22 @@
         hit.t = t;
       }
     }
-    a.guard = 0;
-    a.ammo--;
-    a.cool = bot ? 0.34 + Math.random() * 0.31 : op.interval;
-    a.flash = 0.055;
-    a.kick = 1;
-    a.burst++;
-    if (!bot) {
-      a.ky +=
-        (a.focusTime ? 0.28 : 1) * (0.009 + (a.ads < 0.5 ? 0.013 : 0.005) + Math.min(a.burst, 12) * 0.00075);
-      a.kx += Math.sin(a.burst * 0.82 + op.id) * 0.007;
+    if (!pellet) {
+      a.guard = 0;
+      a.ammo--;
+      a.cool = bot ? 0.34 + Math.random() * 0.31 : op.interval;
+      a.flash = 0.055;
+      a.kick = 1;
+      a.burst++;
+      if (!bot) {
+        a.ky +=
+          (a.focusTime ? 0.28 : 1) *
+          (0.009 + (a.ads < 0.5 ? 0.013 : 0.005) + Math.min(a.burst, 12) * 0.00075);
+        a.kx += Math.sin(a.burst * 0.82 + op.id) * 0.007;
+      }
     }
     const end = along(o, d, hit.t);
-    match.emit('shot', { a, o, end });
+    if (!pellet) match.emit('shot', { a, o, end });
     if (target?.guard && Math.sin(target.yaw) * d.x + Math.cos(target.yaw) * d.z > 0.32) {
       match.emit('burst', { point: end });
       return true;
@@ -396,8 +421,6 @@
       }
     } else if (hit.box?.breakable && !(hit.box.parent || hit.box).metal) damagePanel(match, hit.box, end, d);
     else if (hit.t < 55) match.emit('decal', hit);
-    if (a.ammo === 0 && a.reload()) match.emit('reload', { a });
-    return true;
   }
   Object.assign(FL, {
     roster,

@@ -281,7 +281,23 @@
     const buckets = new Map(),
       cube = new T.BoxGeometry(),
       quad = new T.PlaneGeometry(),
-      tube = new T.CylinderGeometry(0.5, 0.5, 1, FL.fast ? 6 : 10);
+      tube = new T.CylinderGeometry(0.5, 0.5, 1, FL.fast ? 10 : 18);
+    let rounded;
+    // Duplicate face vertices meet at the same rounded edge with matching normals.
+    function bevel() {
+      if (rounded) return rounded;
+      rounded = new T.BoxGeometry(1, 1, 1, 3, 3, 3);
+      const { position: p, normal: n } = rounded.attributes;
+      for (let i = 0; i < p.count; i++) {
+        const v = new T.Vector3().fromBufferAttribute(p, i);
+        const out = v.clone();
+        for (const a of ['x', 'y', 'z']) out[a] = Math.abs(v[a]) > 0.45 ? Math.sign(v[a]) : 0;
+        out.normalize();
+        n.setXYZ(i, out.x, out.y, out.z);
+        p.setXYZ(i, Math.sign(v.x), Math.sign(v.y), Math.sign(v.z));
+      }
+      return rounded;
+    }
     const rot = new T.Euler(),
       mat = new T.Matrix4(),
       q = new T.Quaternion();
@@ -297,12 +313,28 @@
       if (!buckets.has(name)) buckets.set(name, { p: [], n: [], u: [], c: [], i: [] });
       const data = buckets.get(name),
         offset = data.p.length / 3;
+      const radius =
+        source === cube &&
+        (name === 'shell' || (name === 'steel' && Math.max(w, h, d) < 2.6 && Math.min(w, h, d) > 0.17)) &&
+        Math.min(w, h, d) > (FL.fast ? 0.078 : 0.023)
+          ? Math.min(0.036, Math.min(w, h, d) * 0.24)
+          : 0;
+      if (radius) source = bevel();
       const A = source.attributes;
       q.setFromEuler(rot.set(rx, ry, rz, 'YXZ'));
       mat.compose(pos.set(x, y, z), q, scale.set(w, h, d));
       tint.set(color);
       for (let i = 0; i < A.position.count; i++) {
-        v.fromBufferAttribute(A.position, i).applyMatrix4(mat);
+        v.fromBufferAttribute(A.position, i);
+        if (radius) {
+          v.set(
+            v.x * (w / 2 - radius) + radius * A.normal.getX(i),
+            v.y * (h / 2 - radius) + radius * A.normal.getY(i),
+            v.z * (d / 2 - radius) + radius * A.normal.getZ(i)
+          )
+            .applyQuaternion(q)
+            .add(pos);
+        } else v.applyMatrix4(mat);
         data.p.push(v.x, v.y, v.z);
         v.fromBufferAttribute(A.normal, i);
         const edgeX = Math.abs(v.x) > 0.5,
@@ -355,6 +387,7 @@
       cube.dispose();
       quad.dispose();
       tube.dispose();
+      rounded?.dispose();
       return group;
     }
     return { box, face, cylinder, finish };
