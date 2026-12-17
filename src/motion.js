@@ -74,6 +74,7 @@
       return !this.solids.some(
         (b) =>
           b.active &&
+          b.kind !== 'step' &&
           b.y0 < height + this.lift &&
           b.y1 > this.lift + 0.001 &&
           overlap(b, this.x, this.z, this.r)
@@ -102,6 +103,7 @@
           for (const b of this.solids) {
             if (
               !b.active ||
+              (b.kind === 'step' && this.r > 0.2) ||
               b.y0 >= bodyHeight ||
               b.y1 <= bottom ||
               this.x < b.x0 - this.r ||

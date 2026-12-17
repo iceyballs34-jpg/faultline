@@ -16,9 +16,10 @@
     ctx.fillStyle = '#24353d';
     for (let i = -xx; i <= xx; i++) ctx.fillRect(i, -zz, 0.024, zz * 2);
     for (let j = -zz; j <= zz; j++) ctx.fillRect(-xx, j, xx * 2, 0.024);
+    const upstairs = layout.estate && (player.lift ?? player.y ?? 0) >= 3.65;
     for (const b of layout.solids) {
       if (!b.active) continue;
-      if (b.y0 >= 1.83) continue;
+      if (upstairs ? b.y0 >= 6.03 || b.y1 <= 4.21 : b.y0 >= 1.83) continue;
       ctx.fillStyle = b.metal
         ? '#74c9eb'
         : { case: '#637380', drywall: '#fec95d', boards: '#fe6734', lintel: '#b394ee' }[b.kind] || '#b4bfc3';
@@ -36,6 +37,8 @@
           [0, 21, 'SOUTH'],
           [layout.gx, layout.gz, 'GARAGE'],
           [layout.hx, layout.hz, 'SKYLIGHT'],
+          [-1.5, 0, 'STAIRS'],
+          [0, 14, upstairs ? '2F' : '1F'],
           [0, -20, 'NORTH'],
         ]
       : [
@@ -48,7 +51,7 @@
       ctx.fillText(name, x * scale, z * scale);
     }
     ctx.restore();
-    if (match && !match.practice && match.found) {
+    if (!upstairs && match && !match.practice && match.found) {
       ctx.fillStyle = '#ffb635';
       for (const site of match.planted ? [match.site] : match.sites) {
         ctx.beginPath();
@@ -177,7 +180,7 @@
             {
               title: layout.title + ' · Drive',
               x: -9.8,
-              y: 3.53,
+              y: 4.1,
               z: 20.6,
               yaw: -0.36,
               pitch: -0.09,
@@ -186,7 +189,7 @@
             {
               title: 'Skylight',
               x: layout.hx - 3,
-              y: 9.5,
+              y: 13.2,
               z: layout.hz + 5,
               yaw: -0.56,
               pitch: -0.74,

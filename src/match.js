@@ -21,7 +21,9 @@
   class Scout extends FL.Motion {
     constructor(layout) {
       super(layout);
-      this.r = 0.16;
+      this.r = 0.109;
+      this.destroyed = false;
+      this.view.y = 0.108;
       this.vy = 0;
       this.y = 0;
       this.z -= 0.93;
@@ -31,6 +33,7 @@
       this.pitch = 0.015;
     }
     tick(dt, match) {
+      if (this.destroyed) return;
       this.jammed = match.jammed(this);
       if (this.jammed) {
         this.release();
@@ -62,8 +65,8 @@
           next = b.y1;
           this.vy = 0;
           this.grounded = true;
-        } else if (this.y + 0.27 <= b.y0 && next + 0.27 > b.y0) {
-          next = b.y0 - 0.27;
+        } else if (this.y + 0.145 <= b.y0 && next + 0.145 > b.y0) {
+          next = b.y0 - 0.145;
           this.vy = 0;
         }
       }
@@ -73,8 +76,8 @@
         next = 0;
       }
       this.y = next;
-      this.slide(dt, this.y + 0.27, this.y);
-      this.view = { x: this.x, y: this.y + 0.205, z: this.z, roll: -r * 0.032 };
+      this.slide(dt, this.y + 0.145, this.y);
+      this.view = { x: this.x, y: this.y + 0.108, z: this.z, roll: -r * 0.032 };
       this.stride += Math.hypot(this.vx, this.vz) * dt * 7;
       for (const site of match.sites) {
         const dir = FL.vec(this.view, site);
@@ -152,14 +155,58 @@
       this.bySlot = Array(10).fill(null);
       for (const u of this.units) this.bySlot[u.id] = u;
       if (this.side) this.carrier = 1;
-      if (!practice && !this.side) this.scout = new Scout(layout);
+      this.scouts = [];
+      this.fieldScouts = [];
+      this.watching = null;
+      if (!practice)
+        for (const u of this.units)
+          if (!u.side) {
+            const d = this.makeScout(u, true);
+            this.scouts[u.id] = d;
+            if (u === this.player) this.scout = d;
+          }
       this.ai = new FL.Squad(this);
+    }
+    makeScout(a, prep = false) {
+      const d = new Scout(this.layout);
+      d.ownerId = a.id;
+      d.x = a.x;
+      d.z = a.z - (prep ? 0.93 : 0);
+      d.y = prep ? 0 : a.lift;
+      d.yaw = a.yaw;
+      d.view = { x: d.x, y: d.y + 0.108, z: d.z, roll: 0 };
+      return d;
+    }
+    rollers() {
+      return this.phase === 'prep' ? this.scouts : this.fieldScouts;
+    }
+    chooseDrone(dir = 1) {
+      const list = this.rollers().filter((d) => d && !d.destroyed);
+      const i = list.indexOf(this.watching);
+      this.watching = list.length ? list[i < 0 ? 0 : (i + dir + list.length) % list.length] : null;
+    }
+    changeFeed() {
+      const d = this.scout || this.cameraFeed;
+      if (!d?.destroyed) {
+        this.watching = null;
+        return;
+      }
+      if (!this.watching || this.watching.destroyed) this.chooseDrone();
+    }
+    smashDrone(d, shooter) {
+      if (d.destroyed) return;
+      d.destroyed = true;
+      d.jammed = true;
+      d.release();
+      shooter.drones++;
+      this.emit('burst', { point: { x: d.x, y: d.y + 0.09, z: d.z } });
+      this.changeFeed();
     }
     get control() {
       return this.cameraFeed || this.scout || this.player;
     }
     get view() {
-      return this.cameraFeed || this.scout || this.focus;
+      return this.watching || this.cameraFeed || this.scout || this.focus;
     }
     observe(cycle = false) {
       if (this.phase === 'prep' || this.phase === 'end') return;
@@ -168,6 +215,7 @@
       this.cameraFeed?.release();
       if (this.cameraFeed && !cycle) {
         this.cameraFeed = null;
+        this.watching = null;
         return;
       }
       const placed = this.items.filter(
@@ -183,17 +231,19 @@
           (cycle && this.cameraFeed?.fixed && this.cameraIndex === placed.length - 1))
       ) {
         if (!this.fieldDrone) {
-          this.fieldDrone = new Scout(this.layout);
+          this.fieldDrone = this.makeScout(a);
           Object.assign(this.fieldDrone, {
             x: a.x,
             z: a.z,
             yaw: a.yaw,
             pitch: 0,
-            view: { x: a.x, y: 0.205, z: a.z, roll: 0 },
+            view: { x: a.x, y: a.lift + 0.108, z: a.z, roll: 0 },
           });
         }
+        if (!a.rover) this.fieldScouts[a.id] = this.fieldDrone;
         this.cameraFeed = this.fieldDrone;
-        this.notify('Recon drone  /  5 to exit');
+        this.changeFeed();
+        this.notify('Recon drone  /  7 to exit');
       } else {
         const feeds = this.layout.cameras?.slice() || [
           [7.34, 3.45, 0.9],
@@ -218,7 +268,7 @@
           view: { x, z, y: height, roll: 0 },
         });
         this.cameraFeed = f;
-        this.notify('Camera ' + (this.cameraIndex + 1) + '  /  6 to switch  /  5 to exit');
+        this.notify('Camera ' + (this.cameraIndex + 1) + '  /  6 to switch  /  7 to exit');
       }
     }
     updateFeed(dt) {
@@ -371,11 +421,11 @@
       } else {
         const dir = FL.facing(a.yaw),
           p = along(o, dir, 0.62);
-        if (FL.pick(this.layout.solids, { ...o, y: 0.21 }, dir, 0.96)) {
+        if (FL.pick(this.layout.solids, { ...o, y: a.lift + 0.21 }, dir, 0.96)) {
           p.x = a.x;
           p.z = a.z;
         }
-        p.y = 0.2;
+        p.y = a.lift + 0.2;
         if (this.items.some((i) => i.active && distance(i, p) < 0.6))
           return fail('Move away from the other device');
         this.place(a, id === 3 ? 'jammer' : 'armor', p);
@@ -477,12 +527,14 @@
     }
     hurt(v, amount, attacker, method) {
       if (v.hp <= 0 || this.phase === 'end' || this.phase === 'prep') return;
+      if (attacker && attacker !== v) attacker.damageDone += Math.min(amount, v.hp);
       v.hp = Math.max(0, v.hp - amount);
       v.alert = attacker;
       v.alertUntil = this.elapsed + 2;
       this.emit('hit', { v, attacker, method });
       if (!v.hp) {
         attacker.kills++;
+        if (method === 'Headshot') attacker.headshots++;
         v.release();
         if (v === this.player) this.cameraFeed = null;
         if (!this.planted && v.id === this.carrier) {
@@ -515,6 +567,7 @@
     }
     action() {
       if (this.phase !== 'prep') return;
+      this.watching = null;
       this.ai.prepare(30);
       this.scout = null;
       this.player.release();
@@ -527,6 +580,14 @@
     }
     command(code, a = this.player, scout = this.scout) {
       if (this.phase === 'end') return;
+      if (
+        a === this.player &&
+        (this.scout || this.cameraFeed)?.destroyed &&
+        ['Digit6', 'KeyE', 'KeyQ', 'Space'].includes(code)
+      ) {
+        this.chooseDrone(code === 'KeyQ' ? -1 : 1);
+        return;
+      }
       if (a === this.player && code === 'KeyX' && this.cameraFeed?.fixed && !this.cameraFeed.jammed) {
         this.scan = !this.scan;
         return;
@@ -540,7 +601,7 @@
         this.pingAt(a, this.pingPoint());
         return;
       }
-      if ((code === 'Digit5' || code === 'Digit6') && a === this.player) {
+      if ((code === 'Digit7' || code === 'Digit6') && a === this.player) {
         this.observe(code === 'Digit6');
         return;
       }
@@ -561,6 +622,10 @@
         if (a === this.player && code === 'Space') this.spectate();
         return;
       }
+      if (code === 'KeyC' && a.line) {
+        if (!FL.enterWindow(a) && !a.bot) this.notify('Line up with a second-floor window');
+        return;
+      }
       if (code === 'KeyC' || code.startsWith('Control')) {
         if (!a.toggle(code === 'KeyC' ? 'crouch' : 'prone')) this.notify('Low clearance');
       }
@@ -572,25 +637,32 @@
         if (FL.swap(a, code === 'Switch' ? 1 - a.slot : +(code === 'Digit2'))) this.emit('equip', { a });
         return;
       }
+      if (code === 'KeyU') FL.activatePower?.(this, a);
       if (code === 'KeyR' && a.reload()) this.emit('reload', { a });
       if (code === 'Space') a.tryVault();
       if (code === 'KeyG') this.useGadget(a);
       if (code === 'Secondary' && a.sensors > 0 && !a.gadgetTime) {
         FL.utility(this, a);
       }
-      if (code === 'KeyV') {
+      if (code === 'KeyV' && !a.stun && !a.use && !a.swapDelay) {
         const o = a.origin(),
           d = a.direction(),
-          b = FL.pick(this.layout.solids, o, d, 2.15);
-        if (
-          !a.stun &&
-          b?.breakable &&
-          (this.practice || b.kind === 'boards') &&
-          damagePanel(this, b, o, d, true)
-        ) {
-          a.stun = 0.37;
-          this.emit('swing', { a });
-        } else if (!a.stun) this.notify('Move closer to a wooden barricade');
+          h = trace(this.layout.solids, o, d, 1.65);
+        a.stun = 0.44;
+        a.reloadTime = 0;
+        this.emit('melee', { a });
+        let target = null;
+        for (const other of this.units) {
+          if (other.side === a.side || !other.hp) continue;
+          const box = bounds(other.x, (other.view.y + other.lift) / 2, other.z, 0.72, other.eye + 0.46, 0.72);
+          const hit = FL.rayBox(o, d, box);
+          if (hit < h.t) {
+            target = other;
+            h.t = hit;
+          }
+        }
+        if (target) this.hurt(target, 55, a, 'Melee');
+        else if (h.box?.breakable) damagePanel(this, h.box, h.point, d, false);
       }
     }
     tickDevices(dt) {
@@ -600,7 +672,7 @@
           if (t?.hp && !t.cloak) {
             p.x = t.x;
             p.z = t.z;
-            p.y = t.eye;
+            p.y = t.view.y;
           }
         }
       for (const item of this.items) {
@@ -700,6 +772,7 @@
           this.emit('scan', {});
         }
       }
+      this.changeFeed();
       if (this.scout) this.scout.tick(dt, this);
       const a = this.player;
       for (const u of this.units) if (u.hp) u.tick(dt);

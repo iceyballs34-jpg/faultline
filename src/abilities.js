@@ -91,9 +91,9 @@
       d = a.direction(),
       hit = trace(m.layout.solids, o, d, 16),
       wall = hit.box?.parent || hit.box,
-      ground = { x: a.x, z: a.z, y: 0.12 };
+      ground = { x: a.x, z: a.z, y: a.lift + 0.12 };
     const target = along(o, d, Math.max(0.1, Math.min(12, hit.t - 0.22)));
-    target.y = 0.14;
+    target.y = trace(m.layout.solids, target, { x: 0, y: -1, z: 0 }, 15).point.y + 0.14;
     const fail = (t) => {
       m.notify(t);
       return false;

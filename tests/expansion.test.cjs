@@ -65,7 +65,7 @@ test('only Pages loads the online client, the old address redirects, CORS reject
   const api = network(t);
   assert.match((await api('register')).tag, /^FAULT-.{6}$/);
   await api('create', { op: 0, arena: 32 }, 400);
-  await api('create', { op: 0, kit: 180 }, 400);
+  await api('create', { op: 0, kit: 360 }, 400);
 });
 test('all secondary loadouts have separate reloadable magazines and a shotgun choice', () => {
   const seen = new Set();
@@ -108,7 +108,7 @@ test('camera reaches a roof, can be scanned after death and shuts down if destro
   const i = m.items.find((i) => i.kind === 'camera');
   assert(i && i.y > 10);
   assert.equal(a.cams, 0);
-  m.command('Digit5');
+  m.command('Digit7');
   assert.equal(m.cameraFeed.source, i);
   m.command('KeyX');
   assert(m.scan);
@@ -116,7 +116,7 @@ test('camera reaches a roof, can be scanned after death and shuts down if destro
   assert(cloud.pts.length > 50 && cloud.pts.every(Number.isFinite));
   m.hurt(a, Infinity, m.units[0], 'Headshot');
   assert.notEqual(m.player, m.focus);
-  m.command('Digit5');
+  m.command('Digit7');
   assert.equal(m.cameraFeed.source, i);
   i.active = false;
   tick(m, 1);
@@ -242,7 +242,7 @@ test('attackers can attach, traverse, mantle and descend either building on ever
       assert(a.line);
       run(9, 'KeyD');
       assert(a.x > r.x0 + 2.31);
-      run(54, 'KeyW', 'ShiftLeft');
+      run(Math.ceil(((r.top - 0.12) * 60) / 4.95) + 1, 'KeyW', 'ShiftLeft');
       run(12);
       assert.equal(a.line, null);
       assert(Math.abs(a.lift - r.top) < 0.001);
@@ -255,14 +255,14 @@ test('attackers can attach, traverse, mantle and descend either building on ever
       assert(a.lift > 0 && a.lift < r.top);
       run(2, 'Space');
       assert(!a.line);
-      run(62);
+      run(75);
       assert.equal(a.lift, 0);
     }
     a.x = l.hx;
     a.z = l.hz;
     a.lift = l.roofs[0].top;
     run(76);
-    assert.equal(a.lift, 0, FL.maps[i]);
+    assert(Math.abs(a.lift - 4.2) < 1e-5, FL.maps[i]);
     const def = m.units[5];
     def.x = a.x;
     def.z = l.d + 0.7;
@@ -289,7 +289,7 @@ test('the relay preserves rope movement and rooftop state for a guest', async (t
     await api('input', { ...g, data: c.controls(), seq: n * 2 });
     const f = await api('state', { ...host, data: h.snapshot(), seq: n * 2 });
     h.receive(f.inputs);
-    tick(h, n === 1 ? 25 : 52);
+    tick(h, n === 1 ? 25 : 94);
     await api('state', { ...host, data: h.snapshot(), seq: n * 2 + 1 });
     const update = await api('input', { ...g, data: c.controls(), seq: n * 2 + 1 });
     c.sync(update.state, n * 2 + 1);
@@ -303,9 +303,9 @@ test('roof plates stop shots and cameras, while the skylight is open', () => {
   const m = new FL.Match(FL.createLayout(24), 0),
     l = m.layout;
   const d = { x: 0, y: -1, z: 0 };
-  assert.equal(FL.trace(l.solids, { x: 0, y: 6, z: 0 }, d).box.kind, 'roof');
-  assert(!FL.trace(l.solids, { x: l.hx, y: 6, z: l.hz }, d).box);
+  assert.equal(FL.trace(l.solids, { x: 0, y: 9, z: 0 }, d).box.kind, 'roof');
+  assert.equal(FL.trace(l.solids, { x: l.hx, y: 9, z: l.hz }, d).box.style, 'floor');
   const up = { x: 0, y: 1, z: 0 };
-  assert.equal(FL.trace(l.solids, { x: 0, y: 1, z: 0 }, up).box.kind, 'roof');
-  assert.equal(FL.trace(l.solids, { x: 0, y: 6, z: 0 }, up, 13).t, 13);
+  assert.equal(FL.trace(l.solids, { x: 0, y: 1, z: 0 }, up).box.kind, 'upper');
+  assert.equal(FL.trace(l.solids, { x: 0, y: 9, z: 0 }, up, 13).t, 13);
 });

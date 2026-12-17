@@ -220,12 +220,12 @@ test('vault clearance, quiet walk and camera return', () => {
   tick(m, 8);
   assert(a.quiet);
   assert(Math.abs(a.vz) < 2);
-  m.command('Digit5');
+  m.command('Digit7');
   assert(m.view.fixed);
   const view = m.view;
   m.command('Digit6');
   assert.notEqual(m.view, view);
-  m.command('Digit5');
+  m.command('Digit7');
   assert.equal(m.view, a);
 });
 test('all 25 online team sizes, noncontiguous seats, map and equipment replication', async (t) => {
@@ -328,7 +328,7 @@ test('exiting a remote rover returns movement to the operator and stops the rove
   assert.equal(a.z, orig);
   assert.notEqual(a.rover.z, orig);
   const rv = a.rover.z;
-  n.command('Digit5');
+  n.command('Digit7');
   n.player.keys.add('KeyW');
   m.receive([[g.slot, 3, 0, n.controls()]]);
   tick(m, 20);

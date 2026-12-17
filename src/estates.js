@@ -115,14 +115,14 @@
       0xdde4ea,
     ],
   ];
-  FL.venues.push(...homes.map(([n, d]) => [n, d + '  •  56 × 44 m  /  Rappel']));
+  FL.venues.push(...homes.map(([n, d]) => [n, d + '  •  Two floors  /  Rappel']));
   const entries = [
     [-3.8, 18, -0.37],
     [1.95, 18, 0],
     [-12, 17, -0.52],
     [8.5, 18, 0.45],
     [15, 16, 0.65],
-    [-0.86, 2.32, 1.11],
+    [0.57, 2.32, 1.11],
     [2.2, -2, Math.PI],
     [5.75, 2.32, -1.3],
     [0.39, -0.69, 1.52],
@@ -139,7 +139,7 @@
       wall('z', 28.14 * s, -22.1, 22.1, 'perimeter', [], 2.72);
     }
     function house(x, z, u, v, H, main) {
-      const top = H + 0.2,
+      const top = main ? 7.72 : H + 0.2,
         x0 = x - u,
         x1 = x + u,
         z0 = z - v,
@@ -195,6 +195,56 @@
       }
       const slab = (a, b, c, e) => box((a + b) / 2, H + 0.1, (c + e) / 2, b - a, 0.2, e - c, 'roof', 'roof');
       if (main) {
+        // Open stairwell in the middle storey. Its top landing faces the north hall.
+        const deck = (a, b, c, e) => box((a + b) / 2, 4.1, (c + e) / 2, b - a, 0.2, e - c, 'upper', 'floor');
+        deck(x0, -2.53, z0, z1);
+        deck(-0.47, x1, z0, z1);
+        deck(-2.53, -0.47, z0, -4.18);
+        deck(-2.53, -0.47, 1.34, z1);
+        for (let j = 0; j < 24; j++) {
+          const height = (j + 1) * 0.175;
+          box(-1.5, height / 2, 3.23 - 0.3 * j, 1.8, height, 0.3, 'step', 'stair');
+        }
+        for (const s of [-1, 1]) {
+          box(-1.5 + s * 0.98, 4.66, -1.36, 0.085, 0.92, 5.64, 'upper', 'rail');
+          box(-1.5 + s * 0.98, 1.11, -0.2, 0.085, 2.22, 6.92, 'upper', 'panel');
+        }
+        box(-1.5, 4.66, 1.33, 2.05, 0.92, 0.09, 'upper', 'rail');
+        function partition(axis, line, a, b, gaps, external) {
+          function part(l, h, lo, hi, style) {
+            if (h - l < 0.001) return;
+            const x = axis === 'x',
+              middle = (h + l) * 0.5;
+            box(
+              x ? middle : line,
+              (lo + hi) / 2,
+              x ? line : middle,
+              x ? h - l : 0.22,
+              hi - lo,
+              x ? 0.22 : h - l,
+              'upper',
+              style,
+              axis
+            );
+          }
+          let left = a;
+          for (const mid of gaps) {
+            const low = mid - 1.18,
+              high = mid + 1.18;
+            part(left, low, 4.2, 7.52, external ? 'side' : 'panel');
+            if (external) part(low, high, 4.2, 4.99, 'sash');
+            part(low, high, 6.96, 7.52, 'panel');
+            left = high;
+          }
+          part(left, b, 4.2, 7.52, external ? 'side' : 'panel');
+        }
+        for (const s of [-1, 1]) {
+          partition('x', s * d, -w, w, [-w * 0.62, 0, w * 0.62], true);
+          partition('z', s * w, -d, d, [-d * 0.55, d * 0.55], true);
+          partition('z', s * 3.84, -d, d, [-d * 0.61, d * 0.58], false);
+          partition('x', 0, s < 0 ? -w : 3.84, s < 0 ? -3.84 : w, [(s * (w + 3.84)) / 2], false);
+        }
+        H = 7.52;
         slab(x0, hx - 1.38, z0, z1);
         slab(hx + 1.38, x1, z0, z1);
         slab(hx - 1.38, hx + 1.38, z0, hz - 1.21);
@@ -234,14 +284,14 @@
     const bx = (i & 1 ? 1 : -1) * (w * 0.67);
     const siteA = { x: 1.45, z: -0.68 },
       siteB = { x: bx, z: -d * 0.48 };
-    yard(-1.56, -3.95, 2.2, 1.02, 1.04, 'island');
+    yard(1.68, -4.28, 2.2, 1.02, 1.04, 'island');
     yard(i % 2 ? 1.8 : -1.9, d - 1.9, 1.85, 0.88, 0.98, 'sofa');
     yard(-Math.sign(hx) * w * 0.73, d - 1.75, 2.55, 0.91, 0.96, 'sofa');
     yard(gx - 1.8, gz - 2, 2.2, 1, 0.78, 'island');
     for (const s of [-1, 1]) {
       yard(s * (w - 2.6), d + 3.15, 4.4, 1.4, 0.88, 'hedge');
       yard(s * 6.4, -d - 3.6, 5.4, 1.62, 1.04, 'hedge');
-      yard(s * (w - 2.9), -d + 1.85, 1.72, 0.92, 1.16, 'ac', 4.2);
+      yard(s * (w - 2.9), -d + 1.85, 1.72, 0.92, 1.16, 'ac', 7.72);
       yard(s * 24.85, 15, 1.25, 5, 1.25, 'tree');
       yard(s * 24.15, -16, 1.35, 5, 1.35, 'tree');
     }
@@ -250,7 +300,12 @@
     yard(-gx, -12, 5, 1.22, 0.98, 'hedge');
     if (i % 2) yard(2, 12.45, 4, 1.21, 0.8, 'hedge');
     else yard(-1, -16.5, 2.2, 1.86, 4.7, 'truck');
+    yard(-w + 2, 1.61, 2.33, 0.93, 0.98, 'sofa', 4.2);
+    yard(w - 2.23, -1.68, 2.46, 1.09, 0.9, 'island', 4.2);
+    yard(1.64, 1.6, 1.31, 1.16, 0.96, 'island', 4.2);
     const cameras = [
+      [w - 0.87, -d + 0.94, 2.45, 6.85],
+      [-w + 0.87, d - 0.94, -0.7, 6.85],
       [w - 1.1, d - 1, 1],
       [-w + 1.1, -d + 1, -2.26],
       [2.76, -d + 0.7, 2.7],
@@ -332,8 +387,17 @@
       }
     }
     for (const s of [-1, 1]) {
-      box('steel', 0xfdad25, hx + s * 1.41, 4.215, hz, 0.07, 0.04, 2.52);
-      box('steel', 0xfdad25, hx, 4.215, hz + s * 1.25, 2.89, 0.04, 0.07);
+      box('steel', rim, 0, 4.12, s * d, 2 * w + 0.54, 0.21, 0.48);
+      box('steel', rim, s * w, 4.12, 0, 0.48, 0.21, 2 * d + 0.5);
+      box('light', 0xf2cd94, 0, 4.11, s * (d + 0.25), 2 * w - 0.4, 0.037, 0.026);
+      for (const x of [-w * 0.62, 0, w * 0.62]) {
+        for (const off of [-1.19, 1.19]) box('steel', rim, x + off, 5.99, s * d, 0.078, 2.08, 0.305);
+        box('steel', rim, x, 6.95, s * d, 2.49, 0.09, 0.3);
+      }
+      for (const x of [-w * 0.67, 1.81, w * 0.67])
+        box('light', 0xffedd2, x, 3.97, s * 3.52, 1.7, 0.057, 0.26);
+      box('steel', 0xfdad25, hx + s * 1.41, 7.735, hz, 0.07, 0.04, 2.52);
+      box('steel', 0xfdad25, hx, 7.735, hz + s * 1.25, 2.89, 0.04, 0.07);
     }
     for (const [k, site] of [
       ['A', m.siteA],
@@ -401,6 +465,36 @@
     }
     for (const p of m.solids) {
       const { x, y, z, w: a, h, d: b, kind, style } = p;
+      if (kind === 'step') {
+        box('wood', 0xa47853, x, y, z, a, h, b);
+        box('steel', rim, x, p.y1 - 0.03, z + b * 0.45, a, 0.055, 0.046);
+        continue;
+      }
+      if (kind === 'upper') {
+        const tint = { panel: 0x657786, side: 0xd9c8a9, sash: color, rail: rim, floor: 0xaf9074 }[style];
+        if (style === 'rail') {
+          for (const off of [0, 0.83]) box('steel', rim, x, p.y0 + 0.05 + off, z, a, 0.072, b);
+          const pieces = Math.ceil(Math.max(a, b) * 2.5);
+          for (let n = 0; n < pieces; n++)
+            box(
+              'steel',
+              rim,
+              p.x0 + (a * (n + 0.5)) / pieces,
+              y,
+              p.z0 + (b * (n + 0.5)) / pieces,
+              0.035,
+              h,
+              0.035
+            );
+        } else {
+          box(style === 'floor' ? 'wood' : 'slab', tint, x, y, z, a, h, b);
+          if (style === 'sash') box('steel', rim, x, p.y1, z, a + 0.073, 0.07, b + 0.073);
+          if (style === 'side')
+            for (let j = 0; j < 5; j++)
+              box('wood', color, x, y - 1.13 + j * 0.16, z, a + 0.022, 0.105, b + 0.022);
+        }
+        continue;
+      }
       if (kind === 'roof') {
         box('slab', snow ? 0xe0e5e7 : 0x848a8d, x, y, z, a, h, b);
         continue;
@@ -504,6 +598,35 @@
         }
     return best;
   }
+  function stairHeight(a) {
+    if (!a.roofs || Math.abs(a.x + 1.5) > 0.94 || a.z > 3.53 || a.z < -4.32) return null;
+    const h = FL.clamp(((3.38 - a.z) * 4.2) / 7.2, 0, 4.2);
+    return Math.abs(a.lift - h) < 0.45 ? h : null;
+  }
+  function enterWindow(a) {
+    if (!a.line || a.line.top < 7 || a.lift < 3.43 || a.lift > 5.6) return false;
+    const { axis, edge, sign } = a.line;
+    const target = edge - sign * 0.72;
+    for (const b of a.solids) {
+      if (!b.active || b.y1 <= 5.01 || b.y0 >= 6.91) continue;
+      const x = axis === 'x' ? edge : a.x,
+        z = axis === 'z' ? edge : a.z;
+      if (x > b.x0 - a.r && x < b.x1 + a.r && z > b.z0 - a.r && z < b.z1 + a.r) return false;
+    }
+    const old = a[axis],
+      lift = a.lift;
+    a[axis] = target;
+    a.lift = 4.2;
+    if (!a.canStand(1.83)) {
+      a[axis] = old;
+      a.lift = lift;
+      return false;
+    }
+    a.line = null;
+    a.latched = true;
+    a.view = { x: a.x, z: a.z, y: 5.86, roll: 0 };
+    return true;
+  }
   function climb(a, dt) {
     const key = (k) => Number(a.keys.has(k)),
       space = key('Space');
@@ -544,6 +667,12 @@
       a.view = { x: a.x, z: a.z, y: a.lift + 1.66, roll: side * -0.085 + 0.035 * Math.sin(4 * a.lift) };
       return true;
     }
+    const slope = stairHeight(a);
+    if (slope !== null) {
+      a.lift = slope;
+      a.fall = 0;
+      return false;
+    }
     if (a.lift > 0) {
       let base = 0;
       for (const b of a.solids) {
@@ -558,5 +687,5 @@
     }
     return false;
   }
-  Object.assign(FL, { estatePlan, buildGround, edgeFor, climb });
+  Object.assign(FL, { estatePlan, buildGround, edgeFor, climb, enterWindow });
 })();

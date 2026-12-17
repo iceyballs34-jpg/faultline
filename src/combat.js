@@ -244,7 +244,7 @@
       this.yaw = pos[2] || 0;
       this.pitch = 0;
       this.hp = this.maxHp = 100;
-      this.kills = 0;
+      this.kills = this.damageDone = this.headshots = this.drones = 0;
       this.armored = false;
       this.charges = this.op.charges;
       this.sensors = 2;
@@ -269,7 +269,7 @@
       this.use = 0;
       this.task = null;
       this.strideTime = 0;
-      this.stun = 0;
+      this.powerTime = this.stun = 0;
       this.step(0);
     }
     origin() {
@@ -289,6 +289,7 @@
     tick(dt) {
       for (const k of [
         'swapDelay',
+        'powerTime',
         'cool',
         'gadgetTime',
         'flash',
@@ -332,7 +333,7 @@
       ? 0.036 + Math.random() * 0.068
       : (0.0012 + 0.015 * (1 - a.ads) + a.wave * 0.009 + Math.min(a.burst, 10) * 0.0009) *
         (a.mode === 'stand' ? 1 : 0.75);
-    const sigma = pellets > 1 ? 0.057 + spreadBase : spreadBase;
+    const sigma = pellets > 1 ? 0.054 + spreadBase : spreadBase * (a.slot ? 1 : op.precision || 1);
     for (let i = 0; i < pellets; i++) {
       if (i && match.phase === 'end') break;
       firePellet(match, a, o, aim, op, sigma, bot, i);
@@ -392,15 +393,26 @@
         hit.t = t;
       }
     }
+    let roller = null;
+    if (a.side && match.rollers)
+      for (const drone of match.rollers()) {
+        if (!drone || drone.destroyed) continue;
+        const t = rayBox(o, d, bounds(drone.x, drone.y + 0.076, drone.z, 0.27, 0.152, 0.26));
+        if (t < hit.t) {
+          hit.t = t;
+          roller = drone;
+        }
+      }
     if (!pellet) {
       a.guard = 0;
       a.ammo--;
-      a.cool = bot ? 0.34 + Math.random() * 0.31 : op.interval;
+      a.cool = bot ? Math.max(0.145, op.interval) + Math.random() * 0.083 : op.interval;
       a.flash = 0.055;
       a.kick = 1;
       a.burst++;
       if (!bot) {
         a.ky +=
+          (a.slot ? 1 : op.recoil || 1) *
           (a.focusTime ? 0.28 : 1) *
           (0.009 + (a.ads < 0.5 ? 0.013 : 0.005) + Math.min(a.burst, 12) * 0.00075);
         a.kx += Math.sin(a.burst * 0.82 + op.id) * 0.007;
@@ -408,6 +420,10 @@
     }
     const end = along(o, d, hit.t);
     if (!pellet) match.emit('shot', { a, o, end });
+    if (roller) {
+      match.smashDrone(roller, a);
+      return true;
+    }
     if (target?.guard && Math.sin(target.yaw) * d.x + Math.cos(target.yaw) * d.z > 0.32) {
       match.emit('burst', { point: end });
       return true;

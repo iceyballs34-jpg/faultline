@@ -32,6 +32,7 @@ const tap = [
   'Digit2',
   'Switch',
   'KeyB',
+  'KeyU',
   'KeyT',
   'Secondary',
   'Fire',
@@ -62,6 +63,7 @@ function input(data) {
     sz: finite(data.sz, 1),
     drone: !!data.drone,
     drive: !!data.drive,
+    field: !!data.field,
     ping: data.ping
       ? { x: finite(data.ping.x, 28), y: finite(data.ping.y, 9), z: finite(data.ping.z, 22) }
       : null,
@@ -244,7 +246,7 @@ export async function relay(req, db) {
     if (
       !Number.isInteger(kit) ||
       kit < 0 ||
-      kit >= 180 ||
+      kit >= 360 ||
       !Number.isInteger(arena) ||
       arena < 0 ||
       arena > 31
@@ -451,7 +453,7 @@ export function app(page) {
   return {
     async fetch(req, env) {
       const path = new URL(req.url).pathname;
-      if (path === '/api/room') {
+      if (path === '/api/room' || path === '/rooms') {
         const allowed = req.headers.get('origin') === pagesOrigin;
         if (!page && !allowed) return reject('Open the game on GitHub Pages.', 403);
         const cors = {

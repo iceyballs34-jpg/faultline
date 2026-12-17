@@ -18,8 +18,10 @@
     stage.background = new T.Color(0x14212d);
     const opCache = new Map(),
       viewCache = new Map();
+    const wheels = Array.from({ length: 5 }, () => kit.roller());
     const wheel = kit.drone(),
       site = kit.objective();
+    wheel.scale.setScalar(0.74);
     hands.add(wheel);
     const beacon = kit.build((b, c, e) => {
       b(0x182530, 0, 0.089, 0, 0.48, 0.18, 0.36);
@@ -60,6 +62,7 @@
     const propShadow = new Map();
     let view = null,
       select = null,
+      meleeTime = 0,
       hammerTime = 0;
     const hammer = kit.build((b, c, e) => {
       c(0x394555, 0, 0, 0, 0.051, 0.64, 0.051);
@@ -70,6 +73,15 @@
       }
     });
     hands.add(hammer);
+    const fist = kit.build((b, c) => {
+      c(0x394147, 0.06, -0.12, 0.11, 0.144, 0.39, 0.152, 0.33, 0.82);
+      b(0x161d26, 0, 0.015, -0.02, 0.169, 0.155, 0.165, 0.18, -0.16);
+      b(0x465461, 0, 0.058, -0.035, 0.158, 0.079, 0.094);
+      for (let j = 0; j < 4; j++)
+        b(0x303943, -0.058 + j * 0.039, 0.008, -0.096, 0.035, 0.115, 0.067, 0.04, -0.19);
+      b(0x1e2732, -0.077, -0.014, -0.036, 0.051, 0.066, 0.139, 0.29, 0.24);
+    });
+    hands.add(fist);
     function clear() {
       for (const mesh of inventory.values())
         if (!mesh.userData.shared)
@@ -92,7 +104,7 @@
       for (const t of lines) t.material.dispose();
       lines.length = 0;
       space.clear();
-      hammerTime = 0;
+      hammerTime = meleeTime = 0;
       if (view) hands.remove(view);
       view = null;
     }
@@ -119,6 +131,7 @@
     }
     function start(m) {
       clear();
+      space.add(...wheels);
       for (const a of m.units) {
         const g = actor(a.op);
         const shield = kit.build((b, c, e) => {
@@ -222,6 +235,7 @@
         decals.push(mark);
         if (decals.length > 96) space.remove(decals.shift());
       }
+      if (name === 'melee' && data.a === m.focus) meleeTime = 0.42;
       if (name === 'swing' && data.a === m.focus) hammerTime = 0.36;
       if (name === 'shot' || name === 'launch' || name === 'burst') {
         const burst = name === 'burst',
@@ -281,10 +295,11 @@
         studio.rotation.set(0, 0, 0);
       }
 
-      if (select?.userData.id !== op.id) {
+      if (select?.userData.id !== op.id || select?.userData.gun !== op.gun) {
         studio.clear();
         select = actor(op);
         select.userData.id = op.id;
+        select.userData.gun = op.gun;
         studio.add(select);
       }
       lens.aspect = camera.aspect;
@@ -311,6 +326,15 @@
       }
       const focus = m.view;
       if (m.scan && m.cameraFeed?.fixed && !focus.jammed) return scanView(m, focus, camera.aspect);
+      const scouts = m.rollers();
+      wheels.forEach((mesh, i) => {
+        const d = scouts[i];
+        mesh.visible = !!d && !d.destroyed && d !== focus;
+        if (!mesh.visible) return;
+        mesh.position.set(d.x, d.y, d.z);
+        mesh.rotation.y = d.yaw;
+        for (const wheel of mesh.children.slice(1)) wheel.rotation.x -= Math.hypot(d.vx, d.vz) * dt * 14;
+      });
       beacon.visible = m.planted;
       if (m.planted) beacon.position.set(m.site.x - 0.45, 0.018, m.site.z + 0.38);
       drop.visible = !!m.dropped;
@@ -402,14 +426,19 @@
         wheel.position.y = -0.025;
       }
       hammerTime = Math.max(0, hammerTime - dt);
-      hammer.visible = hammerTime > 0;
+      meleeTime = Math.max(0, meleeTime - dt);
+      fist.visible = meleeTime > 0 && !scout;
+      const punch = Math.sin((meleeTime / 0.42) * Math.PI);
+      fist.position.set(0.32 - 0.31 * punch, -0.38 + 0.34 * punch, -0.21 - 0.32 * punch);
+      fist.rotation.z = punch * 0.52;
+      hammer.visible = hammerTime > 0 && !scout;
       const swing = Math.sin((Math.PI * hammerTime) / 0.36);
       hammer.position.set(0.25 - 0.23 * swing, -0.45 + 0.18 * swing, -0.47);
       hammer.rotation.set(-swing * 1.23, 1.2, -0.37 + 0.83 * swing);
       view.visible = glow.visible = false;
       if (!scout && focus.hp > 0) {
         outfit(focus.op);
-        view.visible = !hammer.visible;
+        view.visible = !hammer.visible && !fist.visible;
         const a = focus.ads,
           k = focus.kick,
           v = 1 - a;
@@ -439,7 +468,11 @@
         );
         glow.visible = !!focus.flash && view.visible;
         glow.position
-          .set(0, focus.slot ? 0.074 : 0.026, focus.slot ? (focus.op.gun < 9 ? -0.145 : -0.54) : -0.48)
+          .set(
+            0,
+            focus.slot ? 0.074 : 0.026,
+            focus.slot ? (focus.op.gun < 9 ? -0.145 : -0.54) : view.userData.muzzle - 0.02
+          )
           .applyEuler(view.rotation)
           .add(view.position);
         glow.rotation.set(t * 51, t * 32, 0);

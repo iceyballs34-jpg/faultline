@@ -4,15 +4,47 @@
   const liveURL = 'https://iceyballs34-jpg.github.io/faultline/';
   const pages = location.href.startsWith(liveURL);
   const hosted = pages || !!document.querySelector('meta[name="faultline-relay"]');
+  const direct = FL.directTransport();
+  const directCode = (c) => /^D0[A-Z2-9]{6}$/.test(c);
   const endpoint = pages ? 'https://faultline-killhouse.husheddock2.chatgpt.site/api/room' : '/api/room';
+  let preferAlternate = false;
   async function request(payload, keepalive = false) {
-    const abort = new AbortController();
-    const timer = setTimeout(() => abort.abort(), 6500);
+    if (
+      (payload.action === 'create' ? payload.direct : directCode(payload.code)) &&
+      ['create', 'poll', 'join', 'peek', 'input', 'state', 'start', 'leave'].includes(payload.action)
+    )
+      return direct(payload);
+    const alternate = preferAlternate;
     try {
-      const res = await fetch(endpoint, {
+      return await send(payload, keepalive, alternate);
+    } catch (e) {
+      if (e.status || !pages || keepalive) throw e;
+      try {
+        const response = await send(payload, keepalive, !alternate);
+        preferAlternate = !alternate;
+        return response;
+      } catch (retry) {
+        if (retry.status) throw retry;
+        throw Object.assign(
+          Error(
+            (retry.name === 'AbortError'
+              ? 'The room service timed out.'
+              : 'The room service did not return a response.') + ' Retry or choose Host direct room.'
+          ),
+          { connection: true }
+        );
+      }
+    }
+  }
+  async function send(payload, keepalive = false, alternate = false) {
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), ['input', 'state'].includes(payload.action) ? 2800 : 4800);
+    try {
+      const res = await fetch(alternate ? endpoint.replace('/api/room', '/rooms') : endpoint, {
         method: 'POST',
         credentials: 'omit',
-        referrerPolicy: 'no-referrer',
+        referrerPolicy: 'strict-origin-when-cross-origin',
+        mode: 'cors',
         headers: { 'Content-Type': pages ? 'text/plain;charset=UTF-8' : 'application/json' },
         body: JSON.stringify(payload, (_, v) =>
           typeof v === 'number' && Math.abs(v) < 1e5 ? Math.round(v * 10000) / 10000 : v
@@ -21,6 +53,8 @@
         keepalive,
         signal: abort.signal,
       });
+      if (!res.headers.get('content-type')?.includes('application/json'))
+        throw Error('Unexpected room service response');
       const data = await res.json();
       if (!res.ok) throw Object.assign(Error(data.error || 'Connection lost'), { status: res.status });
       return data;
@@ -36,7 +70,9 @@
   }
   function lobby({ choose, enter, quit, current, notice, enable, advanceHost }) {
     const panel = $('rooms');
-    let session = null,
+    let hostingDirect = false,
+      retryOp = null,
+      session = null,
       intent = null,
       page = 'roomHome',
       profile = null,
@@ -92,11 +128,12 @@
           $('arena').value = info.arena;
           suggested = info.sizes[0] > info.sizes[1] ? 3 : 0;
         } catch (e) {
-          message(e.status ? e.message : 'Could not reach the lobby.');
+          message(e.message || 'Could not reach the lobby.');
           return;
         }
       }
       panel.close();
+      if (code) hostingDirect = false;
       intent = code ? 'join' : 'create';
       $('roomInput').value = code;
       document.querySelector('#ready span').textContent = code ? 'Join room' : 'Create room';
@@ -106,10 +143,35 @@
     $('joinForm').onsubmit = (e) => {
       e.preventDefault();
       const code = $('roomInput').value.trim().toUpperCase();
-      if (!/^[A-Z2-9]{8}$/.test(code)) return message('Enter your eight-character room code.');
+      if (!directCode(code) && !/^[A-Z2-9]{8}$/.test(code))
+        return message('Enter your eight-character room code.');
       select(code);
     };
-    $('createRoom').onclick = () => select();
+    $('createRoom').onclick = () => {
+      hostingDirect = false;
+      select();
+    };
+    $('directCreate').onclick = () => {
+      hostingDirect = true;
+      if (retryOp !== null) {
+        intent = 'create';
+        join(retryOp);
+      } else select();
+    };
+    $('retryKit').onclick = () => {
+      if (retryOp !== null) {
+        intent = 'create';
+        join(retryOp);
+      }
+    };
+    function clearRetry() {
+      retryOp = null;
+      $('retryKit').hidden = true;
+      $('directCreate').textContent = 'Host direct room';
+    }
+    panel.addEventListener('close', () => {
+      if (!joining) clearRetry();
+    });
     async function copy(value) {
       try {
         await navigator.clipboard.writeText(value);
@@ -226,7 +288,8 @@
     setInterval(pollFriends, 5500);
     function lineup(s, r) {
       $('roomCode').textContent = s.code;
-      $('startRoom').hidden = $('inviteFriends').hidden = !s.host;
+      $('startRoom').hidden = !s.host;
+      $('inviteFriends').hidden = !s.host || directCode(s.code);
       const a = r.roster.slice(0, 5).filter((v) => v !== null).length,
         d = r.roster.slice(5).filter((v) => v !== null).length;
       $('startRoom').disabled = s.start || !a || !d;
@@ -234,7 +297,8 @@
       $('roomHint').textContent = s.host
         ? 'Keep this tab active while hosting. Starting locks the teams.'
         : 'Waiting for the host to start the round.';
-      $('occupancy').textContent = FL.maps[r.arena] + ' · ' + a + 'v' + d;
+      $('occupancy').textContent =
+        (directCode(s.code) ? 'Direct · ' : '') + FL.maps[r.arena] + ' · ' + a + 'v' + d;
       const teams = [$('redTeam'), $('blueTeam')];
       teams.forEach((t) => t.replaceChildren());
       r.roster.forEach((role, i) => {
@@ -255,7 +319,7 @@
       $('startRoom').disabled = false;
       if (panel.open) panel.close();
       document.querySelector('#ready span').textContent = 'Deploy';
-      document.querySelector('.pickTitle span').textContent = 'Killhouse  /  5v5';
+      document.querySelector('.pickTitle span').textContent = 'Faultline  /  Bomb';
       if (s) {
         clearTimeout(s.timer);
         const final = current();
@@ -288,6 +352,7 @@
       try {
         const data = await request({
           action: intent,
+          direct: hostingDirect && intent === 'create',
           code: $('roomInput').value,
           op,
           kit: FL.chosenKit(),
@@ -298,6 +363,7 @@
           request({ ...data, action: 'leave' }).catch(() => {});
           return;
         }
+        clearRetry();
         session = {
           ...data,
           auth: { code: data.code, token: data.token },
@@ -327,9 +393,17 @@
           message(e.message);
           return;
         }
+        const wasCreate = intent === 'create';
         quit();
         open();
-        message(e.status ? e.message : 'Could not reach the room service. Please try again.');
+        if (wasCreate) {
+          retryOp = op;
+          $('retryKit').hidden = false;
+          $('directCreate').textContent = 'Host direct with my loadout';
+          hostingDirect = false;
+        }
+        message(e.message || 'Room creation failed. Please retry.');
+        $('roomMessage').scrollIntoView?.({ block: 'nearest' });
       } finally {
         if (ticket === attempt) {
           joining = false;
@@ -359,7 +433,7 @@
           lineup(s, r);
           if (s.start) delay = 0;
         } else {
-          delay = Math.max(0, 74 - ping);
+          delay = Math.max(0, (directCode(s.code) ? 42 : 74) - ping);
           const series = r.state?.series;
           if (!m || (!s.host && series && series.n > m.series.n)) {
             if (!s.host && !r.state) {
@@ -416,7 +490,7 @@
     }
     function init() {
       pollFriends();
-      const code = /^#room=([A-Z2-9]{8})$/i.exec(location.hash)?.[1];
+      const code = /^#room=(D0[A-Z2-9]{6}|[A-Z2-9]{8})$/i.exec(location.hash)?.[1];
       if (hosted && code) {
         open();
         $('roomInput').value = code.toUpperCase();

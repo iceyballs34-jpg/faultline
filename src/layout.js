@@ -53,7 +53,8 @@ globalThis.FL = globalThis.FL || {};
         segment(a, b, cap, height, 'lintel');
         if (bottom) segment(a, b, 0, bottom, 'sill');
         if (type === 'soft') segment(a, b, 0, cap, 'drywall', 'drywall', 0.155);
-        if (type === 'door' || type === 'window') segment(a, b, bottom, cap, 'boards', 'oak', 0.095);
+        if (type === 'door' || type === 'window')
+          segment(a, b, type === 'door' ? 0.19 : bottom, cap, 'boards', 'oak', 0.095);
         openings.push({ axis, line, center, width, top: cap, bottom, type });
         cursor = b;
       }

@@ -78,68 +78,228 @@
         }
       });
     }
+    // Shared material library keeps weapon previews, world meshes and first-person rigs consistent.
+    const burnish = new T.MeshStandardMaterial({ color: 0x49535a, metalness: 0.68, roughness: 0.35 });
+    const rubber = new T.MeshStandardMaterial({ color: 0x151a1f, metalness: 0.14, roughness: 0.74 });
+    if (!FL.fast) {
+      const pixels = new Uint8Array(128 * 128 * 4);
+      let seed = 523;
+      for (let i = 0; i < pixels.length; i += 4) {
+        seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+        const patina = 218 + ((seed >>> 27) % 31) + Math.sin(i / 512) * 5;
+        pixels.set([patina, patina, patina, 255], i);
+      }
+      const grain = new T.DataTexture(pixels, 128, 128);
+      grain.wrapS = grain.wrapT = T.RepeatWrapping;
+      grain.magFilter = T.LinearFilter;
+      grain.needsUpdate = true;
+      const mat = mats.mats.shell;
+      mat.map = grain;
+      mat.bumpMap = grain;
+      mat.bumpScale = 0.00042;
+      mat.roughnessMap = grain;
+    }
     function pulse(op, held) {
-      if (op.gun >= 5) return compact(op, held);
-      const accent = op.color;
-      return build((b, c, e) => {
-        if (op.gun === 1) b(rim, 0, -0.069, -0.235, 0.096, 0.064, 0.192);
-        if (op.gun === 2) c(black, 0, 0.025, -0.231, 0.071, 0.202, 0.071, 0, Math.PI / 2);
-        if (op.gun === 3) c(ink, 0, 0, -0.55, 0.052, 0.355, 0.052, 0, Math.PI / 2);
-        if (op.gun === 4) b(grey, 0, -0.116, -0.065, 0.203, 0.19, 0.18);
-        if (op.scope) {
-          for (const x of [-1, 1])
-            b(grey, x * 0.053, 0.16, -0.045, 0.024, 0.118, op.scope === 1 ? 0.17 : 0.25);
-          b(grey, 0, 0.212, -0.045, 0.114, 0.018, op.scope === 1 ? 0.17 : 0.25);
-        }
-        const top = op.side ? 0x8497a2 : 0x64717a;
-        b(ink, 0, 0, 0, 0.095, 0.123, 0.565);
-        b(black, 0, -0.016, 0.133, 0.111, 0.107, 0.224);
-        b(grey, 0, 0.033, 0.145, 0.103, 0.066, 0.194);
-        b(rim, 0, 0.024, -0.131, 0.093, 0.092, 0.297);
-        b(black, 0, 0.071, -0.052, 0.066, 0.03, 0.412);
-        b(top, 0, 0.044, -0.176, 0.08, 0.052, 0.19);
-        for (let i = 0; i < 16; i++) b(i % 4 ? ink : rim, 0, 0.088, 0.135 - i * 0.024, 0.078, 0.009, 0.014);
-        c(ink, 0, 0, -0.341, 0.078, 0.17, 0.078, 0, Math.PI / 2);
-        c(black, 0, 0.005, -0.425, 0.09, 0.066, 0.09, 0, Math.PI / 2);
-        b(accent, 0, 0.012, -0.283, 0.103, 0.086, 0.037);
+      if (op.gun >= 5 && op.gun <= 10) return compact(op, held);
+      const group = op.family ?? (op.side ? 1 : 0),
+        v = op.variant ?? op.id % 5;
+      const small = group === 1,
+        long = group === 2,
+        belt = group === 3,
+        pump = group === 4;
+      const charcoal = 0x20262b,
+        anodized = 0x3b444c,
+        edge = 0x79828a,
+        polymer = 0x1a1f23,
+        brass = 0xb29053;
+      const coat = [0x444e52, 0x8f795a, 0x515849, 0x595960, 0x754e3b][v];
+      const nose = [0.36, 0.225, 0.51, 0.445, 0.42][group] + 0.014 * v,
+        short = small ? 0.16 : 0.24;
+      const muzzle = nose + (small ? 0.066 : long ? 0.21 : 0.11) + (v === 2 ? 0.1 : 0);
+      const compactStock = small || v === 2;
+      const model = build((b, c, e) => {
+        const axial = (paint, y, z, diameter, span, x = 0) =>
+          c(paint, x, y, z, diameter, span, diameter, 0, Math.PI / 2);
+        const pin = (s, y, z, size = 0.012, paint = edge, x = 0.056) =>
+          c(paint, x * s, y, z, size, 0.007, size, 0, 0, Math.PI / 2);
+        // Forged body, split housing, inset panels and stepped rails.
+        b(charcoal, 0, 0.014, 0.064, 0.098, 0.106, 0.365);
+        b(coat, 0, 0.042, 0.042, 0.102, 0.066, 0.369);
+        b(polymer, 0, -0.04, 0.054, 0.087, 0.065, 0.306);
+        b(anodized, 0, 0.068, 0.06, 0.082, 0.033, 0.34);
+        b(black, 0, 0.086, 0.042, 0.072, 0.019, 0.35);
+        b(charcoal, 0, 0.021, -nose * 0.53, 0.098, 0.108, nose * 0.94);
+        b(pump && v === 4 ? 0x875834 : coat, 0, 0.016, -nose * 0.58, 0.11, 0.106, nose * 0.82);
+        b(polymer, 0, 0.072, -nose * 0.52, 0.071, 0.026, nose * 0.93);
+        const ribs = FL.fast ? 12 : Math.round((nose + 0.17) * 43);
+        for (let j = 0; j < ribs; j++)
+          b(
+            j % 4 === 0 ? anodized : charcoal,
+            0,
+            0.094,
+            0.18 - (j * (nose + 0.14)) / ribs,
+            0.079,
+            0.012,
+            0.012
+          );
         for (const s of [-1, 1]) {
-          b(grey, s * 0.05, -0.003, -0.022, 0.013, 0.082, 0.19);
-          for (let j = 0; j < 5; j++)
-            b(black, s * 0.048, 0.01, -0.13 - j * 0.029, 0.024, 0.069, 0.013, 0, 0.22);
-          e(accent, s * 0.058, 0.006, 0.008, 0.003, 0.009, 0.092);
-          for (let i = 0; i < 3; i++)
-            b(accent, 0.057 * s, 0.004, 0.168 + i * 0.02, 0.006, 0.067, 0.011, 0, 0.24);
-          b(ink, 0.053 * s, 0.014, 0.221, 0.012, 0.066, 0.029);
-          for (let i = 0; i < 3; i++)
-            c(rim, s * 0.058, 0.022, 0.162 - i * 0.081, 0.012, 0.006, 0.012, 0, 0, Math.PI / 2);
+          b(polymer, s * 0.052, 0.036, 0.004, 0.008, 0.036, 0.149);
+          b(anodized, s * 0.056, 0.04, 0.019, 0.007, 0.022, 0.091);
+          b(edge, s * 0.058, 0.041, -0.028, 0.009, 0.021, 0.007);
+          b(charcoal, s * 0.054, 0.03, 0.147, 0.013, 0.049, 0.11);
+          for (let k = 0; k < 4; k++) pin(s, -0.014, 0.19 - 0.072 * k, 0.013, k === 1 ? brass : anodized);
+          b(black, 0.049 * s, -0.023, 0.111, 0.024, 0.019, 0.061, 0, -0.37);
+          b(coat, s * 0.055, -0.006, -nose * 0.55, 0.011, 0.025, nose * 0.82);
+          const holes = Math.max(4, Math.floor(nose * 23));
+          for (let k = 0; k < holes; k++) {
+            const z = -0.085 - (k * (nose - 0.105)) / holes;
+            b(black, 0.055 * s, 0.038, z, 0.008, 0.021, 0.024, 0, 0.16);
+            b(charcoal, 0.061 * s, -0.005, z, 0.009, 0.012, 0.024);
+            b(anodized, 0.053 * s, 0.064, z, 0.008, 0.005, 0.025);
+          }
+          if (!FL.fast) {
+            for (let k = 0; k < 11; k++)
+              b(
+                k % 4 === 0 ? edge : anodized,
+                s * 0.062,
+                0.024,
+                0.106 + k * 0.007,
+                0.002,
+                0.003 + (k % 3) * 0.003,
+                0.003
+              );
+            for (let k = 0; k < 3; k++)
+              b(k === 0 ? op.color : edge, 0.054 * s, 0.053, 0.182 + k * 0.012, 0.006, 0.009, 0.005);
+          }
         }
-        b(black, 0, -0.108, 0.116, 0.057, 0.177, 0.078, 0, -0.19);
-        b(grey, 0, -0.105, -0.057, 0.074, 0.184, 0.092, 0, 0.08);
-        b(accent, 0, -0.16, -0.06, 0.076, 0.012, 0.094, 0, 0.08);
-        b(black, 0, 0.103, 0.059, 0.117, 0.032, 0.115);
-        // Aperture center is the local sight origin for the ADS animation.
-        for (let s of [-1, 1]) {
-          b(ink, s * 0.049, 0.158, 0.05, 0.012, 0.099, 0.086);
-          b(rim, s * 0.043, 0.204, 0.05, 0.013, 0.026, 0.086, 0, 0, s * 0.56);
-          e(accent, s * 0.044, 0.123, 0.107, 0.009, 0.005, 0.005);
+        // Distinct fore-end, muzzle and magazine profiles for each family.
+        axial(charcoal, 0.016, -(nose + muzzle) / 2, pump ? 0.053 : 0.037, muzzle - nose + 0.06);
+        axial(anodized, 0.016, -nose + 0.019, 0.088, 0.036);
+        axial(polymer, 0.016, -muzzle + 0.043, v === 2 ? 0.077 : 0.064, v === 2 ? 0.152 : 0.083);
+        axial(edge, 0.016, -muzzle + 0.006, 0.064, 0.009);
+        axial(black, 0.016, -muzzle, 0.042, 0.01);
+        if (!FL.fast)
+          for (let i = 0; i < 5; i++)
+            axial(i === 0 ? edge : charcoal, 0.016, -muzzle + 0.019 + i * 0.009, 0.068, 0.004);
+        if (pump) {
+          axial(anodized, -0.041, -nose * 0.71, 0.05, nose * 0.78);
+          for (let k = 0; k < 11; k++)
+            b(
+              k % 2 ? polymer : v === 4 ? 0x845637 : anodized,
+              0,
+              -0.045,
+              -0.165 - 0.016 * k,
+              0.118,
+              0.08,
+              0.013
+            );
+          for (let k = 0; k < 4; k++) {
+            c(0x8a412c, -0.065, 0.004, 0.12 - k * 0.034, 0.03, 0.089, 0.03);
+            c(brass, -0.065, 0.05, 0.12 - k * 0.034, 0.03, 0.012, 0.03);
+          }
+        } else if (belt) {
+          b(0x444834, 0, -0.142, -0.036, 0.21, 0.19, 0.164);
+          for (const y of [-0.22, -0.081]) b(polymer, 0, y, -0.036, 0.22, 0.017, 0.171);
+          for (let k = 0; k < 6; k++)
+            axial(brass, 0.009 - 0.006 * k * k, -0.024, 0.025, 0.11, -0.066 - k * 0.017);
+          for (const s of [-1, 1])
+            c(anodized, 0.05 * s, -0.067, -0.26, 0.019, 0.261, 0.019, 0, 1.38, 0.11 * s);
+        } else {
+          const az = small ? 0.02 : -0.038,
+            depth = small ? 0.059 : long ? 0.108 : 0.091;
+          const n = long ? 4 : 7;
+          for (let k = 0; k < n; k++) {
+            const z = az - (long ? 0 : k * k * 0.00113);
+            b(
+              k === n - 1 ? black : small ? anodized : polymer,
+              0,
+              -0.078 - k * 0.029,
+              z,
+              small ? 0.052 : 0.07,
+              0.038,
+              depth,
+              0,
+              long ? 0 : k * 0.062
+            );
+            if (!FL.fast)
+              for (const s of [-1, 1])
+                for (let i = -1; i <= 1; i++)
+                  b(
+                    charcoal,
+                    s * (small ? 0.027 : 0.036),
+                    -0.078 - k * 0.029,
+                    z + i * depth * 0.248,
+                    0.006,
+                    0.031,
+                    0.009,
+                    0,
+                    k * 0.062
+                  );
+          }
         }
-        b(ink, 0, 0.214, 0.05, 0.081, 0.012, 0.086);
-        b(rim, 0, 0.222, 0.05, 0.058, 0.005, 0.074);
-        b(grey, 0, 0.104, 0.12, 0.08, 0.026, 0.052);
-        b(black, 0, 0.031, 0.244, 0.084, 0.054, 0.016);
-        for (let i = 0; i < 4; i++) e(accent, -0.021 + i * 0.014, 0.031, 0.254, 0.008, 0.013, 0.003);
+        b(charcoal, 0, -0.103, 0.074, 0.042, 0.013, 0.082);
+        b(polymer, 0, -0.075, 0.04, 0.046, 0.062, 0.017);
+        b(black, 0, -0.082, 0.089, 0.013, 0.04, 0.013, 0, -0.32);
+        b(polymer, 0, -0.133, 0.145, 0.071, 0.193, 0.093, 0, -0.26);
+        for (let j = 0; j < 7; j++)
+          b(charcoal, 0, -0.1 - j * 0.017, 0.138 + 0.004 * j, 0.075, 0.006, 0.091, 0, -0.26);
+        b(black, 0, -0.226, 0.167, 0.084, 0.022, 0.105);
+        if (!held) {
+          axial(charcoal, 0.023, 0.325, 0.064, 0.215);
+          b(coat, 0, 0.039, 0.37, 0.079, 0.062, short);
+          b(black, 0, -0.012, 0.325 + short * 0.5, 0.084, 0.183, 0.034, 0, -0.1);
+          if (!compactStock) b(charcoal, 0, -0.035, 0.36, 0.076, 0.06, 0.184, 0, 0.31);
+          else b(anodized, 0, -0.044, 0.343, 0.035, 0.022, 0.158, 0, 0.36);
+          for (let i = 0; i < 7; i++)
+            b(ink, 0, 0.06 - i * 0.023, 0.339 + short * 0.5, 0.089, 0.012, 0.022, 0, -0.1);
+        }
+        b(ink, 0, 0.108, 0.024, 0.117, 0.025, 0.151);
+        if (!op.scope) {
+          for (const s of [-1, 1]) {
+            b(charcoal, s * 0.052, 0.158, 0.048, 0.013, 0.106, 0.073);
+            b(edge, s * 0.053, 0.171, 0.084, 0.008, 0.044, 0.007);
+            b(anodized, s * 0.044, 0.204, 0.048, 0.018, 0.027, 0.078, 0, 0, s * 0.57);
+            e(0x99f5d4, s * 0.042, 0.123, 0.087, 0.007, 0.006, 0.005);
+          }
+          b(charcoal, 0, 0.214, 0.049, 0.081, 0.014, 0.071);
+        } else {
+          for (const z of [-0.067, 0.051]) b(charcoal, 0, 0.11, z, 0.115, 0.026, 0.034);
+          c(anodized, 0, 0.231, 0, 0.047, 0.031, 0.047);
+          for (const s of [-1, 1]) pin(s, 0.162, 0, 0.044, charcoal, 0.071);
+        }
         if (held) {
-          c(grey, -0.183, -0.186, 0.034, 0.118, 0.47, 0.117, -0.56, -1.02);
-          b(ink, -0.129, -0.118, -0.128, 0.139, 0.154, 0.2, -0.38, -0.51, 0.26);
-          b(black, -0.073, -0.059, -0.199, 0.104, 0.102, 0.144, 0, -0.06, 0.09);
-          for (let i = 0; i < 4; i++)
-            b(grey, -0.065, 0.002, -0.241 + i * 0.032, 0.05, 0.062, 0.028, 0, 0.07, -0.26);
-          b(ink, 0.044, -0.128, 0.134, 0.115, 0.106, 0.155, 0, -0.12);
-          c(ink, 0.117, -0.26, 0.242, 0.139, 0.367, 0.151, 0.47, 0.6);
-          b(rim, 0.079, -0.19, 0.152, 0.144, 0.041, 0.139, 0, 0.28);
-          b(accent, 0.078, -0.207, 0.152, 0.145, 0.014, 0.14, 0, 0.28);
+          c(grey, -0.178, -0.184, 0.04, 0.116, 0.46, 0.109, -0.52, -1.04);
+          b(polymer, -0.115, -0.1, -0.118, 0.13, 0.14, 0.2, -0.38, -0.49, 0.24);
+          b(black, -0.069, -0.064, -0.189, 0.093, 0.097, 0.15, 0, -0.035, 0.09);
+          for (let i = 0; i < 4; i++) {
+            b(charcoal, -0.068, -0.012, -0.233 + i * 0.031, 0.051, 0.064, 0.028, 0, 0.08, -0.24);
+            b(anodized, -0.079, 0.004, -0.231 + i * 0.031, 0.025, 0.037, 0.024, 0, 0.09, -0.24);
+          }
+          b(ink, 0.05, -0.139, 0.136, 0.11, 0.114, 0.151, 0, -0.16);
+          c(charcoal, 0.117, -0.25, 0.24, 0.129, 0.344, 0.147, 0.47, 0.6);
+          b(ink, 0.076, -0.19, 0.15, 0.149, 0.048, 0.158, 0, 0.28);
         }
       });
+      if (op.scope) {
+        const length = op.scope === 2 ? 0.224 : 0.142;
+        const sleeve = new T.Mesh(
+          new T.CylinderGeometry(0.057, 0.057, length, FL.fast ? 16 : 32, 1, true),
+          rubber
+        );
+        sleeve.rotation.x = Math.PI / 2;
+        sleeve.position.set(0, 0.161, 0);
+        model.add(sleeve);
+        for (const z of [-length / 2, 0, length / 2]) {
+          const ring = new T.Mesh(
+            new T.TorusGeometry(0.053, 0.008, 8, FL.fast ? 16 : 40),
+            z === 0 ? burnish : rubber
+          );
+          ring.position.set(0, 0.161, z);
+          model.add(ring);
+        }
+      }
+      model.userData.muzzle = -muzzle;
+      return model;
     }
     function unit(op) {
       const root = new T.Group(),
@@ -434,7 +594,33 @@
         }
       });
     }
-    return { build, unit, pulse, device, objective, drone };
+    function roller() {
+      const g = new T.Group();
+      g.add(
+        build((b, c, e) => {
+          b(ink, 0, 0.075, 0, 0.192, 0.067, 0.144);
+          b(grey, 0, 0.105, -0.022, 0.116, 0.044, 0.127);
+          c(black, 0, 0.109, -0.081, 0.065, 0.04, 0.065, 0, Math.PI / 2);
+          e(0x75e8ff, 0, 0.111, -0.104, 0.031, 0.02, 0.007);
+          e(0xff7337, 0, 0.087, 0.077, 0.069, 0.013, 0.009);
+        })
+      );
+      for (const s of [-1, 1]) {
+        const rim = build((b, c, e) => {
+          c(black, 0, 0, 0, 0.139, 0.06, 0.139, 0, 0, Math.PI / 2);
+          c(grey, s * 0.031, 0, 0, 0.097, 0.015, 0.097, 0, 0, Math.PI / 2);
+          c(light, s * 0.042, 0, 0, 0.035, 0.018, 0.035, 0, 0, Math.PI / 2);
+          for (let i = 0; i < 12; i++) {
+            const angle = (i * Math.PI) / 6;
+            b(ink, 0, 0.068 * Math.cos(angle), 0.068 * Math.sin(angle), 0.065, 0.014, 0.017, 0, angle);
+          }
+        });
+        rim.position.set(0.104 * s, 0.073, 0);
+        g.add(rim);
+      }
+      return g;
+    }
+    return { build, unit, pulse, device, objective, drone, roller };
   }
   FL.kit = kit;
 })();

@@ -94,6 +94,7 @@
           play('sine', 137, 29, 0.67, 0.94);
           break;
         case 'panel':
+        case 'melee':
         case 'swing':
           play('noise', 2500, 350, 0.24, 0.33);
           break;

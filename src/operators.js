@@ -38,7 +38,7 @@
     ['Lynx', 'Track reader', 'track', 'Mark the nearest moving opponent for 8 seconds.'],
     ['Flare', 'Triple strobe', 'strobe', 'Send three delayed flashes to the point of aim.'],
     ['Rift', 'Shock round', 'impact', 'Breach soft cover or stagger nearby enemies with an impact pulse.'],
-    ['Glass', 'View port', 'mirror', 'Mount a camera on the far side of a wall. Use 5 and 6 to inspect.'],
+    ['Glass', 'View port', 'mirror', 'Mount a camera on the far side of a wall. Use 7 and 6 to inspect.'],
     ['Briar', 'Needle trap', 'poison', 'Plant a concealed snare that causes lingering damage.'],
     ['Kite', 'Daze mine', 'daze', 'Trigger distortion and slow movement in a small radius.'],
 
@@ -65,7 +65,7 @@
 
     ['Echoic', 'False image', 'holo', 'Send a decoy a few metres ahead. It marks whoever shoots it.'],
     ['Delta', 'Fold charge', 'fold', 'Attach a fast breaching charge to soft or metal cover.'],
-    ['Pin', 'Needle camera', 'needle', 'Mount a camera on the far side of a surface. Use 5 to view.'],
+    ['Pin', 'Needle camera', 'needle', 'Mount a camera on the far side of a surface. Use 7 to view.'],
     ['Peal', 'Alarm field', 'alarm', 'Deploy a slowing alarm that broadcasts enemy positions.'],
     ['Arch', 'Light beam', 'beam', 'Place a doorway beam that damages the first enemy crossing it.'],
     ['Oasis', 'Recovery station', 'station', 'Place a station that restores nearby teammates over time.'],
@@ -164,6 +164,114 @@
     });
   }
   const maps = FL.venues?.map((v) => v[0]) || ['Killhouse', 'Cold Store', 'Switchyard'];
+  // Five rotating families complement each specialist's signature and shared weapons.
+  const catalog = [
+    ['Ridge A4', 32, 30, 0.087, 2.24],
+    ['Vesper K', 28, 34, 0.108, 2.06],
+    ['Sierra 31', 31, 31, 0.093, 2.16],
+    ['Ironwood', 25, 38, 0.119, 2.43],
+    ['Nightjar', 35, 27, 0.082, 2.31],
+    ['Mako S', 36, 22, 0.062, 1.85],
+    ['Chime 9', 40, 21, 0.064, 2.15],
+    ['Dart 45', 24, 32, 0.091, 1.73],
+    ['Rookery', 30, 26, 0.071, 1.94],
+    ['Wasp C', 42, 20, 0.059, 2.11],
+    ['Lyra D', 16, 51, 0.23, 2.07],
+    ['Raven 12', 12, 64, 0.31, 2.55],
+    ['Ranger M', 20, 44, 0.176, 2.27],
+    ['Aster 10', 10, 70, 0.43, 2.5],
+    ['Tempest', 18, 48, 0.203, 2.21],
+    ['Bison 60', 60, 26, 0.093, 3.64],
+    ['Mesa L', 75, 23, 0.085, 4.07],
+    ['Titan 80', 80, 29, 0.117, 4.57],
+    ['Fathom', 45, 32, 0.109, 3.18],
+    ['Monarch', 55, 30, 0.103, 3.49],
+    ['Brim 8', 8, 16, 0.57, 2.8, 8],
+    ['Juno 6', 6, 19, 0.71, 2.38, 8],
+    ['Thunder', 10, 12, 0.35, 3.01, 7],
+    ['Harbor 5', 5, 21, 0.83, 2.6, 9],
+    ['Bramble', 7, 15, 0.495, 2.72, 8],
+  ];
+  const families = ['Carbine', 'SMG', 'Marksman', 'Support', 'Shotgun'];
+  const talents = [
+    ['Overdrive', 'Move faster for six seconds.', (a) => (a.boost = 6)],
+    ['Stabilize', 'Steady recoil for ten seconds.', (a) => (a.focusTime = 10)],
+    ['Second wind', 'Recover up to 28 HP.', (a) => (a.hp = Math.min(a.maxHp, a.hp + 28))],
+    ['Cold lens', 'Gain thermal vision for seven seconds.', (a) => (a.thermal = 7)],
+    ['Ghost walk', 'Suppress footsteps and tracking for eight seconds.', (a) => (a.cloak = 8)],
+    [
+      'Reserve',
+      'Replenish one magazine for each weapon.',
+      (a) => {
+        a.reserve += a.op.mag;
+        if (a.pouches) a.pouches[1 - a.slot][1] += a.weapons[1 - a.slot].mag;
+      },
+    ],
+    ['Clarity', 'Clear dizziness, stun and slows.', (a) => (a.stun = a.dazzle = a.slow = 0)],
+    [
+      'Quick swap',
+      'Top off the active magazine from reserves.',
+      (a) => {
+        const extra = Math.min(a.op.mag - a.ammo, a.reserve);
+        a.ammo += extra;
+        a.reserve -= extra;
+        a.reloadTime = 0;
+      },
+    ],
+    [
+      'Beacon',
+      'Mark the closest visible opponent for four seconds.',
+      (a, m) => {
+        const seen = m.units
+          .filter(
+            (b) =>
+              b.hp &&
+              b.side !== a.side &&
+              !b.cloak &&
+              !FL.pick(m.layout.solids, a.view, FL.vec(a.view, b.view), FL.distance(a, b) - 0.1)
+          )
+          .sort((u, v) => FL.distance(a, u) - FL.distance(a, v))[0];
+        if (!seen) return false;
+        FL.markTeam(m, a.side, seen, 4);
+      },
+    ],
+    [
+      'Insulate',
+      'Pause nearby hostile devices for six seconds.',
+      (a, m) => {
+        for (const i of m.items)
+          if (i.active && i.owner.side !== a.side && FL.distance(a, i) < 5) i.paused = m.elapsed + 6;
+      },
+    ],
+    [
+      'Field care',
+      'Heal nearby squadmates for 16 HP.',
+      (a, m) => {
+        for (const b of m.units)
+          if (b.hp && a.side === b.side && FL.distance(a, b) < 6) b.hp = Math.min(b.maxHp, b.hp + 16);
+      },
+    ],
+    ['Spare optic', 'Restore one throwable camera.', (a) => (a.cams = Math.min(2, a.cams + 1))],
+  ];
+  for (const o of FL.roster) {
+    o.talent = (o.id * 5 + Math.floor(o.id / 12)) % talents.length;
+    o.power = talents[o.talent][0];
+    o.effect = talents[o.talent][1];
+  }
+  FL.activatePower = (m, a) => {
+    if (!a.hp || a.use || a.powerTime || m.phase === 'prep' || m.phase === 'end') return;
+    if (talents[a.op.talent][2](a, m) === false) {
+      if (!a.bot) m.notify('No visible opponents');
+      return;
+    }
+    a.powerTime = 42;
+    m.emit('equip', { a });
+    if (!a.bot) m.notify(a.op.power + ' active');
+  };
+  function primaryCode(slot) {
+    return slot < 5 ? slot : 180 + slot - 5;
+  }
+  FL.primaryCode = primaryCode;
   const backups = [
     ['Kite P12', 12, 34, 0.195, 1.36, 1, 'Pistol'],
     ['Flint .45', 8, 46, 0.275, 1.61, 1, 'Heavy pistol'],
@@ -201,14 +309,33 @@
     const gun = kit % 5,
       scope = Math.floor(kit / 5) % 3,
       utility = Math.floor(kit / 15) % 4;
-    const [weapon, mag, damage, interval, reload] = guns[gun - 1] || [
-      op.weapon,
-      op.mag,
-      op.damage,
-      op.interval,
-      op.reload,
-    ];
-    return { ...op, weapon, mag, damage, interval, reload, scope, utility, gun };
+    let group = gun ? gun - 1 : [0, 0, 1, 1, 1, 3][op.id % 6];
+    let variant = op.id % 5;
+    const extended = kit >= 180;
+    if (extended) group = gun;
+    if (!extended && !gun && op.id >= 6) group = (op.id + Math.floor(op.id / 6) + 1) % 5;
+    const unique = extended || (!gun && op.id >= 6);
+    if (unique) variant = (op.id * 3 + group * 2 + Math.floor(op.id / 7) + (extended ? 0 : 1)) % 5;
+    const [weapon, mag, damage, interval, reload, pellets = 1] = unique
+      ? catalog[group * 5 + variant]
+      : guns[gun - 1] || [op.weapon, op.mag, op.damage, op.interval, op.reload];
+    return {
+      ...op,
+      weapon,
+      mag,
+      damage,
+      interval,
+      reload,
+      pellets,
+      scope,
+      utility,
+      gun: extended ? 11 + gun : gun,
+      family: group,
+      variant,
+      type: families[group],
+      recoil: [1, 0.74, 1.95, 1.13, 2.1][group],
+      precision: [1, 1.15, 0.48, 1.18, 1][group],
+    };
   }
   function equipKit(a, kit) {
     a.op = equipped(FL.roster[a.op.id], kit);
@@ -220,7 +347,7 @@
   }
   function chosenKit() {
     const val = (id) => +document.getElementById(id + 'Kit').value;
-    return val('primary') + val('optic') * 5 + val('utility') * 15 + 60 * val('backup');
+    return primaryCode(val('primary')) + val('optic') * 5 + val('utility') * 15 + 60 * val('backup');
   }
   Object.assign(FL, { sidearms, swap, maps, equipKit, equipped, chosenKit });
 })();

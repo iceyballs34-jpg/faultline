@@ -85,9 +85,37 @@
       const a = m.focus,
         p = m.player,
         v = m.view,
-        scout = m.cameraFeed || m.scout,
+        scout = m.watching || m.cameraFeed || m.scout,
         spectate = !p.hp,
         live = !scout && !spectate;
+      const target = m.watching ? m.bySlot[m.watching.ownerId] : spectate && !scout && a.hp ? a : null;
+      const card = $('watchCard');
+      card.hidden = !target;
+      if (target) {
+        const op = target.op;
+        if (card.dataset.id !== String(op.id)) {
+          card.dataset.id = String(op.id);
+          $('watchSigil').innerHTML = icon(op);
+          card.style.setProperty('--accent', op.color);
+        }
+        write(
+          $('watchSide'),
+          (m.watching ? 'DRONE FEED' : 'SPECTATING') +
+            '   /   ' +
+            (target.side ? 'DEFENSE' : 'ATTACK') +
+            '   /   R' +
+            (m.series?.n || 1)
+        );
+        write($('watchName'), op.name + '   ·   ' + Math.ceil(target.hp) + ' HP');
+        write($('watchKit'), op.weapon + '   /   ' + op.gadget);
+        for (const [id, n] of [
+          ['Kills', target.kills],
+          ['Heads', target.headshots],
+          ['Damage', Math.round(target.damageDone)],
+          ['Drones', target.drones],
+        ])
+          write($('watch' + id), n);
+      }
       const timer = Math.ceil(m.time);
       const s = m.series;
       if (s) {
@@ -97,7 +125,8 @@
         if (!$('scoreTable').hidden) write($('scoreTable'), FL.board(m));
       } else for (const el of ['aScore', 'dScore', 'roundNo']) write($(el), '');
       $('feedExit').hidden = !m.cameraFeed && !spectate;
-      $('scanBtn').hidden = $('nextCam').hidden = !scout?.fixed;
+      $('scanBtn').hidden = !scout?.fixed;
+      $('nextCam').hidden = !scout?.fixed && !m.watching;
       write($('feedExit'), m.cameraFeed ? 'Exit view' : 'Intel');
       $('stash').hidden = !live;
       write(
@@ -113,7 +142,7 @@
       for (const [actor, el] of icons) el.classList.toggle('dead', !actor.hp);
       for (const [actor, el] of tags) {
         if (actor === a || !actor.hp || scout) el.hidden = true;
-        else locate(el, { x: actor.x, y: actor.eye + 0.38, z: actor.z });
+        else locate(el, { x: actor.x, y: actor.view.y + 0.38, z: actor.z });
       }
       while (feed.length && (m.elapsed - feed[0].t > 5 || feed.length > 4)) feed.shift().el.remove();
       write(
@@ -179,8 +208,8 @@
             ? 'Signal lost'
             : scout.fixed
               ? (m.scan ? '3D SCAN   /   Look to orbit   /   X · Live' : 'X · 3D scan') +
-                '   /   6 · Cycle   /   5 · Exit'
-              : '5 · Exit drone   /   Z · Ping'
+                '   /   6 · Cycle   /   7 · Exit'
+              : '7 · Exit drone   /   Z · Ping'
           : (scout
               ? scout.jammed
                 ? 'Signal lost'
@@ -193,13 +222,22 @@
                 ? 'Fortify'
                 : 'G · Gadget   F · Reinforce') + (touch || m.guest ? '' : '     /     Enter · Skip')
       );
+      if ((m.scout || m.cameraFeed)?.destroyed)
+        write(
+          $('scoutBar'),
+          m.watching
+            ? 'DRONE DOWN   /   Q E  Cycle allied drones' + (m.cameraFeed ? '   /   7  Exit' : '')
+            : 'DRONE DOWN   /   No live feeds' + (m.cameraFeed ? '   /   7  Exit' : '')
+        );
       write(
         $('observe'),
-        spectate
+        spectate && !scout
           ? scout
             ? 'Team camera'
             : a.hp
-              ? 'Spectating  ' + a.name + (touch ? '' : '   /   Q E · Switch    5 · Intel')
+              ? touch
+                ? 'Switch teammate'
+                : 'Q E · Change teammate     7 · Cameras'
               : 'Squad eliminated  /  Defuser live'
           : ''
       );
@@ -212,6 +250,10 @@
       write($('hpMax'), '/ ' + a.maxHp);
       $('life').firstElementChild.style.width = (100 * a.hp) / a.maxHp + '%';
       $('life').firstElementChild.style.background = a.hp < 40 ? '#ff633b' : a.armored ? '#80ffda' : 'white';
+      write(
+        $('skillLabel'),
+        (touch ? '' : 'U · ') + a.op.power + (a.powerTime ? '  ' + Math.ceil(a.powerTime) + 's' : '')
+      );
       write($('ammo'), a.ammo);
       write($('reserve'), '/ ' + a.reserve);
       write($('primary'), a.op.weapon);
@@ -238,14 +280,17 @@
         key = 'F';
       if (live && a.line) {
         key = 'Space';
-        label = 'Detach · W/S climb · A/D slide · Shift fast';
+        label =
+          a.lift > 3.42 && a.lift < 5.6
+            ? 'Detach · C enter window · A/D slide'
+            : 'Detach · W/S climb · A/D slide · Shift fast';
       } else if (live && FL.edgeFor?.(a)) {
         key = 'Space';
         label = 'Hold to rappel';
       } else if (task) label = task.label;
       else if (barrier?.kind === 'boards') {
         key = 'V';
-        label = 'Break barricade';
+        label = a.op.id === 0 ? 'Melee · G hammer breach' : 'Melee strike';
       } else if (barrier?.kind === 'drywall' && !m.side) {
         key = 'G';
         label = a.op.gadget;
@@ -257,7 +302,7 @@
       $('hint').hidden = !label || !!a.task || !!a.reloadTime;
       write(
         $('hint').querySelector('kbd'),
-        touch ? { Space: 'Rope', F: 'Use', V: 'Break', G: 'Gadget', R: 'Reload' }[key] : key
+        touch ? { Space: 'Rope', F: 'Use', V: 'Melee', G: 'Gadget', R: 'Reload' }[key] : key
       );
       write($('hint').querySelector('span'), (task ? 'Hold · ' : '') + label);
       $('interaction').hidden = !a.reloadTime && !a.task;
@@ -269,7 +314,9 @@
           ? a.line
             ? 'Rappel'
             : a.lift >= 3
-              ? 'Rooftop'
+              ? a.lift > 7 || Math.abs(a.x) > m.layout.w
+                ? 'Rooftop'
+                : 'Second floor'
               : Math.abs(v.x) < m.layout.w && Math.abs(v.z) < m.layout.d
                 ? m.layout.title
                 : Math.abs(v.x - m.layout.gx) < 3.6 && Math.abs(v.z - m.layout.gz) < 4.2

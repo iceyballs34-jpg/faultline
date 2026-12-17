@@ -43,7 +43,7 @@
           );
           c.yaw = h.normal.y ? i.yaw : Math.atan2(-h.normal.x, -h.normal.z);
           c.tilt = h.normal.y === -1 ? -1.15 : h.normal.y ? 0.28 : -0.22;
-          if (owner === m.player) m.notify('Camera mounted  /  5 to view  /  X to scan');
+          if (owner === m.player) m.notify('Camera mounted  /  7 to view  /  X to scan');
           return;
         }
         const n = h.normal,

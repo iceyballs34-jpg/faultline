@@ -2491,3 +2491,121 @@ dialog:has(#map:not([hidden])) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+#watchCard {
+  position: absolute;
+  left: clamp(15px, 3.3vw, 66px);
+  bottom: 26%;
+  display: grid;
+  grid-template-columns: 54px 1fr;
+  column-gap: 15px;
+  padding: 15px 20px 12px 16px;
+  min-width: 275px;
+  max-width: 44vw;
+  background: linear-gradient(105deg, #05121afb, #0a1c29dc);
+  border-left: 4px solid var(--accent);
+  color: #f6fbff;
+  box-shadow: 0 8px 22px #0004;
+  pointer-events: none;
+}
+#watchCard[hidden] {
+  display: none;
+}
+#watchSigil {
+  color: var(--accent);
+  align-self: center;
+}
+#watchSigil svg {
+  width: 48px;
+  height: 48px;
+}
+#watchCard strong {
+  display: block;
+  font: 400 25px Anton;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+#watchCard small,
+#watchStats {
+  font:
+    500 10px Plex,
+    monospace;
+  color: #afc4d1;
+  letter-spacing: 0.06em;
+}
+#watchCard small {
+  color: var(--accent);
+}
+#watchKit {
+  font:
+    600 16px Barlow,
+    sans-serif;
+}
+#watchStats {
+  display: flex;
+  justify-content: space-between;
+  grid-column: 1/-1;
+  gap: 14px;
+  margin-top: 10px;
+  border-top: 1px solid #b4cdde38;
+  padding-top: 6px;
+}
+#watchStats b {
+  display: block;
+  color: white;
+  font: 700 21px Barlow;
+}
+#rooms #directInfo {
+  font-size: 15px;
+  line-height: 1.22;
+  color: #b2cad8;
+  margin: 6px 0 16px;
+}
+#directCreate {
+  border: 1px solid #8cb7d667;
+  margin-top: 10px;
+}
+@media (max-height: 580px), (max-width: 650px) {
+  #watchCard {
+    transform: scale(0.68);
+    transform-origin: left bottom;
+    bottom: 22%;
+    max-width: none;
+  }
+}
+
+#gunChoices {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  max-height: 34vh;
+  overflow: auto;
+  touch-action: pan-y;
+}
+#gunChoices button {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 5px 10px;
+  line-height: 1.1;
+  min-height: 49px;
+  touch-action: pan-y;
+}
+#gunChoices button small {
+  font: 500 10px var(--mono);
+  color: #b8cbd6;
+  margin-top: 3px;
+}
+#gunChoices .selected small {
+  color: inherit;
+}
+#skillLabel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 9px);
+  font: 500 12px var(--mono);
+  text-transform: uppercase;
+  color: #b8eaff;
+  white-space: nowrap;
+  padding: 4px 7px;
+  background: #0a1c29bb;
+}

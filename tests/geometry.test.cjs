@@ -46,12 +46,20 @@ test('3D operators and equipment have finite vertex data at both detail settings
   for (const fast of [true, false]) {
     FL.fast = fast;
     const kit = FL.kit(T);
+    const checked = new Set();
     for (const o of FL.roster) {
+      for (let i = 0; i < 10; i++) {
+        const gun = FL.equipped(o, FL.primaryCode(i));
+        if (checked.has(gun.weapon)) continue;
+        checked.add(gun.weapon);
+        assert(check(kit.pulse(gun, true)) > 40);
+      }
       const op = FL.equipped(o, o.id % 15);
       assert(check(kit.unit(op)) > 500);
       assert(check(kit.pulse(op, true)) > 40);
       for (const gun of FL.sidearms(o.id)) assert(check(kit.pulse({ ...op, ...gun }, true)) > 40);
     }
+    assert.equal(checked.size, 35);
     for (const item of ['camera', 'flashbang', 'probe']) assert(check(kit.device({ kind: item })) > 30);
     assert(check(kit.drone()) > 50);
     assert(check(kit.objective()) > 30);

@@ -3,7 +3,7 @@
   const xyz = (p) => p && [p.x, p.y, p.z];
   const point = (v) => v && { x: v[0], y: v[1], z: v[2] };
   const fields =
-    'x z yaw pitch eye lean wave stride ads fovLift vx vz mode sprinting hp maxHp kills armored charges plates ammo reserve reloadTime gadgetTime use kx ky kick flash bot sensors quiet guard thermal cloak boost focusTime dazzle slow slot flashes cams swapDelay lift line'.split(
+    'x z yaw pitch eye lean wave stride ads fovLift vx vz mode sprinting hp maxHp kills armored charges plates ammo reserve reloadTime gadgetTime use kx ky kick flash bot sensors quiet guard thermal cloak boost focusTime dazzle slow slot flashes cams swapDelay lift line damageDone headshots drones powerTime'.split(
       ' '
     );
   const events = new Set([
@@ -13,6 +13,7 @@
     'hit',
     'kill',
     'swing',
+    'melee',
     'equip',
     'reload',
     'foot',
@@ -25,6 +26,7 @@
     'Digit2',
     'Switch',
     'KeyB',
+    'KeyU',
     'KeyT',
     'Secondary',
     'KeyG',
@@ -71,11 +73,11 @@
         FL.equipKit(a, room.kits?.[a.id] || 0);
         FL.placeSpawn(a, room.entries?.[a.id] || 0, this);
         if (!a.side) {
-          const d = new FL.Scout(layout);
+          const d = this.makeScout(a, true);
           d.x = a.x;
           d.z = a.z - 0.93;
           d.yaw = a.yaw;
-          d.view = { x: d.x, y: 0.205, z: d.z, roll: 0 };
+          d.view = { x: d.x, y: 0.108, z: d.z, roll: 0 };
           this.scouts[a.id] = d;
         }
       }
@@ -126,12 +128,24 @@
     }
     command(code, a = this.player, scout = this.scout) {
       if (!this.guest) return super.command(code, a, scout);
-      if (code === 'KeyX' || (!a.hp && ['KeyQ', 'KeyE', 'Space'].includes(code)))
+      if (
+        (this.scout || this.cameraFeed)?.destroyed ||
+        code === 'KeyX' ||
+        (!a.hp && ['KeyQ', 'KeyE', 'Space'].includes(code))
+      )
         return super.command(code, a, scout);
       if (code === 'KeyZ') {
         this.pendingPing = this.pingPoint();
         return;
       }
+      if (
+        code === 'Space' &&
+        this.cameraFeed &&
+        !this.cameraFeed.fixed &&
+        !a.rover &&
+        this.actions.length < 16
+      )
+        this.actions.push([++this.counter, code]);
       if (
         code === 'KeyG' &&
         ['blast', 'hack', 'shock'].includes(a.op.skill) &&
@@ -145,7 +159,7 @@
           this.fieldDrone = null;
           this.observe(false);
         }
-      } else if (code === 'Digit5' || code === 'Digit6' || this.cameraFeed)
+      } else if (code === 'Digit7' || code === 'Digit6' || this.cameraFeed)
         return super.command(code, a, scout);
       if (!a.hp) {
         if (code === 'Space') this.spectate();
@@ -158,7 +172,8 @@
       this.actions.push([++this.counter, code]);
     }
     controls() {
-      const d = this.scout || (this.player.rover && this.cameraFeed) || this.player;
+      const field = !!(this.cameraFeed && !this.cameraFeed.fixed && !this.player.rover);
+      const d = this.scout || ((field || this.player.rover) && this.cameraFeed) || this.player;
       return {
         round: this.series?.n || 1,
         next: this.nextPicks?.[this.identity],
@@ -168,6 +183,7 @@
         sx: d.stickX,
         sz: d.stickZ,
         drone: !!this.scout,
+        field,
         drive: !!(this.cameraFeed && this.player.rover),
         actions: this.actions,
         ping: this.pendingPing,
@@ -195,8 +211,12 @@
       if (this.guest || this.phase === 'end') return;
       for (const [slot, seq, age, data] of inputs) {
         const a = this.bySlot[slot],
-          scout = this.scouts[slot],
-          control = scout || (a?.rover && data?.drive ? a.rover : a);
+          scout = this.scouts[slot];
+        const field =
+          a && !a.side && !scout && !a.rover && data?.field && this.phase !== 'prep'
+            ? (this.fieldScouts[slot] ??= this.makeScout(a))
+            : null;
+        const control = scout || field || (a?.rover && data?.drive ? a.rover : a);
         if (!a || a.bot || a === this.player || !a.hp) continue;
         if (age > 12000) {
           this.disconnect(a);
@@ -211,6 +231,7 @@
         if (data.ping) this.pingAt(a, data.ping);
         if (data.drone !== !!scout) continue;
         a.driving = !!data.drive;
+        a.inField = !!field;
         if (control !== a) a.release();
         else a.rover?.release?.();
         control.keys = new Set(data.keys);
@@ -223,8 +244,8 @@
           if (id <= this.ack[slot] || !commands.has(code)) continue;
           this.ack[slot] = id;
           if (code === 'Fire') {
-            if (!scout && !data.drive) FL.shoot(this, a);
-          } else super.command(code, a, scout || null);
+            if (!scout && !data.drive && !field) FL.shoot(this, a);
+          } else super.command(code, a, scout || field || null);
         }
         this.recipient = null;
       }
@@ -234,6 +255,7 @@
         if (a.bot || a === this.player || !a.hp) continue;
         this.recipient = a.id;
         if (this.scouts[a.id]) this.scouts[a.id].tick(dt, this);
+        else if (a.inField && this.fieldScouts[a.id]) this.fieldScouts[a.id].tick(dt, this);
         else if (a.driving && a.rover?.keys) {
           a.rover.tick(dt, this);
         } else this.moveHuman(a, dt, bob);
@@ -266,7 +288,9 @@
         i.yaw,
         i.tilt,
       ]);
-      const drones = this.scouts.map((d) => d && [d.x, d.y, d.z, d.vx, d.vy, d.vz, d.jammed, d.grounded]);
+      const drones = this.rollers().map(
+        (d) => d && [d.x, d.y, d.z, d.vx, d.vy, d.vz, d.jammed, d.grounded, d.yaw, d.pitch, d.destroyed]
+      );
       const { phase, time, elapsed, planted, scanned, winner, reason, changes, history, ack } = this;
       return {
         series: this.series,
@@ -447,18 +471,32 @@
           }
         }
       }
-      if (this.scout && !f.drones[this.local]) this.scout = null;
-      if (this.scout) {
-        const d = this.scout;
-        const [x, y, z, vx, vy, vz, jammed, grounded] = f.drones[this.local];
-        d.jammed = jammed;
-        if (Math.abs(y - d.y) > 0.65 || jammed) {
-          d.y = y;
-          d.vy = vy;
-          d.grounded = grounded;
+      for (const [slot, row] of f.drones.entries()) {
+        if (!row || !this.bySlot[slot]) continue;
+        const [x, y, z, vx, vy, vz, jammed, grounded, yaw, pitch, destroyed] = row;
+        const d = (this.rollers()[slot] ??= this.makeScout(this.bySlot[slot], this.phase === 'prep'));
+        Object.assign(d, { jammed, destroyed });
+        if (slot === this.local) {
+          if (Math.abs(y - d.y) > 0.65 || jammed) {
+            Object.assign(d, { y, vy, grounded });
+          }
+          this.reconcile(d, { x, z, vx, vz }, lag);
+        } else {
+          Object.assign(d, {
+            x,
+            y,
+            z,
+            vx,
+            vy,
+            vz,
+            yaw,
+            pitch,
+            grounded,
+            view: { x, y: y + 0.108, z, roll: 0 },
+          });
         }
-        this.reconcile(d, { x, z, vx, vz }, lag);
       }
+      this.changeFeed();
       if (!this.player.hp && !this.cameraFeed?.fixed) this.cameraFeed = null;
       if (!this.focus.hp) this.spectate();
       for (const event of f.history) this.replay(event);

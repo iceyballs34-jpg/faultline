@@ -11,7 +11,8 @@
   // A 50 cm navigation lattice is expanded with the bot's collision radius.
   // Each ordered path is discarded when a breach changes connectivity.
   class Navigation {
-    constructor(match) {
+    constructor(match, drone = false) {
+      this.drone = drone;
       this.m = match;
       this.version = -1;
       this.open = new Uint8Array(count);
@@ -20,7 +21,7 @@
       this.version = this.m.revision;
       this.open.fill(1);
       for (const b of this.m.layout.solids) {
-        if (!b.active || b.y0 >= 1.83) continue;
+        if (!b.active || b.y0 >= (this.drone ? 0.145 : 1.83)) continue;
         const left = Math.max(0, Math.ceil((b.x0 + 28 - 0.34) * 2)),
           right = Math.min(width - 1, Math.floor((b.x1 + 28 + 0.34) * 2));
         for (
@@ -84,6 +85,8 @@
     constructor(m) {
       this.m = m;
       this.nav = new Navigation(m);
+      this.micro = new Navigation(m, true);
+      this.contact = [null, null];
       this.bots = m.units.filter((a) => a.bot);
       this.prepared = new Set();
       for (const a of this.bots) {
@@ -93,7 +96,12 @@
         a.patrol = 0;
         a.version = -1;
         a.coverAt = 0;
-        a.delay = [0, 3.7, 2, 4.5, 7.5][a.id % 5];
+        a.delay = [0, 0.7, 1.3, 2, 3.2][a.id % 5];
+        a.pauseUntil = 0;
+        a.volley = 0;
+        a.prefersLeft = a.id % 2 === 0;
+        a.drive = a.id === 1 || a.id === 2;
+        a.turnRate = 4.1 + (a.id % 3) * 0.58;
         a.strideTime = 0.5;
       }
       this.patrolPoints = [
@@ -133,8 +141,37 @@
           [0.23, -4.64],
         ],
       ];
+      if (m.layout.estate) {
+        const { w, d } = m.layout;
+        this.attackPaths = [
+          [
+            [-w - 1.4, d + 1.4],
+            [-w - 1.4, 0],
+            [-w + 1.2, 0],
+          ],
+          [
+            [w + 1.3, d * 0.57],
+            [w - 1.2, d * 0.57],
+          ],
+          [
+            [-w - 1.2, 0],
+            [-w + 1.2, 0],
+          ],
+          [
+            [w + 1.1, d + 1],
+            [w + 1.1, d * 0.57],
+            [w - 1.2, d * 0.57],
+          ],
+          [
+            [-w - 2, -d - 1.3],
+            [0, -d - 1.3],
+          ],
+        ];
+      }
       this.covers = [];
-      for (const b of m.layout.solids.filter((b) => b.kind === 'case' || (b.kind === 'wall' && b.h < 6))) {
+      for (const b of m.layout.solids.filter(
+        (b) => b.kind === 'case' || (b.kind === 'yard' && b.y0 < 0.1) || (b.kind === 'wall' && b.h < 6)
+      )) {
         for (const s of [-1, 1]) {
           this.covers.push(
             { x: b.x0 - 0.5, z: b.z + s * b.d * 0.45 },
@@ -191,6 +228,129 @@
         if (a && FL.reinforce(m, b)) a.plates--;
       });
     }
+    turn(a, yaw, pitch, dt) {
+      const delta = Math.atan2(Math.sin(yaw - a.yaw), Math.cos(yaw - a.yaw));
+      a.yaw += clamp(delta * (1 - Math.exp(-16 * dt)), -a.turnRate * dt, a.turnRate * dt);
+      a.pitch = FL.damp(a.pitch, pitch, 15, dt);
+      return Math.abs(delta) < 0.085 && Math.abs(pitch - a.pitch) < 0.078;
+    }
+    upperRoute(a, dt) {
+      const m = this.m;
+      if (!m.layout.estate || a.id !== 3 || a.upperDone || a.id === m.carrier) return false;
+      const d = m.layout.d;
+      if ((m.planted || m.age > 19) && !a.line && !a.lift) {
+        a.upperDone = true;
+        return false;
+      }
+      if (!a.upperStage) {
+        if (distance(a, { x: 0, z: d + 0.78 }) > 0.32) {
+          this.move(a, { x: 0, z: d + 0.78 }, dt, 3.38);
+          return true;
+        }
+        a.upperStage = 1;
+        a.release();
+      }
+      if (a.upperStage === 1) {
+        this.turn(a, 0, 0.02, dt);
+        a.keys.add('Space');
+        if (a.line) a.keys.add('KeyW');
+        if (a.lift >= 4.12 && FL.enterWindow(a)) {
+          a.release();
+          a.upperStage = 2;
+          a.version = -1;
+        } else a.step(dt);
+        if (!a.line && m.age > 21) {
+          a.upperDone = true;
+          a.release();
+        }
+        return true;
+      }
+      // Hold the stairwell briefly, then follow the opening down to the main floor.
+      const path = [
+        [0.34, d - 1.54],
+        [0.34, -4.98],
+        [-1.5, -4.92],
+        [-1.5, 4.07],
+      ];
+      const [x, z] = path[a.upperStage - 2],
+        dist = distance(a, { x, z });
+      if (dist < 0.19) {
+        if (a.upperStage === 4 && !m.planted) {
+          a.checkUntil ??= m.elapsed + 2.2;
+          if (m.elapsed < a.checkUntil) {
+            this.turn(a, Math.PI, -0.38, dt);
+            a.release();
+            a.step(dt);
+            return true;
+          }
+        }
+        a.upperStage++;
+        if (a.upperStage >= 6) {
+          a.upperDone = true;
+          a.patrol = 4;
+        }
+      }
+      const angle = Math.atan2(a.x - x, a.z - z);
+      this.turn(a, angle, 0, dt);
+      a.stickX = -Math.sin(angle - a.yaw) * 0.76;
+      a.stickZ = Math.cos(angle - a.yaw) * 0.76;
+      a.step(dt);
+      if (m.age > 35 && a.lift < 0.1) {
+        a.upperDone = true;
+        a.release();
+      }
+      return true;
+    }
+    scoutRoute(a, dt) {
+      const m = this.m,
+        d = m.scouts[a.id];
+      if (!d || d.destroyed) return;
+      if (!d.route || d.pathAt <= m.elapsed) {
+        const focus = m.sites[(a.id + Math.floor(m.age / 11)) % 2];
+        d.route = this.micro.path(d, focus);
+        d.pathAt = m.elapsed + 2.5;
+      }
+      while (d.route.length && distance(d, d.route[0]) < 0.19) d.route.shift();
+      const goal = d.route[0];
+      if (goal) {
+        const yaw = Math.atan2(d.x - goal.x, d.z - goal.z);
+        this.turn(a, yaw, 0.08, dt);
+        d.yaw = a.yaw;
+        d.pitch = 0.11;
+        d.stickZ = Math.cos(yaw - d.yaw) * 0.63;
+        d.stickX = -Math.sin(yaw - d.yaw) * 0.63;
+      } else {
+        d.stickZ = d.stickX = 0;
+        d.yaw += dt * 0.8;
+      }
+      d.tick(dt, m);
+    }
+    searchDrone(a, dt) {
+      const m = this.m,
+        eye = a.origin();
+      if (!a.searchAt || m.elapsed > a.searchAt) {
+        a.searchAt = m.elapsed + 0.25;
+        const last = a.spy;
+        a.spy = m
+          .rollers()
+          .find(
+            (d) =>
+              d &&
+              !d.destroyed &&
+              distance(a, d) < 6.5 &&
+              (d.x - a.x) * -Math.sin(a.yaw) + (d.z - a.z) * -Math.cos(a.yaw) > 0 &&
+              clear(eye, d.view, m.layout.solids)
+          );
+        if (last !== a.spy) a.spotAt = m.elapsed + 0.7 + Math.random() * 0.65;
+      }
+      const d = a.spy;
+      if (!d || d.destroyed || !clear(eye, d.view, m.layout.solids)) return false;
+      const dir = vec(eye, d.view);
+      if (this.turn(a, Math.atan2(-dir.x, -dir.z), Math.asin(dir.y), dt) && m.elapsed > a.spotAt)
+        FL.shoot(m, a, dir);
+      this.move(a, null, dt, 0, false);
+      return true;
+    }
     spot(a) {
       const m = this.m;
       const origin = a.origin(),
@@ -212,7 +372,7 @@
         const eye = e.origin();
         if (
           clear(origin, eye, m.layout.solids) ||
-          clear(origin, { ...eye, y: eye.y * 0.73 }, m.layout.solids)
+          clear(origin, { ...eye, y: e.lift + (eye.y - e.lift) * 0.73 }, m.layout.solids)
         ) {
           best = e;
           score = range;
@@ -220,11 +380,13 @@
       }
       if (best !== a.target) {
         a.target = best;
-        a.respond = m.elapsed + 0.44 + Math.random() * 0.38;
+        a.respond = m.elapsed + 0.37 + Math.random() * 0.37;
+        a.volley = 0;
       }
       if (best) {
         a.memory = { x: best.x, z: best.z };
         a.track = m.elapsed + 2.1;
+        this.contact[a.side] = { ...a.memory, until: m.elapsed + 2.3 };
       }
     }
     cover(a, enemy) {
@@ -263,6 +425,21 @@
           a.version = m.revision;
         }
         while (a.path.length && distance(a, a.path[0]) < 0.16) a.path.shift();
+        // Look through adjacent cells only when the operator's shoulders fit.
+        for (let j = Math.min(3, a.path.length - 1); j > 0; j--) {
+          const to = { ...a.path[j], y: 1 },
+            from = { x: a.x, z: a.z, y: 1 },
+            direction = vec(from, to),
+            length = distance(a, to);
+          if (
+            !m.layout.solids.some(
+              (b) => b.active && b.y0 < 1.83 && b.y1 > 0 && FL.rayBox(from, direction, b, 0.33) < length
+            )
+          ) {
+            a.path.splice(0, j);
+            break;
+          }
+        }
         const next = a.path[0] || p;
         let dx = next.x - a.x,
           dz = next.z - a.z;
@@ -276,12 +453,17 @@
         }
         const angle = Math.atan2(-dx, -dz);
         if (face) {
-          a.yaw = angle;
-          a.pitch = 0;
+          this.turn(a, angle, 0, dt);
         }
         a.stickZ = (Math.cos(angle - a.yaw) * speed) / 3.6;
         a.stickX = (-Math.sin(angle - a.yaw) * speed) / 3.6;
       }
+      const alert = !!a.target && !a.reloadTime;
+      if (alert && a.peekUntil > m.elapsed) a.keys.add(a.prefersLeft ? 'KeyQ' : 'KeyE');
+      if (alert && (!p || a.reloadTime) && m.elapsed > a.respond + 0.42) a.mode = 'crouch';
+      else if (a.mode === 'crouch' && a.canStand(1.83)) a.mode = 'stand';
+      a.ads = FL.damp(a.ads, alert ? 1 : 0, 12, dt);
+      if (!alert && a.drive && a.stickZ > 0.74 && m.age < 7) a.keys.add('ShiftLeft');
       a.step(dt, 28);
       if (a.wave > 0.29 && !a.strideTime) {
         m.emit('foot', { a });
@@ -299,7 +481,11 @@
           continue;
         }
         if (m.phase === 'prep') {
-          if (!a.side) continue;
+          if (!a.side) {
+            this.scoutRoute(a, dt);
+            continue;
+          }
+          if (this.searchDrone(a, dt)) continue;
           const bag = m.items.find((i) => i.kind === 'armor' && i.active);
           if (bag && !a.armored && m.age > 2.2) {
             this.move(a, bag, dt);
@@ -314,6 +500,18 @@
         }
         if (!a.target?.hp) a.target = null;
         // One runner commits to the objective while allies engage nearby contacts.
+        if ((a.upperStage || !a.target) && this.upperRoute(a, dt)) {
+          if (
+            a.target?.hp &&
+            a.lift > 3.6 &&
+            m.elapsed >= a.respond &&
+            clear(a.origin(), a.target.view, m.layout.solids)
+          ) {
+            const dir = vec(a.origin(), a.target.view);
+            if (this.turn(a, Math.atan2(-dir.x, -dir.z), Math.asin(dir.y), dt)) FL.shoot(m, a, a.direction());
+          }
+          continue;
+        }
         const runner = a.id === m.carrier;
         if (
           !a.side &&
@@ -341,7 +539,8 @@
           a.track = 0;
         }
         const e = a.target;
-        if (!a.ammo) a.reload();
+        if (!a.ammo || (!e && a.ammo < a.op.mag * 0.26 && a.track < m.elapsed)) a.reload();
+        if (!a.powerTime && (e || a.hp < 54) && !a.task && m.age > 2) FL.activatePower?.(m, a);
         if (e) {
           m.interact(a, null, dt);
           const target = e.origin();
@@ -352,19 +551,36 @@
             if (!clear(a.origin(), target, m.layout.solids)) target.y = e.origin().y;
           }
           const dir = vec(a.origin(), target);
-          a.yaw = Math.atan2(-dir.x, -dir.z);
-          a.pitch = Math.asin(dir.y);
-          if (m.elapsed >= a.respond && clear(a.origin(), target, m.layout.solids)) FL.shoot(m, a, dir);
+          const ready = this.turn(a, Math.atan2(-dir.x, -dir.z), Math.asin(dir.y), dt);
+          if (
+            ready &&
+            m.elapsed >= Math.max(a.respond, a.pauseUntil) &&
+            clear(a.origin(), target, m.layout.solids)
+          ) {
+            if (FL.shoot(m, a, a.direction()) && ++a.volley >= 2 + (a.id % 3)) {
+              a.volley = 0;
+              a.pauseUntil = m.elapsed + 0.41 + Math.random() * 0.39;
+              a.prefersLeft = !a.prefersLeft;
+              a.peekUntil = m.elapsed + 1.6;
+            }
+          }
           if (a.coverAt < m.elapsed) {
             a.coverAt = m.elapsed + 3.3 + Math.random();
             a.shelter = this.cover(a, e);
-            a.hideUntil = m.elapsed + 1.7;
+            a.hideUntil = m.elapsed + 0.55 + Math.random() * 0.75;
+            a.peekUntil = a.hideUntil + 1.3;
           }
-          this.move(a, a.hideUntil > m.elapsed ? a.shelter : null, dt, 1.8, false);
+          let sideGoal = a.reloadTime || a.hideUntil > m.elapsed ? a.shelter : null;
+          if (!sideGoal && a.drive && m.age < 5) sideGoal = m.site;
+          else if (!sideGoal && a.peekUntil > m.elapsed && a.pauseUntil > m.elapsed) {
+            const s = a.prefersLeft ? -0.72 : 0.72;
+            sideGoal = { x: a.x + Math.cos(a.yaw) * s, z: a.z - Math.sin(a.yaw) * s };
+          }
+          this.move(a, sideGoal, dt, a.drive ? 2.55 : 1.75, false);
           continue;
         }
         if (!(runner && a.patrol >= 1) && a.alertUntil > m.elapsed && a.alert?.hp) {
-          a.yaw = Math.atan2(a.x - a.alert.x, a.z - a.alert.z);
+          this.turn(a, Math.atan2(a.x - a.alert.x, a.z - a.alert.z), 0, dt);
           a.memory = { x: a.alert.x, z: a.alert.z };
           a.track = m.elapsed + 1.5;
         }
@@ -383,12 +599,23 @@
         if (bag && a.side && !a.armored && distance(a, bag) < 1.45) m.armor(a, bag);
         let goal;
         if (m.planted) goal = a.side ? m.site : m.site.name === 'B' ? m.sites[1] : this.point((a.id + 1) % 5);
-        else if (a.track > m.elapsed) goal = a.memory;
+        else if (a.track > m.elapsed && !(a.drive && m.age < 6)) goal = a.memory;
+        else if (!runner && a.id % 3 === 2 && this.contact[a.side]?.until > m.elapsed)
+          goal = this.contact[a.side];
         else if (!a.side) {
           const route = this.attackPaths[a.id];
           if (a.id === 1 && a.patrol === 0 && distance(a, { x: 2.06, z: 4 }) < 2.1) {
             const panel = m.panels.find((p) => p.kind === 'boards' && p.x === 2.06);
-            if (panel && !panel.gone) damagePanel(m, panel, panel, { x: 0, z: -1 }, true);
+            if (panel && !panel.gone && !a.cool && m.layout.arena < 3) {
+              const cell =
+                panel.grid?.find((c) => c.active && Math.abs(c.x - panel.x) < 0.47 && c.y < 2.1) ||
+                (!panel.grid && panel);
+              if (cell) {
+                const dir = vec(a.origin(), cell);
+                this.turn(a, Math.atan2(-dir.x, -dir.z), Math.asin(dir.y), dt);
+                FL.shoot(m, a, dir);
+              }
+            }
           }
           if (a.patrol < route.length) {
             const [x, z] = route[a.patrol];

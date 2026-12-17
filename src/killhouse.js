@@ -296,7 +296,7 @@
     }
     for (const b of layout.solids) {
       bodies.set(b.id, bodyFor(b));
-      if (b.kind === 'yard' || b.kind === 'roof') continue;
+      if (['yard', 'roof', 'step', 'upper'].includes(b.kind)) continue;
       if (b.kind === 'case') cargo(b);
       else partition(b);
     }
@@ -383,19 +383,19 @@
         }
       }
     }
-    for (const [x, z, yaw] of layout.cameras || [
+    for (const [x, z, yaw, camY = 3.21] of layout.cameras || [
       [7.34, 3.45, 0.9],
       [-10.56, -3.57, -2.32],
       [9.93, -7.9, 0.86],
       [2.65, -12.35, 2.64],
     ]) {
-      cylinder('steel', black, x, 3.78, z, 0.055, 1, 0.055);
-      box('steel', trim, x, 3.26, z, 0.274, 0.184, 0.36, yaw, -0.35);
+      cylinder('steel', black, x, camY + 0.57, z, 0.055, 1, 0.055);
+      box('steel', trim, x, camY + 0.05, z, 0.274, 0.184, 0.36, yaw, -0.35);
       cylinder(
         'steel',
         black,
         x - 0.185 * Math.sin(yaw),
-        3.18,
+        camY - 0.03,
         z - 0.185 * Math.cos(yaw),
         0.138,
         0.119,
@@ -403,7 +403,16 @@
         yaw,
         half - 0.35
       );
-      box('light', 0xff6839, x - 0.24 * Math.sin(yaw), 3.15, z - 0.24 * Math.cos(yaw), 0.036, 0.027, 0.036);
+      box(
+        'light',
+        0xff6839,
+        x - 0.24 * Math.sin(yaw),
+        camY - 0.06,
+        z - 0.24 * Math.cos(yaw),
+        0.036,
+        0.027,
+        0.036
+      );
     }
     if (!layout.arena)
       for (let k = 0; k < 3; k++) {

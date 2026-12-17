@@ -26,8 +26,9 @@
   ];
   function spawn(u, choice, m) {
     if (!choice) return;
-    const [x, z, yaw] =
-      m.layout.estate && !u.side ? m.layout.entries[[0, 2, 4][choice - 1]] : spawns[u.side][choice - 1];
+    const [x, z, yaw] = m.layout.estate
+      ? m.layout.entries[(u.side ? [5, 6, 7] : [0, 2, 4])[choice - 1]]
+      : spawns[u.side][choice - 1];
     u.yaw = yaw;
     const avoid = m.units.filter((a) => a !== u && (a.bot || a.spawned));
     for (let i = 0; i < 65; i++) {
@@ -95,7 +96,9 @@
     dot(map.siteA?.x ?? 1.45, map.siteA?.z ?? -0.68, 'A', '#ffbf53');
     dot(map.siteB.x, map.siteB.z, 'B', '#ffbf53');
     const side = FL.roster[state.id].side,
-      [x, z] = map.estate && !side ? map.entries[[0, 2, 4][state.spawn - 1]] : spawns[side][state.spawn - 1];
+      [x, z] = map.estate
+        ? map.entries[(side ? [5, 6, 7] : [0, 2, 4])[state.spawn - 1]]
+        : spawns[side][state.spawn - 1];
     dot(x, z, 'S', '#5bffe2');
   }
   let state;
@@ -119,9 +122,17 @@
       $('role').textContent =
         op.charges + ' uses   /   ' + (state.used.includes(op.id) ? 'Taken' : 'G · Gadget');
       $('gadgetName').textContent = op.gadget;
-      $('description').textContent = op.description;
+      $('description').textContent = op.description + '   U · ' + op.power + ' — ' + op.effect;
       $('weapon').textContent = kit.weapon;
-      $('capacity').textContent = kit.mag + ' rounds · ' + kit.damage + ' damage';
+      $('capacity').textContent =
+        kit.type +
+        ' · ' +
+        kit.mag +
+        ' rds · ' +
+        Math.round(60 / kit.interval) +
+        ' RPM · ' +
+        kit.reload +
+        's reload';
       $('teamName').textContent = op.side ? 'Defender' : 'Attacker';
       $('callSign').textContent = op.name;
     }
@@ -217,7 +228,7 @@
       if (step === 2) {
         $('gunChoices').replaceChildren(
           ...[...$('primaryKit').options].map((v, i) => {
-            const gun = FL.equipped(op, i);
+            const gun = FL.equipped(op, FL.primaryCode(i));
             const b = btn(
               i ? gun.weapon : 'Signature · ' + gun.weapon,
               () => {
@@ -229,7 +240,8 @@
             );
             b.append(
               Object.assign(document.createElement('small'), {
-                textContent: gun.mag + ' RDS   /   ' + gun.damage + ' DMG',
+                textContent:
+                  gun.mag + ' RDS · ' + (gun.pellets > 1 ? gun.pellets + '×' : '') + gun.damage + ' DMG',
               })
             );
             return b;

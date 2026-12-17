@@ -2501,6 +2501,124 @@ dialog:has(#map:not([hidden])) {
   }
 }
 
+#watchCard {
+  position: absolute;
+  left: clamp(15px, 3.3vw, 66px);
+  bottom: 26%;
+  display: grid;
+  grid-template-columns: 54px 1fr;
+  column-gap: 15px;
+  padding: 15px 20px 12px 16px;
+  min-width: 275px;
+  max-width: 44vw;
+  background: linear-gradient(105deg, #05121afb, #0a1c29dc);
+  border-left: 4px solid var(--accent);
+  color: #f6fbff;
+  box-shadow: 0 8px 22px #0004;
+  pointer-events: none;
+}
+#watchCard[hidden] {
+  display: none;
+}
+#watchSigil {
+  color: var(--accent);
+  align-self: center;
+}
+#watchSigil svg {
+  width: 48px;
+  height: 48px;
+}
+#watchCard strong {
+  display: block;
+  font: 400 25px Anton;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+#watchCard small,
+#watchStats {
+  font:
+    500 10px Plex,
+    monospace;
+  color: #afc4d1;
+  letter-spacing: 0.06em;
+}
+#watchCard small {
+  color: var(--accent);
+}
+#watchKit {
+  font:
+    600 16px Barlow,
+    sans-serif;
+}
+#watchStats {
+  display: flex;
+  justify-content: space-between;
+  grid-column: 1/-1;
+  gap: 14px;
+  margin-top: 10px;
+  border-top: 1px solid #b4cdde38;
+  padding-top: 6px;
+}
+#watchStats b {
+  display: block;
+  color: white;
+  font: 700 21px Barlow;
+}
+#rooms #directInfo {
+  font-size: 15px;
+  line-height: 1.22;
+  color: #b2cad8;
+  margin: 6px 0 16px;
+}
+#directCreate {
+  border: 1px solid #8cb7d667;
+  margin-top: 10px;
+}
+@media (max-height: 580px), (max-width: 650px) {
+  #watchCard {
+    transform: scale(0.68);
+    transform-origin: left bottom;
+    bottom: 22%;
+    max-width: none;
+  }
+}
+
+#gunChoices {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  max-height: 34vh;
+  overflow: auto;
+  touch-action: pan-y;
+}
+#gunChoices button {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 5px 10px;
+  line-height: 1.1;
+  min-height: 49px;
+  touch-action: pan-y;
+}
+#gunChoices button small {
+  font: 500 10px var(--mono);
+  color: #b8cbd6;
+  margin-top: 3px;
+}
+#gunChoices .selected small {
+  color: inherit;
+}
+#skillLabel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 9px);
+  font: 500 12px var(--mono);
+  text-transform: uppercase;
+  color: #b8eaff;
+  white-space: nowrap;
+  padding: 4px 7px;
+  background: #0a1c29bb;
+}
+
 </style>
 <!-- Third-party notices
 anton-LICENSE.txt
@@ -2878,7 +2996,7 @@ THE SOFTWARE.
           <label>Secondary<select id="backupKit"><option value="0">Standard</option></select></label><p id="backupNote"></p>
           <label>Optic<select id="opticKit"><option value="0">Reflex</option><option value="1">1.5× scope</option><option value="2">2.5× scope</option></select></label>
           <label>Utility<select id="utilityKit"><option value="0">Motion sensor</option><option value="1">Med patch</option><option value="2">Disruptor</option><option value="3">Breach kit</option></select></label>
-          <select hidden id="primaryKit"><option value="0">Signature</option><option value="1">Kestrel AR</option><option value="2">Vapor SMG</option><option value="3">Quartz DMR</option><option value="4">Talon LMG</option></select>
+          <select hidden id="primaryKit"><option value="0">Signature</option><option value="1">Kestrel AR</option><option value="2">Vapor SMG</option><option value="3">Quartz DMR</option><option value="4">Talon LMG</option><option value="5">Carbine</option><option value="6">SMG</option><option value="7">Marksman</option><option value="8">Support</option><option value="9">Shotgun</option></select>
           <p id="kitNote"></p>
         </div>
         <div id="brief" hidden><h2>Deployment</h2><div id="briefRows"></div></div>
@@ -2913,12 +3031,17 @@ THE SOFTWARE.
   <div id="feed"></div><div id="hitmark"></div>
   <div id="vitals"><div><strong id="health"></strong><span id="hpMax"></span></div><div id="life"><i></i></div></div>
   <div id="gearBox"><div id="ability"><div id="symbol"></div><div><span id="charge"></span><small id="gearName"></small></div></div>
-  <div id="ammoBlock"><div><strong id="ammo"></strong><span id="reserve"></span></div><small id="primary"></small></div></div>
+  <div id="skillLabel"></div><div id="ammoBlock"><div><strong id="ammo"></strong><span id="reserve"></span></div><small id="primary"></small></div></div>
   <div id="compass"><div id="scaleBand"></div></div>
   <div id="interaction" hidden><span></span><div><i></i></div></div>
   <div id="observe"></div>
+  <section id="watchCard" hidden>
+    <div id="watchSigil"></div>
+    <div><small id="watchSide"></small><strong id="watchName"></strong><div id="watchKit"></div></div>
+    <div id="watchStats"><span><b id="watchKills"></b>KILLS</span><span><b id="watchHeads"></b>HEADSHOTS</span><span><b id="watchDamage"></b>DAMAGE</span><span><b id="watchDrones"></b>DRONES</span></div>
+  </section>
   <div id="scoutBar" hidden></div>
-  <div class="touch"><button hidden data-tap="KeyX" id="scanBtn">Scan</button><button hidden data-tap="Digit6" id="nextCam">Cycle</button><button id="feedExit" data-tap="Digit5" hidden>Exit view</button><button id="feedUse" data-tap="KeyG" hidden>Activate</button><button id="skip" data-tap="Enter">Skip prep</button><button id="trigger" data-hold="Fire">Fire</button>
+  <div class="touch"><button hidden data-tap="KeyX" id="scanBtn">Scan</button><button hidden data-tap="Digit6" id="nextCam">Cycle</button><button id="feedExit" data-tap="Digit7" hidden>Exit view</button><button id="feedUse" data-tap="KeyG" hidden>Activate</button><button id="skip" data-tap="Enter">Skip prep</button><button id="trigger" data-hold="Fire">Fire</button>
     <button id="aimTouch" data-tap="Aim">ADS</button><button id="jumpTouch" data-tap="Space">Jump</button></div>
   <div id="readout"><i></i><span id="area"></span><b></b><span id="stance"></span></div>
   <div id="reticle"></div>
@@ -2929,7 +3052,7 @@ THE SOFTWARE.
     <div id="stick"><div></div></div>
     <div id="actions"><button data-hold="KeyQ">Lean L</button><button data-hold="KeyE">Lean R</button>
       <button data-tap="KeyC">Crouch</button><button data-tap="ControlLeft">Prone</button>
-      <button data-hold="ShiftLeft">Sprint</button><button id="breakBtn" data-tap="KeyV">Break</button><button data-tap="KeyR">Reload</button><button data-hold="KeyF">Use</button><button data-tap="KeyG">Gadget</button><button data-tap="Secondary">Utility</button><button data-tap="Digit5">Intel</button><button data-tap="KeyZ">Ping</button><button data-hold="Space">Vault / Rope</button><button data-tap="Switch">Switch</button><button data-tap="KeyB">Flash</button><button data-tap="KeyT">Camera</button></div>
+      <button data-hold="ShiftLeft">Sprint</button><button id="breakBtn" data-tap="KeyV">Melee</button><button data-tap="KeyR">Reload</button><button data-hold="KeyF">Use</button><button data-tap="KeyG">Gadget</button><button data-tap="KeyU">Skill</button><button data-tap="Secondary">Utility</button><button data-tap="Digit7">Intel</button><button data-tap="KeyZ">Ping</button><button data-hold="Space">Vault / Rope</button><button data-tap="Switch">Switch</button><button data-tap="KeyB">Flash</button><button data-tap="KeyT">Camera</button></div>
   </div>
 </div>
 <main id="menu">
@@ -2970,6 +3093,9 @@ THE SOFTWARE.
   <section id="roomHome">
     <p>Friends only. Pick either team, with 1–5 players per side. Uneven matches are welcome.</p>
     <button class="prime" id="createRoom">Create room</button>
+    <button class="flat" id="directCreate">Host direct room</button>
+    <p id="directInfo">D0 codes use PeerJS for a direct connection. Play with trusted friends only. Your network address may be visible to other players.</p>
+    <button hidden class="prime" id="retryKit">Retry with my loadout</button>
     <form id="joinForm">
       <label for="roomInput">Join with a room code</label>
       <div class="inlineRow"><input id="roomInput" placeholder="XXXXXXXX" maxlength="8" spellcheck="false" autocomplete="off" required><button>Join</button></div>
@@ -3002,19 +3128,19 @@ THE SOFTWARE.
       <p>Move <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></p>
       <p>Look around <kbd>Mouse</kbd></p><p>Fire / aim down sights <span><kbd>LMB</kbd><kbd>RMB</kbd></span></p>
       <p>Primary / secondary <span><kbd>1</kbd><kbd>2</kbd></span></p><p>Flash / toss camera <span><kbd>B</kbd><kbd>T</kbd></span></p><p>Scan room in camera <kbd>X</kbd></p><p>Scoreboard <kbd>Tab</kbd></p>
-      <p>Reload <kbd>R</kbd></p><p>Operator gadget <kbd>G</kbd></p>
+      <p>Reload <kbd>R</kbd></p><p>Operator gadget / skill <span><kbd>G</kbd><kbd>U</kbd></span></p>
       <p>Plant, disable, armor or reinforce <small>hold</small><kbd>F</kbd></p>
-      <p>Vault / jump / spectate · Hold outside to rappel <kbd>Space</kbd></p>
+      <p>Vault / jump · Hold to rappel · C to enter window <kbd>Space</kbd></p>
       <p>Skip preparation <kbd>Enter</kbd></p>
       <p>Quiet walk <kbd>Alt</kbd></p>
       <p>Ping <kbd>Z</kbd></p>
-      <p>Observation / cycle camera <span><kbd>5</kbd><kbd>6</kbd></span></p>
+      <p>Observation / cycle camera <span><kbd>7</kbd><kbd>6</kbd></span></p>
       <p>Secondary gadget <kbd>MMB</kbd></p>
       <p>Sprint <small>hold while moving forward</small> <kbd>Shift</kbd></p>
       <p>Lean <small>hold left or right</small> <span><kbd>Q</kbd><kbd>E</kbd></span></p>
       <p>Crouch <small>toggle</small><kbd>C</kbd></p>
       <p>Prone <small>tap to toggle</small><kbd>Ctrl</kbd></p>
-      <p>Break wooden boards <kbd>V</kbd></p>
+      <p>Melee strike <kbd>V</kbd></p>
       <p>Floor plan <kbd>M</kbd></p>
       <p>Pause <span><kbd>Esc</kbd><kbd>P</kbd></span></p>
     </div>
@@ -6786,7 +6912,8 @@ globalThis.FL = globalThis.FL || {};
         segment(a, b, cap, height, 'lintel');
         if (bottom) segment(a, b, 0, bottom, 'sill');
         if (type === 'soft') segment(a, b, 0, cap, 'drywall', 'drywall', 0.155);
-        if (type === 'door' || type === 'window') segment(a, b, bottom, cap, 'boards', 'oak', 0.095);
+        if (type === 'door' || type === 'window')
+          segment(a, b, type === 'door' ? 0.19 : bottom, cap, 'boards', 'oak', 0.095);
         openings.push({ axis, line, center, width, top: cap, bottom, type });
         cursor = b;
       }
@@ -7380,14 +7507,14 @@ globalThis.FL = globalThis.FL || {};
       0xdde4ea,
     ],
   ];
-  FL.venues.push(...homes.map(([n, d]) => [n, d + '  •  56 × 44 m  /  Rappel']));
+  FL.venues.push(...homes.map(([n, d]) => [n, d + '  •  Two floors  /  Rappel']));
   const entries = [
     [-3.8, 18, -0.37],
     [1.95, 18, 0],
     [-12, 17, -0.52],
     [8.5, 18, 0.45],
     [15, 16, 0.65],
-    [-0.86, 2.32, 1.11],
+    [0.57, 2.32, 1.11],
     [2.2, -2, Math.PI],
     [5.75, 2.32, -1.3],
     [0.39, -0.69, 1.52],
@@ -7404,7 +7531,7 @@ globalThis.FL = globalThis.FL || {};
       wall('z', 28.14 * s, -22.1, 22.1, 'perimeter', [], 2.72);
     }
     function house(x, z, u, v, H, main) {
-      const top = H + 0.2,
+      const top = main ? 7.72 : H + 0.2,
         x0 = x - u,
         x1 = x + u,
         z0 = z - v,
@@ -7460,6 +7587,56 @@ globalThis.FL = globalThis.FL || {};
       }
       const slab = (a, b, c, e) => box((a + b) / 2, H + 0.1, (c + e) / 2, b - a, 0.2, e - c, 'roof', 'roof');
       if (main) {
+        // Open stairwell in the middle storey. Its top landing faces the north hall.
+        const deck = (a, b, c, e) => box((a + b) / 2, 4.1, (c + e) / 2, b - a, 0.2, e - c, 'upper', 'floor');
+        deck(x0, -2.53, z0, z1);
+        deck(-0.47, x1, z0, z1);
+        deck(-2.53, -0.47, z0, -4.18);
+        deck(-2.53, -0.47, 1.34, z1);
+        for (let j = 0; j < 24; j++) {
+          const height = (j + 1) * 0.175;
+          box(-1.5, height / 2, 3.23 - 0.3 * j, 1.8, height, 0.3, 'step', 'stair');
+        }
+        for (const s of [-1, 1]) {
+          box(-1.5 + s * 0.98, 4.66, -1.36, 0.085, 0.92, 5.64, 'upper', 'rail');
+          box(-1.5 + s * 0.98, 1.11, -0.2, 0.085, 2.22, 6.92, 'upper', 'panel');
+        }
+        box(-1.5, 4.66, 1.33, 2.05, 0.92, 0.09, 'upper', 'rail');
+        function partition(axis, line, a, b, gaps, external) {
+          function part(l, h, lo, hi, style) {
+            if (h - l < 0.001) return;
+            const x = axis === 'x',
+              middle = (h + l) * 0.5;
+            box(
+              x ? middle : line,
+              (lo + hi) / 2,
+              x ? line : middle,
+              x ? h - l : 0.22,
+              hi - lo,
+              x ? 0.22 : h - l,
+              'upper',
+              style,
+              axis
+            );
+          }
+          let left = a;
+          for (const mid of gaps) {
+            const low = mid - 1.18,
+              high = mid + 1.18;
+            part(left, low, 4.2, 7.52, external ? 'side' : 'panel');
+            if (external) part(low, high, 4.2, 4.99, 'sash');
+            part(low, high, 6.96, 7.52, 'panel');
+            left = high;
+          }
+          part(left, b, 4.2, 7.52, external ? 'side' : 'panel');
+        }
+        for (const s of [-1, 1]) {
+          partition('x', s * d, -w, w, [-w * 0.62, 0, w * 0.62], true);
+          partition('z', s * w, -d, d, [-d * 0.55, d * 0.55], true);
+          partition('z', s * 3.84, -d, d, [-d * 0.61, d * 0.58], false);
+          partition('x', 0, s < 0 ? -w : 3.84, s < 0 ? -3.84 : w, [(s * (w + 3.84)) / 2], false);
+        }
+        H = 7.52;
         slab(x0, hx - 1.38, z0, z1);
         slab(hx + 1.38, x1, z0, z1);
         slab(hx - 1.38, hx + 1.38, z0, hz - 1.21);
@@ -7499,14 +7676,14 @@ globalThis.FL = globalThis.FL || {};
     const bx = (i & 1 ? 1 : -1) * (w * 0.67);
     const siteA = { x: 1.45, z: -0.68 },
       siteB = { x: bx, z: -d * 0.48 };
-    yard(-1.56, -3.95, 2.2, 1.02, 1.04, 'island');
+    yard(1.68, -4.28, 2.2, 1.02, 1.04, 'island');
     yard(i % 2 ? 1.8 : -1.9, d - 1.9, 1.85, 0.88, 0.98, 'sofa');
     yard(-Math.sign(hx) * w * 0.73, d - 1.75, 2.55, 0.91, 0.96, 'sofa');
     yard(gx - 1.8, gz - 2, 2.2, 1, 0.78, 'island');
     for (const s of [-1, 1]) {
       yard(s * (w - 2.6), d + 3.15, 4.4, 1.4, 0.88, 'hedge');
       yard(s * 6.4, -d - 3.6, 5.4, 1.62, 1.04, 'hedge');
-      yard(s * (w - 2.9), -d + 1.85, 1.72, 0.92, 1.16, 'ac', 4.2);
+      yard(s * (w - 2.9), -d + 1.85, 1.72, 0.92, 1.16, 'ac', 7.72);
       yard(s * 24.85, 15, 1.25, 5, 1.25, 'tree');
       yard(s * 24.15, -16, 1.35, 5, 1.35, 'tree');
     }
@@ -7515,7 +7692,12 @@ globalThis.FL = globalThis.FL || {};
     yard(-gx, -12, 5, 1.22, 0.98, 'hedge');
     if (i % 2) yard(2, 12.45, 4, 1.21, 0.8, 'hedge');
     else yard(-1, -16.5, 2.2, 1.86, 4.7, 'truck');
+    yard(-w + 2, 1.61, 2.33, 0.93, 0.98, 'sofa', 4.2);
+    yard(w - 2.23, -1.68, 2.46, 1.09, 0.9, 'island', 4.2);
+    yard(1.64, 1.6, 1.31, 1.16, 0.96, 'island', 4.2);
     const cameras = [
+      [w - 0.87, -d + 0.94, 2.45, 6.85],
+      [-w + 0.87, d - 0.94, -0.7, 6.85],
       [w - 1.1, d - 1, 1],
       [-w + 1.1, -d + 1, -2.26],
       [2.76, -d + 0.7, 2.7],
@@ -7597,8 +7779,17 @@ globalThis.FL = globalThis.FL || {};
       }
     }
     for (const s of [-1, 1]) {
-      box('steel', 0xfdad25, hx + s * 1.41, 4.215, hz, 0.07, 0.04, 2.52);
-      box('steel', 0xfdad25, hx, 4.215, hz + s * 1.25, 2.89, 0.04, 0.07);
+      box('steel', rim, 0, 4.12, s * d, 2 * w + 0.54, 0.21, 0.48);
+      box('steel', rim, s * w, 4.12, 0, 0.48, 0.21, 2 * d + 0.5);
+      box('light', 0xf2cd94, 0, 4.11, s * (d + 0.25), 2 * w - 0.4, 0.037, 0.026);
+      for (const x of [-w * 0.62, 0, w * 0.62]) {
+        for (const off of [-1.19, 1.19]) box('steel', rim, x + off, 5.99, s * d, 0.078, 2.08, 0.305);
+        box('steel', rim, x, 6.95, s * d, 2.49, 0.09, 0.3);
+      }
+      for (const x of [-w * 0.67, 1.81, w * 0.67])
+        box('light', 0xffedd2, x, 3.97, s * 3.52, 1.7, 0.057, 0.26);
+      box('steel', 0xfdad25, hx + s * 1.41, 7.735, hz, 0.07, 0.04, 2.52);
+      box('steel', 0xfdad25, hx, 7.735, hz + s * 1.25, 2.89, 0.04, 0.07);
     }
     for (const [k, site] of [
       ['A', m.siteA],
@@ -7666,6 +7857,36 @@ globalThis.FL = globalThis.FL || {};
     }
     for (const p of m.solids) {
       const { x, y, z, w: a, h, d: b, kind, style } = p;
+      if (kind === 'step') {
+        box('wood', 0xa47853, x, y, z, a, h, b);
+        box('steel', rim, x, p.y1 - 0.03, z + b * 0.45, a, 0.055, 0.046);
+        continue;
+      }
+      if (kind === 'upper') {
+        const tint = { panel: 0x657786, side: 0xd9c8a9, sash: color, rail: rim, floor: 0xaf9074 }[style];
+        if (style === 'rail') {
+          for (const off of [0, 0.83]) box('steel', rim, x, p.y0 + 0.05 + off, z, a, 0.072, b);
+          const pieces = Math.ceil(Math.max(a, b) * 2.5);
+          for (let n = 0; n < pieces; n++)
+            box(
+              'steel',
+              rim,
+              p.x0 + (a * (n + 0.5)) / pieces,
+              y,
+              p.z0 + (b * (n + 0.5)) / pieces,
+              0.035,
+              h,
+              0.035
+            );
+        } else {
+          box(style === 'floor' ? 'wood' : 'slab', tint, x, y, z, a, h, b);
+          if (style === 'sash') box('steel', rim, x, p.y1, z, a + 0.073, 0.07, b + 0.073);
+          if (style === 'side')
+            for (let j = 0; j < 5; j++)
+              box('wood', color, x, y - 1.13 + j * 0.16, z, a + 0.022, 0.105, b + 0.022);
+        }
+        continue;
+      }
       if (kind === 'roof') {
         box('slab', snow ? 0xe0e5e7 : 0x848a8d, x, y, z, a, h, b);
         continue;
@@ -7769,6 +7990,35 @@ globalThis.FL = globalThis.FL || {};
         }
     return best;
   }
+  function stairHeight(a) {
+    if (!a.roofs || Math.abs(a.x + 1.5) > 0.94 || a.z > 3.53 || a.z < -4.32) return null;
+    const h = FL.clamp(((3.38 - a.z) * 4.2) / 7.2, 0, 4.2);
+    return Math.abs(a.lift - h) < 0.45 ? h : null;
+  }
+  function enterWindow(a) {
+    if (!a.line || a.line.top < 7 || a.lift < 3.43 || a.lift > 5.6) return false;
+    const { axis, edge, sign } = a.line;
+    const target = edge - sign * 0.72;
+    for (const b of a.solids) {
+      if (!b.active || b.y1 <= 5.01 || b.y0 >= 6.91) continue;
+      const x = axis === 'x' ? edge : a.x,
+        z = axis === 'z' ? edge : a.z;
+      if (x > b.x0 - a.r && x < b.x1 + a.r && z > b.z0 - a.r && z < b.z1 + a.r) return false;
+    }
+    const old = a[axis],
+      lift = a.lift;
+    a[axis] = target;
+    a.lift = 4.2;
+    if (!a.canStand(1.83)) {
+      a[axis] = old;
+      a.lift = lift;
+      return false;
+    }
+    a.line = null;
+    a.latched = true;
+    a.view = { x: a.x, z: a.z, y: 5.86, roll: 0 };
+    return true;
+  }
   function climb(a, dt) {
     const key = (k) => Number(a.keys.has(k)),
       space = key('Space');
@@ -7809,6 +8059,12 @@ globalThis.FL = globalThis.FL || {};
       a.view = { x: a.x, z: a.z, y: a.lift + 1.66, roll: side * -0.085 + 0.035 * Math.sin(4 * a.lift) };
       return true;
     }
+    const slope = stairHeight(a);
+    if (slope !== null) {
+      a.lift = slope;
+      a.fall = 0;
+      return false;
+    }
     if (a.lift > 0) {
       let base = 0;
       for (const b of a.solids) {
@@ -7823,7 +8079,7 @@ globalThis.FL = globalThis.FL || {};
     }
     return false;
   }
-  Object.assign(FL, { estatePlan, buildGround, edgeFor, climb });
+  Object.assign(FL, { estatePlan, buildGround, edgeFor, climb, enterWindow });
 })();
 
 </script>
@@ -7904,6 +8160,7 @@ globalThis.FL = globalThis.FL || {};
       return !this.solids.some(
         (b) =>
           b.active &&
+          b.kind !== 'step' &&
           b.y0 < height + this.lift &&
           b.y1 > this.lift + 0.001 &&
           overlap(b, this.x, this.z, this.r)
@@ -7932,6 +8189,7 @@ globalThis.FL = globalThis.FL || {};
           for (const b of this.solids) {
             if (
               !b.active ||
+              (b.kind === 'step' && this.r > 0.2) ||
               b.y0 >= bodyHeight ||
               b.y1 <= bottom ||
               this.x < b.x0 - this.r ||
@@ -8963,7 +9221,7 @@ globalThis.FL = globalThis.FL || {};
     }
     for (const b of layout.solids) {
       bodies.set(b.id, bodyFor(b));
-      if (b.kind === 'yard' || b.kind === 'roof') continue;
+      if (['yard', 'roof', 'step', 'upper'].includes(b.kind)) continue;
       if (b.kind === 'case') cargo(b);
       else partition(b);
     }
@@ -9050,19 +9308,19 @@ globalThis.FL = globalThis.FL || {};
         }
       }
     }
-    for (const [x, z, yaw] of layout.cameras || [
+    for (const [x, z, yaw, camY = 3.21] of layout.cameras || [
       [7.34, 3.45, 0.9],
       [-10.56, -3.57, -2.32],
       [9.93, -7.9, 0.86],
       [2.65, -12.35, 2.64],
     ]) {
-      cylinder('steel', black, x, 3.78, z, 0.055, 1, 0.055);
-      box('steel', trim, x, 3.26, z, 0.274, 0.184, 0.36, yaw, -0.35);
+      cylinder('steel', black, x, camY + 0.57, z, 0.055, 1, 0.055);
+      box('steel', trim, x, camY + 0.05, z, 0.274, 0.184, 0.36, yaw, -0.35);
       cylinder(
         'steel',
         black,
         x - 0.185 * Math.sin(yaw),
-        3.18,
+        camY - 0.03,
         z - 0.185 * Math.cos(yaw),
         0.138,
         0.119,
@@ -9070,7 +9328,16 @@ globalThis.FL = globalThis.FL || {};
         yaw,
         half - 0.35
       );
-      box('light', 0xff6839, x - 0.24 * Math.sin(yaw), 3.15, z - 0.24 * Math.cos(yaw), 0.036, 0.027, 0.036);
+      box(
+        'light',
+        0xff6839,
+        x - 0.24 * Math.sin(yaw),
+        camY - 0.06,
+        z - 0.24 * Math.cos(yaw),
+        0.036,
+        0.027,
+        0.036
+      );
     }
     if (!layout.arena)
       for (let k = 0; k < 3; k++) {
@@ -9533,7 +9800,7 @@ globalThis.FL = globalThis.FL || {};
       this.yaw = pos[2] || 0;
       this.pitch = 0;
       this.hp = this.maxHp = 100;
-      this.kills = 0;
+      this.kills = this.damageDone = this.headshots = this.drones = 0;
       this.armored = false;
       this.charges = this.op.charges;
       this.sensors = 2;
@@ -9558,7 +9825,7 @@ globalThis.FL = globalThis.FL || {};
       this.use = 0;
       this.task = null;
       this.strideTime = 0;
-      this.stun = 0;
+      this.powerTime = this.stun = 0;
       this.step(0);
     }
     origin() {
@@ -9578,6 +9845,7 @@ globalThis.FL = globalThis.FL || {};
     tick(dt) {
       for (const k of [
         'swapDelay',
+        'powerTime',
         'cool',
         'gadgetTime',
         'flash',
@@ -9621,7 +9889,7 @@ globalThis.FL = globalThis.FL || {};
       ? 0.036 + Math.random() * 0.068
       : (0.0012 + 0.015 * (1 - a.ads) + a.wave * 0.009 + Math.min(a.burst, 10) * 0.0009) *
         (a.mode === 'stand' ? 1 : 0.75);
-    const sigma = pellets > 1 ? 0.057 + spreadBase : spreadBase;
+    const sigma = pellets > 1 ? 0.054 + spreadBase : spreadBase * (a.slot ? 1 : op.precision || 1);
     for (let i = 0; i < pellets; i++) {
       if (i && match.phase === 'end') break;
       firePellet(match, a, o, aim, op, sigma, bot, i);
@@ -9681,15 +9949,26 @@ globalThis.FL = globalThis.FL || {};
         hit.t = t;
       }
     }
+    let roller = null;
+    if (a.side && match.rollers)
+      for (const drone of match.rollers()) {
+        if (!drone || drone.destroyed) continue;
+        const t = rayBox(o, d, bounds(drone.x, drone.y + 0.076, drone.z, 0.27, 0.152, 0.26));
+        if (t < hit.t) {
+          hit.t = t;
+          roller = drone;
+        }
+      }
     if (!pellet) {
       a.guard = 0;
       a.ammo--;
-      a.cool = bot ? 0.34 + Math.random() * 0.31 : op.interval;
+      a.cool = bot ? Math.max(0.145, op.interval) + Math.random() * 0.083 : op.interval;
       a.flash = 0.055;
       a.kick = 1;
       a.burst++;
       if (!bot) {
         a.ky +=
+          (a.slot ? 1 : op.recoil || 1) *
           (a.focusTime ? 0.28 : 1) *
           (0.009 + (a.ads < 0.5 ? 0.013 : 0.005) + Math.min(a.burst, 12) * 0.00075);
         a.kx += Math.sin(a.burst * 0.82 + op.id) * 0.007;
@@ -9697,6 +9976,10 @@ globalThis.FL = globalThis.FL || {};
     }
     const end = along(o, d, hit.t);
     if (!pellet) match.emit('shot', { a, o, end });
+    if (roller) {
+      match.smashDrone(roller, a);
+      return true;
+    }
     if (target?.guard && Math.sin(target.yaw) * d.x + Math.cos(target.yaw) * d.z > 0.32) {
       match.emit('burst', { point: end });
       return true;
@@ -9768,7 +10051,7 @@ globalThis.FL = globalThis.FL || {};
     ['Lynx', 'Track reader', 'track', 'Mark the nearest moving opponent for 8 seconds.'],
     ['Flare', 'Triple strobe', 'strobe', 'Send three delayed flashes to the point of aim.'],
     ['Rift', 'Shock round', 'impact', 'Breach soft cover or stagger nearby enemies with an impact pulse.'],
-    ['Glass', 'View port', 'mirror', 'Mount a camera on the far side of a wall. Use 5 and 6 to inspect.'],
+    ['Glass', 'View port', 'mirror', 'Mount a camera on the far side of a wall. Use 7 and 6 to inspect.'],
     ['Briar', 'Needle trap', 'poison', 'Plant a concealed snare that causes lingering damage.'],
     ['Kite', 'Daze mine', 'daze', 'Trigger distortion and slow movement in a small radius.'],
 
@@ -9795,7 +10078,7 @@ globalThis.FL = globalThis.FL || {};
 
     ['Echoic', 'False image', 'holo', 'Send a decoy a few metres ahead. It marks whoever shoots it.'],
     ['Delta', 'Fold charge', 'fold', 'Attach a fast breaching charge to soft or metal cover.'],
-    ['Pin', 'Needle camera', 'needle', 'Mount a camera on the far side of a surface. Use 5 to view.'],
+    ['Pin', 'Needle camera', 'needle', 'Mount a camera on the far side of a surface. Use 7 to view.'],
     ['Peal', 'Alarm field', 'alarm', 'Deploy a slowing alarm that broadcasts enemy positions.'],
     ['Arch', 'Light beam', 'beam', 'Place a doorway beam that damages the first enemy crossing it.'],
     ['Oasis', 'Recovery station', 'station', 'Place a station that restores nearby teammates over time.'],
@@ -9894,6 +10177,114 @@ globalThis.FL = globalThis.FL || {};
     });
   }
   const maps = FL.venues?.map((v) => v[0]) || ['Killhouse', 'Cold Store', 'Switchyard'];
+  // Five rotating families complement each specialist's signature and shared weapons.
+  const catalog = [
+    ['Ridge A4', 32, 30, 0.087, 2.24],
+    ['Vesper K', 28, 34, 0.108, 2.06],
+    ['Sierra 31', 31, 31, 0.093, 2.16],
+    ['Ironwood', 25, 38, 0.119, 2.43],
+    ['Nightjar', 35, 27, 0.082, 2.31],
+    ['Mako S', 36, 22, 0.062, 1.85],
+    ['Chime 9', 40, 21, 0.064, 2.15],
+    ['Dart 45', 24, 32, 0.091, 1.73],
+    ['Rookery', 30, 26, 0.071, 1.94],
+    ['Wasp C', 42, 20, 0.059, 2.11],
+    ['Lyra D', 16, 51, 0.23, 2.07],
+    ['Raven 12', 12, 64, 0.31, 2.55],
+    ['Ranger M', 20, 44, 0.176, 2.27],
+    ['Aster 10', 10, 70, 0.43, 2.5],
+    ['Tempest', 18, 48, 0.203, 2.21],
+    ['Bison 60', 60, 26, 0.093, 3.64],
+    ['Mesa L', 75, 23, 0.085, 4.07],
+    ['Titan 80', 80, 29, 0.117, 4.57],
+    ['Fathom', 45, 32, 0.109, 3.18],
+    ['Monarch', 55, 30, 0.103, 3.49],
+    ['Brim 8', 8, 16, 0.57, 2.8, 8],
+    ['Juno 6', 6, 19, 0.71, 2.38, 8],
+    ['Thunder', 10, 12, 0.35, 3.01, 7],
+    ['Harbor 5', 5, 21, 0.83, 2.6, 9],
+    ['Bramble', 7, 15, 0.495, 2.72, 8],
+  ];
+  const families = ['Carbine', 'SMG', 'Marksman', 'Support', 'Shotgun'];
+  const talents = [
+    ['Overdrive', 'Move faster for six seconds.', (a) => (a.boost = 6)],
+    ['Stabilize', 'Steady recoil for ten seconds.', (a) => (a.focusTime = 10)],
+    ['Second wind', 'Recover up to 28 HP.', (a) => (a.hp = Math.min(a.maxHp, a.hp + 28))],
+    ['Cold lens', 'Gain thermal vision for seven seconds.', (a) => (a.thermal = 7)],
+    ['Ghost walk', 'Suppress footsteps and tracking for eight seconds.', (a) => (a.cloak = 8)],
+    [
+      'Reserve',
+      'Replenish one magazine for each weapon.',
+      (a) => {
+        a.reserve += a.op.mag;
+        if (a.pouches) a.pouches[1 - a.slot][1] += a.weapons[1 - a.slot].mag;
+      },
+    ],
+    ['Clarity', 'Clear dizziness, stun and slows.', (a) => (a.stun = a.dazzle = a.slow = 0)],
+    [
+      'Quick swap',
+      'Top off the active magazine from reserves.',
+      (a) => {
+        const extra = Math.min(a.op.mag - a.ammo, a.reserve);
+        a.ammo += extra;
+        a.reserve -= extra;
+        a.reloadTime = 0;
+      },
+    ],
+    [
+      'Beacon',
+      'Mark the closest visible opponent for four seconds.',
+      (a, m) => {
+        const seen = m.units
+          .filter(
+            (b) =>
+              b.hp &&
+              b.side !== a.side &&
+              !b.cloak &&
+              !FL.pick(m.layout.solids, a.view, FL.vec(a.view, b.view), FL.distance(a, b) - 0.1)
+          )
+          .sort((u, v) => FL.distance(a, u) - FL.distance(a, v))[0];
+        if (!seen) return false;
+        FL.markTeam(m, a.side, seen, 4);
+      },
+    ],
+    [
+      'Insulate',
+      'Pause nearby hostile devices for six seconds.',
+      (a, m) => {
+        for (const i of m.items)
+          if (i.active && i.owner.side !== a.side && FL.distance(a, i) < 5) i.paused = m.elapsed + 6;
+      },
+    ],
+    [
+      'Field care',
+      'Heal nearby squadmates for 16 HP.',
+      (a, m) => {
+        for (const b of m.units)
+          if (b.hp && a.side === b.side && FL.distance(a, b) < 6) b.hp = Math.min(b.maxHp, b.hp + 16);
+      },
+    ],
+    ['Spare optic', 'Restore one throwable camera.', (a) => (a.cams = Math.min(2, a.cams + 1))],
+  ];
+  for (const o of FL.roster) {
+    o.talent = (o.id * 5 + Math.floor(o.id / 12)) % talents.length;
+    o.power = talents[o.talent][0];
+    o.effect = talents[o.talent][1];
+  }
+  FL.activatePower = (m, a) => {
+    if (!a.hp || a.use || a.powerTime || m.phase === 'prep' || m.phase === 'end') return;
+    if (talents[a.op.talent][2](a, m) === false) {
+      if (!a.bot) m.notify('No visible opponents');
+      return;
+    }
+    a.powerTime = 42;
+    m.emit('equip', { a });
+    if (!a.bot) m.notify(a.op.power + ' active');
+  };
+  function primaryCode(slot) {
+    return slot < 5 ? slot : 180 + slot - 5;
+  }
+  FL.primaryCode = primaryCode;
   const backups = [
     ['Kite P12', 12, 34, 0.195, 1.36, 1, 'Pistol'],
     ['Flint .45', 8, 46, 0.275, 1.61, 1, 'Heavy pistol'],
@@ -9931,14 +10322,33 @@ globalThis.FL = globalThis.FL || {};
     const gun = kit % 5,
       scope = Math.floor(kit / 5) % 3,
       utility = Math.floor(kit / 15) % 4;
-    const [weapon, mag, damage, interval, reload] = guns[gun - 1] || [
-      op.weapon,
-      op.mag,
-      op.damage,
-      op.interval,
-      op.reload,
-    ];
-    return { ...op, weapon, mag, damage, interval, reload, scope, utility, gun };
+    let group = gun ? gun - 1 : [0, 0, 1, 1, 1, 3][op.id % 6];
+    let variant = op.id % 5;
+    const extended = kit >= 180;
+    if (extended) group = gun;
+    if (!extended && !gun && op.id >= 6) group = (op.id + Math.floor(op.id / 6) + 1) % 5;
+    const unique = extended || (!gun && op.id >= 6);
+    if (unique) variant = (op.id * 3 + group * 2 + Math.floor(op.id / 7) + (extended ? 0 : 1)) % 5;
+    const [weapon, mag, damage, interval, reload, pellets = 1] = unique
+      ? catalog[group * 5 + variant]
+      : guns[gun - 1] || [op.weapon, op.mag, op.damage, op.interval, op.reload];
+    return {
+      ...op,
+      weapon,
+      mag,
+      damage,
+      interval,
+      reload,
+      pellets,
+      scope,
+      utility,
+      gun: extended ? 11 + gun : gun,
+      family: group,
+      variant,
+      type: families[group],
+      recoil: [1, 0.74, 1.95, 1.13, 2.1][group],
+      precision: [1, 1.15, 0.48, 1.18, 1][group],
+    };
   }
   function equipKit(a, kit) {
     a.op = equipped(FL.roster[a.op.id], kit);
@@ -9950,7 +10360,7 @@ globalThis.FL = globalThis.FL || {};
   }
   function chosenKit() {
     const val = (id) => +document.getElementById(id + 'Kit').value;
-    return val('primary') + val('optic') * 5 + val('utility') * 15 + 60 * val('backup');
+    return primaryCode(val('primary')) + val('optic') * 5 + val('utility') * 15 + 60 * val('backup');
   }
   Object.assign(FL, { sidearms, swap, maps, equipKit, equipped, chosenKit });
 })();
@@ -10050,9 +10460,9 @@ globalThis.FL = globalThis.FL || {};
       d = a.direction(),
       hit = trace(m.layout.solids, o, d, 16),
       wall = hit.box?.parent || hit.box,
-      ground = { x: a.x, z: a.z, y: 0.12 };
+      ground = { x: a.x, z: a.z, y: a.lift + 0.12 };
     const target = along(o, d, Math.max(0.1, Math.min(12, hit.t - 0.22)));
-    target.y = 0.14;
+    target.y = trace(m.layout.solids, target, { x: 0, y: -1, z: 0 }, 15).point.y + 0.14;
     const fail = (t) => {
       m.notify(t);
       return false;
@@ -10527,7 +10937,7 @@ globalThis.FL = globalThis.FL || {};
           );
           c.yaw = h.normal.y ? i.yaw : Math.atan2(-h.normal.x, -h.normal.z);
           c.tilt = h.normal.y === -1 ? -1.15 : h.normal.y ? 0.28 : -0.22;
-          if (owner === m.player) m.notify('Camera mounted  /  5 to view  /  X to scan');
+          if (owner === m.player) m.notify('Camera mounted  /  7 to view  /  X to scan');
           return;
         }
         const n = h.normal,
@@ -10644,7 +11054,8 @@ globalThis.FL = globalThis.FL || {};
   // A 50 cm navigation lattice is expanded with the bot's collision radius.
   // Each ordered path is discarded when a breach changes connectivity.
   class Navigation {
-    constructor(match) {
+    constructor(match, drone = false) {
+      this.drone = drone;
       this.m = match;
       this.version = -1;
       this.open = new Uint8Array(count);
@@ -10653,7 +11064,7 @@ globalThis.FL = globalThis.FL || {};
       this.version = this.m.revision;
       this.open.fill(1);
       for (const b of this.m.layout.solids) {
-        if (!b.active || b.y0 >= 1.83) continue;
+        if (!b.active || b.y0 >= (this.drone ? 0.145 : 1.83)) continue;
         const left = Math.max(0, Math.ceil((b.x0 + 28 - 0.34) * 2)),
           right = Math.min(width - 1, Math.floor((b.x1 + 28 + 0.34) * 2));
         for (
@@ -10717,6 +11128,8 @@ globalThis.FL = globalThis.FL || {};
     constructor(m) {
       this.m = m;
       this.nav = new Navigation(m);
+      this.micro = new Navigation(m, true);
+      this.contact = [null, null];
       this.bots = m.units.filter((a) => a.bot);
       this.prepared = new Set();
       for (const a of this.bots) {
@@ -10726,7 +11139,12 @@ globalThis.FL = globalThis.FL || {};
         a.patrol = 0;
         a.version = -1;
         a.coverAt = 0;
-        a.delay = [0, 3.7, 2, 4.5, 7.5][a.id % 5];
+        a.delay = [0, 0.7, 1.3, 2, 3.2][a.id % 5];
+        a.pauseUntil = 0;
+        a.volley = 0;
+        a.prefersLeft = a.id % 2 === 0;
+        a.drive = a.id === 1 || a.id === 2;
+        a.turnRate = 4.1 + (a.id % 3) * 0.58;
         a.strideTime = 0.5;
       }
       this.patrolPoints = [
@@ -10766,8 +11184,37 @@ globalThis.FL = globalThis.FL || {};
           [0.23, -4.64],
         ],
       ];
+      if (m.layout.estate) {
+        const { w, d } = m.layout;
+        this.attackPaths = [
+          [
+            [-w - 1.4, d + 1.4],
+            [-w - 1.4, 0],
+            [-w + 1.2, 0],
+          ],
+          [
+            [w + 1.3, d * 0.57],
+            [w - 1.2, d * 0.57],
+          ],
+          [
+            [-w - 1.2, 0],
+            [-w + 1.2, 0],
+          ],
+          [
+            [w + 1.1, d + 1],
+            [w + 1.1, d * 0.57],
+            [w - 1.2, d * 0.57],
+          ],
+          [
+            [-w - 2, -d - 1.3],
+            [0, -d - 1.3],
+          ],
+        ];
+      }
       this.covers = [];
-      for (const b of m.layout.solids.filter((b) => b.kind === 'case' || (b.kind === 'wall' && b.h < 6))) {
+      for (const b of m.layout.solids.filter(
+        (b) => b.kind === 'case' || (b.kind === 'yard' && b.y0 < 0.1) || (b.kind === 'wall' && b.h < 6)
+      )) {
         for (const s of [-1, 1]) {
           this.covers.push(
             { x: b.x0 - 0.5, z: b.z + s * b.d * 0.45 },
@@ -10824,6 +11271,129 @@ globalThis.FL = globalThis.FL || {};
         if (a && FL.reinforce(m, b)) a.plates--;
       });
     }
+    turn(a, yaw, pitch, dt) {
+      const delta = Math.atan2(Math.sin(yaw - a.yaw), Math.cos(yaw - a.yaw));
+      a.yaw += clamp(delta * (1 - Math.exp(-16 * dt)), -a.turnRate * dt, a.turnRate * dt);
+      a.pitch = FL.damp(a.pitch, pitch, 15, dt);
+      return Math.abs(delta) < 0.085 && Math.abs(pitch - a.pitch) < 0.078;
+    }
+    upperRoute(a, dt) {
+      const m = this.m;
+      if (!m.layout.estate || a.id !== 3 || a.upperDone || a.id === m.carrier) return false;
+      const d = m.layout.d;
+      if ((m.planted || m.age > 19) && !a.line && !a.lift) {
+        a.upperDone = true;
+        return false;
+      }
+      if (!a.upperStage) {
+        if (distance(a, { x: 0, z: d + 0.78 }) > 0.32) {
+          this.move(a, { x: 0, z: d + 0.78 }, dt, 3.38);
+          return true;
+        }
+        a.upperStage = 1;
+        a.release();
+      }
+      if (a.upperStage === 1) {
+        this.turn(a, 0, 0.02, dt);
+        a.keys.add('Space');
+        if (a.line) a.keys.add('KeyW');
+        if (a.lift >= 4.12 && FL.enterWindow(a)) {
+          a.release();
+          a.upperStage = 2;
+          a.version = -1;
+        } else a.step(dt);
+        if (!a.line && m.age > 21) {
+          a.upperDone = true;
+          a.release();
+        }
+        return true;
+      }
+      // Hold the stairwell briefly, then follow the opening down to the main floor.
+      const path = [
+        [0.34, d - 1.54],
+        [0.34, -4.98],
+        [-1.5, -4.92],
+        [-1.5, 4.07],
+      ];
+      const [x, z] = path[a.upperStage - 2],
+        dist = distance(a, { x, z });
+      if (dist < 0.19) {
+        if (a.upperStage === 4 && !m.planted) {
+          a.checkUntil ??= m.elapsed + 2.2;
+          if (m.elapsed < a.checkUntil) {
+            this.turn(a, Math.PI, -0.38, dt);
+            a.release();
+            a.step(dt);
+            return true;
+          }
+        }
+        a.upperStage++;
+        if (a.upperStage >= 6) {
+          a.upperDone = true;
+          a.patrol = 4;
+        }
+      }
+      const angle = Math.atan2(a.x - x, a.z - z);
+      this.turn(a, angle, 0, dt);
+      a.stickX = -Math.sin(angle - a.yaw) * 0.76;
+      a.stickZ = Math.cos(angle - a.yaw) * 0.76;
+      a.step(dt);
+      if (m.age > 35 && a.lift < 0.1) {
+        a.upperDone = true;
+        a.release();
+      }
+      return true;
+    }
+    scoutRoute(a, dt) {
+      const m = this.m,
+        d = m.scouts[a.id];
+      if (!d || d.destroyed) return;
+      if (!d.route || d.pathAt <= m.elapsed) {
+        const focus = m.sites[(a.id + Math.floor(m.age / 11)) % 2];
+        d.route = this.micro.path(d, focus);
+        d.pathAt = m.elapsed + 2.5;
+      }
+      while (d.route.length && distance(d, d.route[0]) < 0.19) d.route.shift();
+      const goal = d.route[0];
+      if (goal) {
+        const yaw = Math.atan2(d.x - goal.x, d.z - goal.z);
+        this.turn(a, yaw, 0.08, dt);
+        d.yaw = a.yaw;
+        d.pitch = 0.11;
+        d.stickZ = Math.cos(yaw - d.yaw) * 0.63;
+        d.stickX = -Math.sin(yaw - d.yaw) * 0.63;
+      } else {
+        d.stickZ = d.stickX = 0;
+        d.yaw += dt * 0.8;
+      }
+      d.tick(dt, m);
+    }
+    searchDrone(a, dt) {
+      const m = this.m,
+        eye = a.origin();
+      if (!a.searchAt || m.elapsed > a.searchAt) {
+        a.searchAt = m.elapsed + 0.25;
+        const last = a.spy;
+        a.spy = m
+          .rollers()
+          .find(
+            (d) =>
+              d &&
+              !d.destroyed &&
+              distance(a, d) < 6.5 &&
+              (d.x - a.x) * -Math.sin(a.yaw) + (d.z - a.z) * -Math.cos(a.yaw) > 0 &&
+              clear(eye, d.view, m.layout.solids)
+          );
+        if (last !== a.spy) a.spotAt = m.elapsed + 0.7 + Math.random() * 0.65;
+      }
+      const d = a.spy;
+      if (!d || d.destroyed || !clear(eye, d.view, m.layout.solids)) return false;
+      const dir = vec(eye, d.view);
+      if (this.turn(a, Math.atan2(-dir.x, -dir.z), Math.asin(dir.y), dt) && m.elapsed > a.spotAt)
+        FL.shoot(m, a, dir);
+      this.move(a, null, dt, 0, false);
+      return true;
+    }
     spot(a) {
       const m = this.m;
       const origin = a.origin(),
@@ -10845,7 +11415,7 @@ globalThis.FL = globalThis.FL || {};
         const eye = e.origin();
         if (
           clear(origin, eye, m.layout.solids) ||
-          clear(origin, { ...eye, y: eye.y * 0.73 }, m.layout.solids)
+          clear(origin, { ...eye, y: e.lift + (eye.y - e.lift) * 0.73 }, m.layout.solids)
         ) {
           best = e;
           score = range;
@@ -10853,11 +11423,13 @@ globalThis.FL = globalThis.FL || {};
       }
       if (best !== a.target) {
         a.target = best;
-        a.respond = m.elapsed + 0.44 + Math.random() * 0.38;
+        a.respond = m.elapsed + 0.37 + Math.random() * 0.37;
+        a.volley = 0;
       }
       if (best) {
         a.memory = { x: best.x, z: best.z };
         a.track = m.elapsed + 2.1;
+        this.contact[a.side] = { ...a.memory, until: m.elapsed + 2.3 };
       }
     }
     cover(a, enemy) {
@@ -10896,6 +11468,21 @@ globalThis.FL = globalThis.FL || {};
           a.version = m.revision;
         }
         while (a.path.length && distance(a, a.path[0]) < 0.16) a.path.shift();
+        // Look through adjacent cells only when the operator's shoulders fit.
+        for (let j = Math.min(3, a.path.length - 1); j > 0; j--) {
+          const to = { ...a.path[j], y: 1 },
+            from = { x: a.x, z: a.z, y: 1 },
+            direction = vec(from, to),
+            length = distance(a, to);
+          if (
+            !m.layout.solids.some(
+              (b) => b.active && b.y0 < 1.83 && b.y1 > 0 && FL.rayBox(from, direction, b, 0.33) < length
+            )
+          ) {
+            a.path.splice(0, j);
+            break;
+          }
+        }
         const next = a.path[0] || p;
         let dx = next.x - a.x,
           dz = next.z - a.z;
@@ -10909,12 +11496,17 @@ globalThis.FL = globalThis.FL || {};
         }
         const angle = Math.atan2(-dx, -dz);
         if (face) {
-          a.yaw = angle;
-          a.pitch = 0;
+          this.turn(a, angle, 0, dt);
         }
         a.stickZ = (Math.cos(angle - a.yaw) * speed) / 3.6;
         a.stickX = (-Math.sin(angle - a.yaw) * speed) / 3.6;
       }
+      const alert = !!a.target && !a.reloadTime;
+      if (alert && a.peekUntil > m.elapsed) a.keys.add(a.prefersLeft ? 'KeyQ' : 'KeyE');
+      if (alert && (!p || a.reloadTime) && m.elapsed > a.respond + 0.42) a.mode = 'crouch';
+      else if (a.mode === 'crouch' && a.canStand(1.83)) a.mode = 'stand';
+      a.ads = FL.damp(a.ads, alert ? 1 : 0, 12, dt);
+      if (!alert && a.drive && a.stickZ > 0.74 && m.age < 7) a.keys.add('ShiftLeft');
       a.step(dt, 28);
       if (a.wave > 0.29 && !a.strideTime) {
         m.emit('foot', { a });
@@ -10932,7 +11524,11 @@ globalThis.FL = globalThis.FL || {};
           continue;
         }
         if (m.phase === 'prep') {
-          if (!a.side) continue;
+          if (!a.side) {
+            this.scoutRoute(a, dt);
+            continue;
+          }
+          if (this.searchDrone(a, dt)) continue;
           const bag = m.items.find((i) => i.kind === 'armor' && i.active);
           if (bag && !a.armored && m.age > 2.2) {
             this.move(a, bag, dt);
@@ -10947,6 +11543,18 @@ globalThis.FL = globalThis.FL || {};
         }
         if (!a.target?.hp) a.target = null;
         // One runner commits to the objective while allies engage nearby contacts.
+        if ((a.upperStage || !a.target) && this.upperRoute(a, dt)) {
+          if (
+            a.target?.hp &&
+            a.lift > 3.6 &&
+            m.elapsed >= a.respond &&
+            clear(a.origin(), a.target.view, m.layout.solids)
+          ) {
+            const dir = vec(a.origin(), a.target.view);
+            if (this.turn(a, Math.atan2(-dir.x, -dir.z), Math.asin(dir.y), dt)) FL.shoot(m, a, a.direction());
+          }
+          continue;
+        }
         const runner = a.id === m.carrier;
         if (
           !a.side &&
@@ -10974,7 +11582,8 @@ globalThis.FL = globalThis.FL || {};
           a.track = 0;
         }
         const e = a.target;
-        if (!a.ammo) a.reload();
+        if (!a.ammo || (!e && a.ammo < a.op.mag * 0.26 && a.track < m.elapsed)) a.reload();
+        if (!a.powerTime && (e || a.hp < 54) && !a.task && m.age > 2) FL.activatePower?.(m, a);
         if (e) {
           m.interact(a, null, dt);
           const target = e.origin();
@@ -10985,19 +11594,36 @@ globalThis.FL = globalThis.FL || {};
             if (!clear(a.origin(), target, m.layout.solids)) target.y = e.origin().y;
           }
           const dir = vec(a.origin(), target);
-          a.yaw = Math.atan2(-dir.x, -dir.z);
-          a.pitch = Math.asin(dir.y);
-          if (m.elapsed >= a.respond && clear(a.origin(), target, m.layout.solids)) FL.shoot(m, a, dir);
+          const ready = this.turn(a, Math.atan2(-dir.x, -dir.z), Math.asin(dir.y), dt);
+          if (
+            ready &&
+            m.elapsed >= Math.max(a.respond, a.pauseUntil) &&
+            clear(a.origin(), target, m.layout.solids)
+          ) {
+            if (FL.shoot(m, a, a.direction()) && ++a.volley >= 2 + (a.id % 3)) {
+              a.volley = 0;
+              a.pauseUntil = m.elapsed + 0.41 + Math.random() * 0.39;
+              a.prefersLeft = !a.prefersLeft;
+              a.peekUntil = m.elapsed + 1.6;
+            }
+          }
           if (a.coverAt < m.elapsed) {
             a.coverAt = m.elapsed + 3.3 + Math.random();
             a.shelter = this.cover(a, e);
-            a.hideUntil = m.elapsed + 1.7;
+            a.hideUntil = m.elapsed + 0.55 + Math.random() * 0.75;
+            a.peekUntil = a.hideUntil + 1.3;
           }
-          this.move(a, a.hideUntil > m.elapsed ? a.shelter : null, dt, 1.8, false);
+          let sideGoal = a.reloadTime || a.hideUntil > m.elapsed ? a.shelter : null;
+          if (!sideGoal && a.drive && m.age < 5) sideGoal = m.site;
+          else if (!sideGoal && a.peekUntil > m.elapsed && a.pauseUntil > m.elapsed) {
+            const s = a.prefersLeft ? -0.72 : 0.72;
+            sideGoal = { x: a.x + Math.cos(a.yaw) * s, z: a.z - Math.sin(a.yaw) * s };
+          }
+          this.move(a, sideGoal, dt, a.drive ? 2.55 : 1.75, false);
           continue;
         }
         if (!(runner && a.patrol >= 1) && a.alertUntil > m.elapsed && a.alert?.hp) {
-          a.yaw = Math.atan2(a.x - a.alert.x, a.z - a.alert.z);
+          this.turn(a, Math.atan2(a.x - a.alert.x, a.z - a.alert.z), 0, dt);
           a.memory = { x: a.alert.x, z: a.alert.z };
           a.track = m.elapsed + 1.5;
         }
@@ -11016,12 +11642,23 @@ globalThis.FL = globalThis.FL || {};
         if (bag && a.side && !a.armored && distance(a, bag) < 1.45) m.armor(a, bag);
         let goal;
         if (m.planted) goal = a.side ? m.site : m.site.name === 'B' ? m.sites[1] : this.point((a.id + 1) % 5);
-        else if (a.track > m.elapsed) goal = a.memory;
+        else if (a.track > m.elapsed && !(a.drive && m.age < 6)) goal = a.memory;
+        else if (!runner && a.id % 3 === 2 && this.contact[a.side]?.until > m.elapsed)
+          goal = this.contact[a.side];
         else if (!a.side) {
           const route = this.attackPaths[a.id];
           if (a.id === 1 && a.patrol === 0 && distance(a, { x: 2.06, z: 4 }) < 2.1) {
             const panel = m.panels.find((p) => p.kind === 'boards' && p.x === 2.06);
-            if (panel && !panel.gone) damagePanel(m, panel, panel, { x: 0, z: -1 }, true);
+            if (panel && !panel.gone && !a.cool && m.layout.arena < 3) {
+              const cell =
+                panel.grid?.find((c) => c.active && Math.abs(c.x - panel.x) < 0.47 && c.y < 2.1) ||
+                (!panel.grid && panel);
+              if (cell) {
+                const dir = vec(a.origin(), cell);
+                this.turn(a, Math.atan2(-dir.x, -dir.z), Math.asin(dir.y), dt);
+                FL.shoot(m, a, dir);
+              }
+            }
           }
           if (a.patrol < route.length) {
             const [x, z] = route[a.patrol];
@@ -11079,7 +11716,9 @@ globalThis.FL = globalThis.FL || {};
   class Scout extends FL.Motion {
     constructor(layout) {
       super(layout);
-      this.r = 0.16;
+      this.r = 0.109;
+      this.destroyed = false;
+      this.view.y = 0.108;
       this.vy = 0;
       this.y = 0;
       this.z -= 0.93;
@@ -11089,6 +11728,7 @@ globalThis.FL = globalThis.FL || {};
       this.pitch = 0.015;
     }
     tick(dt, match) {
+      if (this.destroyed) return;
       this.jammed = match.jammed(this);
       if (this.jammed) {
         this.release();
@@ -11120,8 +11760,8 @@ globalThis.FL = globalThis.FL || {};
           next = b.y1;
           this.vy = 0;
           this.grounded = true;
-        } else if (this.y + 0.27 <= b.y0 && next + 0.27 > b.y0) {
-          next = b.y0 - 0.27;
+        } else if (this.y + 0.145 <= b.y0 && next + 0.145 > b.y0) {
+          next = b.y0 - 0.145;
           this.vy = 0;
         }
       }
@@ -11131,8 +11771,8 @@ globalThis.FL = globalThis.FL || {};
         next = 0;
       }
       this.y = next;
-      this.slide(dt, this.y + 0.27, this.y);
-      this.view = { x: this.x, y: this.y + 0.205, z: this.z, roll: -r * 0.032 };
+      this.slide(dt, this.y + 0.145, this.y);
+      this.view = { x: this.x, y: this.y + 0.108, z: this.z, roll: -r * 0.032 };
       this.stride += Math.hypot(this.vx, this.vz) * dt * 7;
       for (const site of match.sites) {
         const dir = FL.vec(this.view, site);
@@ -11210,14 +11850,58 @@ globalThis.FL = globalThis.FL || {};
       this.bySlot = Array(10).fill(null);
       for (const u of this.units) this.bySlot[u.id] = u;
       if (this.side) this.carrier = 1;
-      if (!practice && !this.side) this.scout = new Scout(layout);
+      this.scouts = [];
+      this.fieldScouts = [];
+      this.watching = null;
+      if (!practice)
+        for (const u of this.units)
+          if (!u.side) {
+            const d = this.makeScout(u, true);
+            this.scouts[u.id] = d;
+            if (u === this.player) this.scout = d;
+          }
       this.ai = new FL.Squad(this);
+    }
+    makeScout(a, prep = false) {
+      const d = new Scout(this.layout);
+      d.ownerId = a.id;
+      d.x = a.x;
+      d.z = a.z - (prep ? 0.93 : 0);
+      d.y = prep ? 0 : a.lift;
+      d.yaw = a.yaw;
+      d.view = { x: d.x, y: d.y + 0.108, z: d.z, roll: 0 };
+      return d;
+    }
+    rollers() {
+      return this.phase === 'prep' ? this.scouts : this.fieldScouts;
+    }
+    chooseDrone(dir = 1) {
+      const list = this.rollers().filter((d) => d && !d.destroyed);
+      const i = list.indexOf(this.watching);
+      this.watching = list.length ? list[i < 0 ? 0 : (i + dir + list.length) % list.length] : null;
+    }
+    changeFeed() {
+      const d = this.scout || this.cameraFeed;
+      if (!d?.destroyed) {
+        this.watching = null;
+        return;
+      }
+      if (!this.watching || this.watching.destroyed) this.chooseDrone();
+    }
+    smashDrone(d, shooter) {
+      if (d.destroyed) return;
+      d.destroyed = true;
+      d.jammed = true;
+      d.release();
+      shooter.drones++;
+      this.emit('burst', { point: { x: d.x, y: d.y + 0.09, z: d.z } });
+      this.changeFeed();
     }
     get control() {
       return this.cameraFeed || this.scout || this.player;
     }
     get view() {
-      return this.cameraFeed || this.scout || this.focus;
+      return this.watching || this.cameraFeed || this.scout || this.focus;
     }
     observe(cycle = false) {
       if (this.phase === 'prep' || this.phase === 'end') return;
@@ -11226,6 +11910,7 @@ globalThis.FL = globalThis.FL || {};
       this.cameraFeed?.release();
       if (this.cameraFeed && !cycle) {
         this.cameraFeed = null;
+        this.watching = null;
         return;
       }
       const placed = this.items.filter(
@@ -11241,17 +11926,19 @@ globalThis.FL = globalThis.FL || {};
           (cycle && this.cameraFeed?.fixed && this.cameraIndex === placed.length - 1))
       ) {
         if (!this.fieldDrone) {
-          this.fieldDrone = new Scout(this.layout);
+          this.fieldDrone = this.makeScout(a);
           Object.assign(this.fieldDrone, {
             x: a.x,
             z: a.z,
             yaw: a.yaw,
             pitch: 0,
-            view: { x: a.x, y: 0.205, z: a.z, roll: 0 },
+            view: { x: a.x, y: a.lift + 0.108, z: a.z, roll: 0 },
           });
         }
+        if (!a.rover) this.fieldScouts[a.id] = this.fieldDrone;
         this.cameraFeed = this.fieldDrone;
-        this.notify('Recon drone  /  5 to exit');
+        this.changeFeed();
+        this.notify('Recon drone  /  7 to exit');
       } else {
         const feeds = this.layout.cameras?.slice() || [
           [7.34, 3.45, 0.9],
@@ -11276,7 +11963,7 @@ globalThis.FL = globalThis.FL || {};
           view: { x, z, y: height, roll: 0 },
         });
         this.cameraFeed = f;
-        this.notify('Camera ' + (this.cameraIndex + 1) + '  /  6 to switch  /  5 to exit');
+        this.notify('Camera ' + (this.cameraIndex + 1) + '  /  6 to switch  /  7 to exit');
       }
     }
     updateFeed(dt) {
@@ -11429,11 +12116,11 @@ globalThis.FL = globalThis.FL || {};
       } else {
         const dir = FL.facing(a.yaw),
           p = along(o, dir, 0.62);
-        if (FL.pick(this.layout.solids, { ...o, y: 0.21 }, dir, 0.96)) {
+        if (FL.pick(this.layout.solids, { ...o, y: a.lift + 0.21 }, dir, 0.96)) {
           p.x = a.x;
           p.z = a.z;
         }
-        p.y = 0.2;
+        p.y = a.lift + 0.2;
         if (this.items.some((i) => i.active && distance(i, p) < 0.6))
           return fail('Move away from the other device');
         this.place(a, id === 3 ? 'jammer' : 'armor', p);
@@ -11535,12 +12222,14 @@ globalThis.FL = globalThis.FL || {};
     }
     hurt(v, amount, attacker, method) {
       if (v.hp <= 0 || this.phase === 'end' || this.phase === 'prep') return;
+      if (attacker && attacker !== v) attacker.damageDone += Math.min(amount, v.hp);
       v.hp = Math.max(0, v.hp - amount);
       v.alert = attacker;
       v.alertUntil = this.elapsed + 2;
       this.emit('hit', { v, attacker, method });
       if (!v.hp) {
         attacker.kills++;
+        if (method === 'Headshot') attacker.headshots++;
         v.release();
         if (v === this.player) this.cameraFeed = null;
         if (!this.planted && v.id === this.carrier) {
@@ -11573,6 +12262,7 @@ globalThis.FL = globalThis.FL || {};
     }
     action() {
       if (this.phase !== 'prep') return;
+      this.watching = null;
       this.ai.prepare(30);
       this.scout = null;
       this.player.release();
@@ -11585,6 +12275,14 @@ globalThis.FL = globalThis.FL || {};
     }
     command(code, a = this.player, scout = this.scout) {
       if (this.phase === 'end') return;
+      if (
+        a === this.player &&
+        (this.scout || this.cameraFeed)?.destroyed &&
+        ['Digit6', 'KeyE', 'KeyQ', 'Space'].includes(code)
+      ) {
+        this.chooseDrone(code === 'KeyQ' ? -1 : 1);
+        return;
+      }
       if (a === this.player && code === 'KeyX' && this.cameraFeed?.fixed && !this.cameraFeed.jammed) {
         this.scan = !this.scan;
         return;
@@ -11598,7 +12296,7 @@ globalThis.FL = globalThis.FL || {};
         this.pingAt(a, this.pingPoint());
         return;
       }
-      if ((code === 'Digit5' || code === 'Digit6') && a === this.player) {
+      if ((code === 'Digit7' || code === 'Digit6') && a === this.player) {
         this.observe(code === 'Digit6');
         return;
       }
@@ -11619,6 +12317,10 @@ globalThis.FL = globalThis.FL || {};
         if (a === this.player && code === 'Space') this.spectate();
         return;
       }
+      if (code === 'KeyC' && a.line) {
+        if (!FL.enterWindow(a) && !a.bot) this.notify('Line up with a second-floor window');
+        return;
+      }
       if (code === 'KeyC' || code.startsWith('Control')) {
         if (!a.toggle(code === 'KeyC' ? 'crouch' : 'prone')) this.notify('Low clearance');
       }
@@ -11630,25 +12332,32 @@ globalThis.FL = globalThis.FL || {};
         if (FL.swap(a, code === 'Switch' ? 1 - a.slot : +(code === 'Digit2'))) this.emit('equip', { a });
         return;
       }
+      if (code === 'KeyU') FL.activatePower?.(this, a);
       if (code === 'KeyR' && a.reload()) this.emit('reload', { a });
       if (code === 'Space') a.tryVault();
       if (code === 'KeyG') this.useGadget(a);
       if (code === 'Secondary' && a.sensors > 0 && !a.gadgetTime) {
         FL.utility(this, a);
       }
-      if (code === 'KeyV') {
+      if (code === 'KeyV' && !a.stun && !a.use && !a.swapDelay) {
         const o = a.origin(),
           d = a.direction(),
-          b = FL.pick(this.layout.solids, o, d, 2.15);
-        if (
-          !a.stun &&
-          b?.breakable &&
-          (this.practice || b.kind === 'boards') &&
-          damagePanel(this, b, o, d, true)
-        ) {
-          a.stun = 0.37;
-          this.emit('swing', { a });
-        } else if (!a.stun) this.notify('Move closer to a wooden barricade');
+          h = trace(this.layout.solids, o, d, 1.65);
+        a.stun = 0.44;
+        a.reloadTime = 0;
+        this.emit('melee', { a });
+        let target = null;
+        for (const other of this.units) {
+          if (other.side === a.side || !other.hp) continue;
+          const box = bounds(other.x, (other.view.y + other.lift) / 2, other.z, 0.72, other.eye + 0.46, 0.72);
+          const hit = FL.rayBox(o, d, box);
+          if (hit < h.t) {
+            target = other;
+            h.t = hit;
+          }
+        }
+        if (target) this.hurt(target, 55, a, 'Melee');
+        else if (h.box?.breakable) damagePanel(this, h.box, h.point, d, false);
       }
     }
     tickDevices(dt) {
@@ -11658,7 +12367,7 @@ globalThis.FL = globalThis.FL || {};
           if (t?.hp && !t.cloak) {
             p.x = t.x;
             p.z = t.z;
-            p.y = t.eye;
+            p.y = t.view.y;
           }
         }
       for (const item of this.items) {
@@ -11758,6 +12467,7 @@ globalThis.FL = globalThis.FL || {};
           this.emit('scan', {});
         }
       }
+      this.changeFeed();
       if (this.scout) this.scout.tick(dt, this);
       const a = this.player;
       for (const u of this.units) if (u.hp) u.tick(dt);
@@ -11856,68 +12566,228 @@ globalThis.FL = globalThis.FL || {};
         }
       });
     }
+    // Shared material library keeps weapon previews, world meshes and first-person rigs consistent.
+    const burnish = new T.MeshStandardMaterial({ color: 0x49535a, metalness: 0.68, roughness: 0.35 });
+    const rubber = new T.MeshStandardMaterial({ color: 0x151a1f, metalness: 0.14, roughness: 0.74 });
+    if (!FL.fast) {
+      const pixels = new Uint8Array(128 * 128 * 4);
+      let seed = 523;
+      for (let i = 0; i < pixels.length; i += 4) {
+        seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
+        const patina = 218 + ((seed >>> 27) % 31) + Math.sin(i / 512) * 5;
+        pixels.set([patina, patina, patina, 255], i);
+      }
+      const grain = new T.DataTexture(pixels, 128, 128);
+      grain.wrapS = grain.wrapT = T.RepeatWrapping;
+      grain.magFilter = T.LinearFilter;
+      grain.needsUpdate = true;
+      const mat = mats.mats.shell;
+      mat.map = grain;
+      mat.bumpMap = grain;
+      mat.bumpScale = 0.00042;
+      mat.roughnessMap = grain;
+    }
     function pulse(op, held) {
-      if (op.gun >= 5) return compact(op, held);
-      const accent = op.color;
-      return build((b, c, e) => {
-        if (op.gun === 1) b(rim, 0, -0.069, -0.235, 0.096, 0.064, 0.192);
-        if (op.gun === 2) c(black, 0, 0.025, -0.231, 0.071, 0.202, 0.071, 0, Math.PI / 2);
-        if (op.gun === 3) c(ink, 0, 0, -0.55, 0.052, 0.355, 0.052, 0, Math.PI / 2);
-        if (op.gun === 4) b(grey, 0, -0.116, -0.065, 0.203, 0.19, 0.18);
-        if (op.scope) {
-          for (const x of [-1, 1])
-            b(grey, x * 0.053, 0.16, -0.045, 0.024, 0.118, op.scope === 1 ? 0.17 : 0.25);
-          b(grey, 0, 0.212, -0.045, 0.114, 0.018, op.scope === 1 ? 0.17 : 0.25);
-        }
-        const top = op.side ? 0x8497a2 : 0x64717a;
-        b(ink, 0, 0, 0, 0.095, 0.123, 0.565);
-        b(black, 0, -0.016, 0.133, 0.111, 0.107, 0.224);
-        b(grey, 0, 0.033, 0.145, 0.103, 0.066, 0.194);
-        b(rim, 0, 0.024, -0.131, 0.093, 0.092, 0.297);
-        b(black, 0, 0.071, -0.052, 0.066, 0.03, 0.412);
-        b(top, 0, 0.044, -0.176, 0.08, 0.052, 0.19);
-        for (let i = 0; i < 16; i++) b(i % 4 ? ink : rim, 0, 0.088, 0.135 - i * 0.024, 0.078, 0.009, 0.014);
-        c(ink, 0, 0, -0.341, 0.078, 0.17, 0.078, 0, Math.PI / 2);
-        c(black, 0, 0.005, -0.425, 0.09, 0.066, 0.09, 0, Math.PI / 2);
-        b(accent, 0, 0.012, -0.283, 0.103, 0.086, 0.037);
+      if (op.gun >= 5 && op.gun <= 10) return compact(op, held);
+      const group = op.family ?? (op.side ? 1 : 0),
+        v = op.variant ?? op.id % 5;
+      const small = group === 1,
+        long = group === 2,
+        belt = group === 3,
+        pump = group === 4;
+      const charcoal = 0x20262b,
+        anodized = 0x3b444c,
+        edge = 0x79828a,
+        polymer = 0x1a1f23,
+        brass = 0xb29053;
+      const coat = [0x444e52, 0x8f795a, 0x515849, 0x595960, 0x754e3b][v];
+      const nose = [0.36, 0.225, 0.51, 0.445, 0.42][group] + 0.014 * v,
+        short = small ? 0.16 : 0.24;
+      const muzzle = nose + (small ? 0.066 : long ? 0.21 : 0.11) + (v === 2 ? 0.1 : 0);
+      const compactStock = small || v === 2;
+      const model = build((b, c, e) => {
+        const axial = (paint, y, z, diameter, span, x = 0) =>
+          c(paint, x, y, z, diameter, span, diameter, 0, Math.PI / 2);
+        const pin = (s, y, z, size = 0.012, paint = edge, x = 0.056) =>
+          c(paint, x * s, y, z, size, 0.007, size, 0, 0, Math.PI / 2);
+        // Forged body, split housing, inset panels and stepped rails.
+        b(charcoal, 0, 0.014, 0.064, 0.098, 0.106, 0.365);
+        b(coat, 0, 0.042, 0.042, 0.102, 0.066, 0.369);
+        b(polymer, 0, -0.04, 0.054, 0.087, 0.065, 0.306);
+        b(anodized, 0, 0.068, 0.06, 0.082, 0.033, 0.34);
+        b(black, 0, 0.086, 0.042, 0.072, 0.019, 0.35);
+        b(charcoal, 0, 0.021, -nose * 0.53, 0.098, 0.108, nose * 0.94);
+        b(pump && v === 4 ? 0x875834 : coat, 0, 0.016, -nose * 0.58, 0.11, 0.106, nose * 0.82);
+        b(polymer, 0, 0.072, -nose * 0.52, 0.071, 0.026, nose * 0.93);
+        const ribs = FL.fast ? 12 : Math.round((nose + 0.17) * 43);
+        for (let j = 0; j < ribs; j++)
+          b(
+            j % 4 === 0 ? anodized : charcoal,
+            0,
+            0.094,
+            0.18 - (j * (nose + 0.14)) / ribs,
+            0.079,
+            0.012,
+            0.012
+          );
         for (const s of [-1, 1]) {
-          b(grey, s * 0.05, -0.003, -0.022, 0.013, 0.082, 0.19);
-          for (let j = 0; j < 5; j++)
-            b(black, s * 0.048, 0.01, -0.13 - j * 0.029, 0.024, 0.069, 0.013, 0, 0.22);
-          e(accent, s * 0.058, 0.006, 0.008, 0.003, 0.009, 0.092);
-          for (let i = 0; i < 3; i++)
-            b(accent, 0.057 * s, 0.004, 0.168 + i * 0.02, 0.006, 0.067, 0.011, 0, 0.24);
-          b(ink, 0.053 * s, 0.014, 0.221, 0.012, 0.066, 0.029);
-          for (let i = 0; i < 3; i++)
-            c(rim, s * 0.058, 0.022, 0.162 - i * 0.081, 0.012, 0.006, 0.012, 0, 0, Math.PI / 2);
+          b(polymer, s * 0.052, 0.036, 0.004, 0.008, 0.036, 0.149);
+          b(anodized, s * 0.056, 0.04, 0.019, 0.007, 0.022, 0.091);
+          b(edge, s * 0.058, 0.041, -0.028, 0.009, 0.021, 0.007);
+          b(charcoal, s * 0.054, 0.03, 0.147, 0.013, 0.049, 0.11);
+          for (let k = 0; k < 4; k++) pin(s, -0.014, 0.19 - 0.072 * k, 0.013, k === 1 ? brass : anodized);
+          b(black, 0.049 * s, -0.023, 0.111, 0.024, 0.019, 0.061, 0, -0.37);
+          b(coat, s * 0.055, -0.006, -nose * 0.55, 0.011, 0.025, nose * 0.82);
+          const holes = Math.max(4, Math.floor(nose * 23));
+          for (let k = 0; k < holes; k++) {
+            const z = -0.085 - (k * (nose - 0.105)) / holes;
+            b(black, 0.055 * s, 0.038, z, 0.008, 0.021, 0.024, 0, 0.16);
+            b(charcoal, 0.061 * s, -0.005, z, 0.009, 0.012, 0.024);
+            b(anodized, 0.053 * s, 0.064, z, 0.008, 0.005, 0.025);
+          }
+          if (!FL.fast) {
+            for (let k = 0; k < 11; k++)
+              b(
+                k % 4 === 0 ? edge : anodized,
+                s * 0.062,
+                0.024,
+                0.106 + k * 0.007,
+                0.002,
+                0.003 + (k % 3) * 0.003,
+                0.003
+              );
+            for (let k = 0; k < 3; k++)
+              b(k === 0 ? op.color : edge, 0.054 * s, 0.053, 0.182 + k * 0.012, 0.006, 0.009, 0.005);
+          }
         }
-        b(black, 0, -0.108, 0.116, 0.057, 0.177, 0.078, 0, -0.19);
-        b(grey, 0, -0.105, -0.057, 0.074, 0.184, 0.092, 0, 0.08);
-        b(accent, 0, -0.16, -0.06, 0.076, 0.012, 0.094, 0, 0.08);
-        b(black, 0, 0.103, 0.059, 0.117, 0.032, 0.115);
-        // Aperture center is the local sight origin for the ADS animation.
-        for (let s of [-1, 1]) {
-          b(ink, s * 0.049, 0.158, 0.05, 0.012, 0.099, 0.086);
-          b(rim, s * 0.043, 0.204, 0.05, 0.013, 0.026, 0.086, 0, 0, s * 0.56);
-          e(accent, s * 0.044, 0.123, 0.107, 0.009, 0.005, 0.005);
+        // Distinct fore-end, muzzle and magazine profiles for each family.
+        axial(charcoal, 0.016, -(nose + muzzle) / 2, pump ? 0.053 : 0.037, muzzle - nose + 0.06);
+        axial(anodized, 0.016, -nose + 0.019, 0.088, 0.036);
+        axial(polymer, 0.016, -muzzle + 0.043, v === 2 ? 0.077 : 0.064, v === 2 ? 0.152 : 0.083);
+        axial(edge, 0.016, -muzzle + 0.006, 0.064, 0.009);
+        axial(black, 0.016, -muzzle, 0.042, 0.01);
+        if (!FL.fast)
+          for (let i = 0; i < 5; i++)
+            axial(i === 0 ? edge : charcoal, 0.016, -muzzle + 0.019 + i * 0.009, 0.068, 0.004);
+        if (pump) {
+          axial(anodized, -0.041, -nose * 0.71, 0.05, nose * 0.78);
+          for (let k = 0; k < 11; k++)
+            b(
+              k % 2 ? polymer : v === 4 ? 0x845637 : anodized,
+              0,
+              -0.045,
+              -0.165 - 0.016 * k,
+              0.118,
+              0.08,
+              0.013
+            );
+          for (let k = 0; k < 4; k++) {
+            c(0x8a412c, -0.065, 0.004, 0.12 - k * 0.034, 0.03, 0.089, 0.03);
+            c(brass, -0.065, 0.05, 0.12 - k * 0.034, 0.03, 0.012, 0.03);
+          }
+        } else if (belt) {
+          b(0x444834, 0, -0.142, -0.036, 0.21, 0.19, 0.164);
+          for (const y of [-0.22, -0.081]) b(polymer, 0, y, -0.036, 0.22, 0.017, 0.171);
+          for (let k = 0; k < 6; k++)
+            axial(brass, 0.009 - 0.006 * k * k, -0.024, 0.025, 0.11, -0.066 - k * 0.017);
+          for (const s of [-1, 1])
+            c(anodized, 0.05 * s, -0.067, -0.26, 0.019, 0.261, 0.019, 0, 1.38, 0.11 * s);
+        } else {
+          const az = small ? 0.02 : -0.038,
+            depth = small ? 0.059 : long ? 0.108 : 0.091;
+          const n = long ? 4 : 7;
+          for (let k = 0; k < n; k++) {
+            const z = az - (long ? 0 : k * k * 0.00113);
+            b(
+              k === n - 1 ? black : small ? anodized : polymer,
+              0,
+              -0.078 - k * 0.029,
+              z,
+              small ? 0.052 : 0.07,
+              0.038,
+              depth,
+              0,
+              long ? 0 : k * 0.062
+            );
+            if (!FL.fast)
+              for (const s of [-1, 1])
+                for (let i = -1; i <= 1; i++)
+                  b(
+                    charcoal,
+                    s * (small ? 0.027 : 0.036),
+                    -0.078 - k * 0.029,
+                    z + i * depth * 0.248,
+                    0.006,
+                    0.031,
+                    0.009,
+                    0,
+                    k * 0.062
+                  );
+          }
         }
-        b(ink, 0, 0.214, 0.05, 0.081, 0.012, 0.086);
-        b(rim, 0, 0.222, 0.05, 0.058, 0.005, 0.074);
-        b(grey, 0, 0.104, 0.12, 0.08, 0.026, 0.052);
-        b(black, 0, 0.031, 0.244, 0.084, 0.054, 0.016);
-        for (let i = 0; i < 4; i++) e(accent, -0.021 + i * 0.014, 0.031, 0.254, 0.008, 0.013, 0.003);
+        b(charcoal, 0, -0.103, 0.074, 0.042, 0.013, 0.082);
+        b(polymer, 0, -0.075, 0.04, 0.046, 0.062, 0.017);
+        b(black, 0, -0.082, 0.089, 0.013, 0.04, 0.013, 0, -0.32);
+        b(polymer, 0, -0.133, 0.145, 0.071, 0.193, 0.093, 0, -0.26);
+        for (let j = 0; j < 7; j++)
+          b(charcoal, 0, -0.1 - j * 0.017, 0.138 + 0.004 * j, 0.075, 0.006, 0.091, 0, -0.26);
+        b(black, 0, -0.226, 0.167, 0.084, 0.022, 0.105);
+        if (!held) {
+          axial(charcoal, 0.023, 0.325, 0.064, 0.215);
+          b(coat, 0, 0.039, 0.37, 0.079, 0.062, short);
+          b(black, 0, -0.012, 0.325 + short * 0.5, 0.084, 0.183, 0.034, 0, -0.1);
+          if (!compactStock) b(charcoal, 0, -0.035, 0.36, 0.076, 0.06, 0.184, 0, 0.31);
+          else b(anodized, 0, -0.044, 0.343, 0.035, 0.022, 0.158, 0, 0.36);
+          for (let i = 0; i < 7; i++)
+            b(ink, 0, 0.06 - i * 0.023, 0.339 + short * 0.5, 0.089, 0.012, 0.022, 0, -0.1);
+        }
+        b(ink, 0, 0.108, 0.024, 0.117, 0.025, 0.151);
+        if (!op.scope) {
+          for (const s of [-1, 1]) {
+            b(charcoal, s * 0.052, 0.158, 0.048, 0.013, 0.106, 0.073);
+            b(edge, s * 0.053, 0.171, 0.084, 0.008, 0.044, 0.007);
+            b(anodized, s * 0.044, 0.204, 0.048, 0.018, 0.027, 0.078, 0, 0, s * 0.57);
+            e(0x99f5d4, s * 0.042, 0.123, 0.087, 0.007, 0.006, 0.005);
+          }
+          b(charcoal, 0, 0.214, 0.049, 0.081, 0.014, 0.071);
+        } else {
+          for (const z of [-0.067, 0.051]) b(charcoal, 0, 0.11, z, 0.115, 0.026, 0.034);
+          c(anodized, 0, 0.231, 0, 0.047, 0.031, 0.047);
+          for (const s of [-1, 1]) pin(s, 0.162, 0, 0.044, charcoal, 0.071);
+        }
         if (held) {
-          c(grey, -0.183, -0.186, 0.034, 0.118, 0.47, 0.117, -0.56, -1.02);
-          b(ink, -0.129, -0.118, -0.128, 0.139, 0.154, 0.2, -0.38, -0.51, 0.26);
-          b(black, -0.073, -0.059, -0.199, 0.104, 0.102, 0.144, 0, -0.06, 0.09);
-          for (let i = 0; i < 4; i++)
-            b(grey, -0.065, 0.002, -0.241 + i * 0.032, 0.05, 0.062, 0.028, 0, 0.07, -0.26);
-          b(ink, 0.044, -0.128, 0.134, 0.115, 0.106, 0.155, 0, -0.12);
-          c(ink, 0.117, -0.26, 0.242, 0.139, 0.367, 0.151, 0.47, 0.6);
-          b(rim, 0.079, -0.19, 0.152, 0.144, 0.041, 0.139, 0, 0.28);
-          b(accent, 0.078, -0.207, 0.152, 0.145, 0.014, 0.14, 0, 0.28);
+          c(grey, -0.178, -0.184, 0.04, 0.116, 0.46, 0.109, -0.52, -1.04);
+          b(polymer, -0.115, -0.1, -0.118, 0.13, 0.14, 0.2, -0.38, -0.49, 0.24);
+          b(black, -0.069, -0.064, -0.189, 0.093, 0.097, 0.15, 0, -0.035, 0.09);
+          for (let i = 0; i < 4; i++) {
+            b(charcoal, -0.068, -0.012, -0.233 + i * 0.031, 0.051, 0.064, 0.028, 0, 0.08, -0.24);
+            b(anodized, -0.079, 0.004, -0.231 + i * 0.031, 0.025, 0.037, 0.024, 0, 0.09, -0.24);
+          }
+          b(ink, 0.05, -0.139, 0.136, 0.11, 0.114, 0.151, 0, -0.16);
+          c(charcoal, 0.117, -0.25, 0.24, 0.129, 0.344, 0.147, 0.47, 0.6);
+          b(ink, 0.076, -0.19, 0.15, 0.149, 0.048, 0.158, 0, 0.28);
         }
       });
+      if (op.scope) {
+        const length = op.scope === 2 ? 0.224 : 0.142;
+        const sleeve = new T.Mesh(
+          new T.CylinderGeometry(0.057, 0.057, length, FL.fast ? 16 : 32, 1, true),
+          rubber
+        );
+        sleeve.rotation.x = Math.PI / 2;
+        sleeve.position.set(0, 0.161, 0);
+        model.add(sleeve);
+        for (const z of [-length / 2, 0, length / 2]) {
+          const ring = new T.Mesh(
+            new T.TorusGeometry(0.053, 0.008, 8, FL.fast ? 16 : 40),
+            z === 0 ? burnish : rubber
+          );
+          ring.position.set(0, 0.161, z);
+          model.add(ring);
+        }
+      }
+      model.userData.muzzle = -muzzle;
+      return model;
     }
     function unit(op) {
       const root = new T.Group(),
@@ -12212,7 +13082,33 @@ globalThis.FL = globalThis.FL || {};
         }
       });
     }
-    return { build, unit, pulse, device, objective, drone };
+    function roller() {
+      const g = new T.Group();
+      g.add(
+        build((b, c, e) => {
+          b(ink, 0, 0.075, 0, 0.192, 0.067, 0.144);
+          b(grey, 0, 0.105, -0.022, 0.116, 0.044, 0.127);
+          c(black, 0, 0.109, -0.081, 0.065, 0.04, 0.065, 0, Math.PI / 2);
+          e(0x75e8ff, 0, 0.111, -0.104, 0.031, 0.02, 0.007);
+          e(0xff7337, 0, 0.087, 0.077, 0.069, 0.013, 0.009);
+        })
+      );
+      for (const s of [-1, 1]) {
+        const rim = build((b, c, e) => {
+          c(black, 0, 0, 0, 0.139, 0.06, 0.139, 0, 0, Math.PI / 2);
+          c(grey, s * 0.031, 0, 0, 0.097, 0.015, 0.097, 0, 0, Math.PI / 2);
+          c(light, s * 0.042, 0, 0, 0.035, 0.018, 0.035, 0, 0, Math.PI / 2);
+          for (let i = 0; i < 12; i++) {
+            const angle = (i * Math.PI) / 6;
+            b(ink, 0, 0.068 * Math.cos(angle), 0.068 * Math.sin(angle), 0.065, 0.014, 0.017, 0, angle);
+          }
+        });
+        rim.position.set(0.104 * s, 0.073, 0);
+        g.add(rim);
+      }
+      return g;
+    }
+    return { build, unit, pulse, device, objective, drone, roller };
   }
   FL.kit = kit;
 })();
@@ -12239,8 +13135,10 @@ globalThis.FL = globalThis.FL || {};
     stage.background = new T.Color(0x14212d);
     const opCache = new Map(),
       viewCache = new Map();
+    const wheels = Array.from({ length: 5 }, () => kit.roller());
     const wheel = kit.drone(),
       site = kit.objective();
+    wheel.scale.setScalar(0.74);
     hands.add(wheel);
     const beacon = kit.build((b, c, e) => {
       b(0x182530, 0, 0.089, 0, 0.48, 0.18, 0.36);
@@ -12281,6 +13179,7 @@ globalThis.FL = globalThis.FL || {};
     const propShadow = new Map();
     let view = null,
       select = null,
+      meleeTime = 0,
       hammerTime = 0;
     const hammer = kit.build((b, c, e) => {
       c(0x394555, 0, 0, 0, 0.051, 0.64, 0.051);
@@ -12291,6 +13190,15 @@ globalThis.FL = globalThis.FL || {};
       }
     });
     hands.add(hammer);
+    const fist = kit.build((b, c) => {
+      c(0x394147, 0.06, -0.12, 0.11, 0.144, 0.39, 0.152, 0.33, 0.82);
+      b(0x161d26, 0, 0.015, -0.02, 0.169, 0.155, 0.165, 0.18, -0.16);
+      b(0x465461, 0, 0.058, -0.035, 0.158, 0.079, 0.094);
+      for (let j = 0; j < 4; j++)
+        b(0x303943, -0.058 + j * 0.039, 0.008, -0.096, 0.035, 0.115, 0.067, 0.04, -0.19);
+      b(0x1e2732, -0.077, -0.014, -0.036, 0.051, 0.066, 0.139, 0.29, 0.24);
+    });
+    hands.add(fist);
     function clear() {
       for (const mesh of inventory.values())
         if (!mesh.userData.shared)
@@ -12313,7 +13221,7 @@ globalThis.FL = globalThis.FL || {};
       for (const t of lines) t.material.dispose();
       lines.length = 0;
       space.clear();
-      hammerTime = 0;
+      hammerTime = meleeTime = 0;
       if (view) hands.remove(view);
       view = null;
     }
@@ -12340,6 +13248,7 @@ globalThis.FL = globalThis.FL || {};
     }
     function start(m) {
       clear();
+      space.add(...wheels);
       for (const a of m.units) {
         const g = actor(a.op);
         const shield = kit.build((b, c, e) => {
@@ -12443,6 +13352,7 @@ globalThis.FL = globalThis.FL || {};
         decals.push(mark);
         if (decals.length > 96) space.remove(decals.shift());
       }
+      if (name === 'melee' && data.a === m.focus) meleeTime = 0.42;
       if (name === 'swing' && data.a === m.focus) hammerTime = 0.36;
       if (name === 'shot' || name === 'launch' || name === 'burst') {
         const burst = name === 'burst',
@@ -12502,10 +13412,11 @@ globalThis.FL = globalThis.FL || {};
         studio.rotation.set(0, 0, 0);
       }
 
-      if (select?.userData.id !== op.id) {
+      if (select?.userData.id !== op.id || select?.userData.gun !== op.gun) {
         studio.clear();
         select = actor(op);
         select.userData.id = op.id;
+        select.userData.gun = op.gun;
         studio.add(select);
       }
       lens.aspect = camera.aspect;
@@ -12532,6 +13443,15 @@ globalThis.FL = globalThis.FL || {};
       }
       const focus = m.view;
       if (m.scan && m.cameraFeed?.fixed && !focus.jammed) return scanView(m, focus, camera.aspect);
+      const scouts = m.rollers();
+      wheels.forEach((mesh, i) => {
+        const d = scouts[i];
+        mesh.visible = !!d && !d.destroyed && d !== focus;
+        if (!mesh.visible) return;
+        mesh.position.set(d.x, d.y, d.z);
+        mesh.rotation.y = d.yaw;
+        for (const wheel of mesh.children.slice(1)) wheel.rotation.x -= Math.hypot(d.vx, d.vz) * dt * 14;
+      });
       beacon.visible = m.planted;
       if (m.planted) beacon.position.set(m.site.x - 0.45, 0.018, m.site.z + 0.38);
       drop.visible = !!m.dropped;
@@ -12623,14 +13543,19 @@ globalThis.FL = globalThis.FL || {};
         wheel.position.y = -0.025;
       }
       hammerTime = Math.max(0, hammerTime - dt);
-      hammer.visible = hammerTime > 0;
+      meleeTime = Math.max(0, meleeTime - dt);
+      fist.visible = meleeTime > 0 && !scout;
+      const punch = Math.sin((meleeTime / 0.42) * Math.PI);
+      fist.position.set(0.32 - 0.31 * punch, -0.38 + 0.34 * punch, -0.21 - 0.32 * punch);
+      fist.rotation.z = punch * 0.52;
+      hammer.visible = hammerTime > 0 && !scout;
       const swing = Math.sin((Math.PI * hammerTime) / 0.36);
       hammer.position.set(0.25 - 0.23 * swing, -0.45 + 0.18 * swing, -0.47);
       hammer.rotation.set(-swing * 1.23, 1.2, -0.37 + 0.83 * swing);
       view.visible = glow.visible = false;
       if (!scout && focus.hp > 0) {
         outfit(focus.op);
-        view.visible = !hammer.visible;
+        view.visible = !hammer.visible && !fist.visible;
         const a = focus.ads,
           k = focus.kick,
           v = 1 - a;
@@ -12660,7 +13585,11 @@ globalThis.FL = globalThis.FL || {};
         );
         glow.visible = !!focus.flash && view.visible;
         glow.position
-          .set(0, focus.slot ? 0.074 : 0.026, focus.slot ? (focus.op.gun < 9 ? -0.145 : -0.54) : -0.48)
+          .set(
+            0,
+            focus.slot ? 0.074 : 0.026,
+            focus.slot ? (focus.op.gun < 9 ? -0.145 : -0.54) : view.userData.muzzle - 0.02
+          )
           .applyEuler(view.rotation)
           .add(view.position);
         glow.rotation.set(t * 51, t * 32, 0);
@@ -12781,6 +13710,7 @@ globalThis.FL = globalThis.FL || {};
           play('sine', 137, 29, 0.67, 0.94);
           break;
         case 'panel':
+        case 'melee':
         case 'swing':
           play('noise', 2500, 350, 0.24, 0.33);
           break;
@@ -12848,8 +13778,9 @@ globalThis.FL = globalThis.FL || {};
   ];
   function spawn(u, choice, m) {
     if (!choice) return;
-    const [x, z, yaw] =
-      m.layout.estate && !u.side ? m.layout.entries[[0, 2, 4][choice - 1]] : spawns[u.side][choice - 1];
+    const [x, z, yaw] = m.layout.estate
+      ? m.layout.entries[(u.side ? [5, 6, 7] : [0, 2, 4])[choice - 1]]
+      : spawns[u.side][choice - 1];
     u.yaw = yaw;
     const avoid = m.units.filter((a) => a !== u && (a.bot || a.spawned));
     for (let i = 0; i < 65; i++) {
@@ -12917,7 +13848,9 @@ globalThis.FL = globalThis.FL || {};
     dot(map.siteA?.x ?? 1.45, map.siteA?.z ?? -0.68, 'A', '#ffbf53');
     dot(map.siteB.x, map.siteB.z, 'B', '#ffbf53');
     const side = FL.roster[state.id].side,
-      [x, z] = map.estate && !side ? map.entries[[0, 2, 4][state.spawn - 1]] : spawns[side][state.spawn - 1];
+      [x, z] = map.estate
+        ? map.entries[(side ? [5, 6, 7] : [0, 2, 4])[state.spawn - 1]]
+        : spawns[side][state.spawn - 1];
     dot(x, z, 'S', '#5bffe2');
   }
   let state;
@@ -12941,9 +13874,17 @@ globalThis.FL = globalThis.FL || {};
       $('role').textContent =
         op.charges + ' uses   /   ' + (state.used.includes(op.id) ? 'Taken' : 'G · Gadget');
       $('gadgetName').textContent = op.gadget;
-      $('description').textContent = op.description;
+      $('description').textContent = op.description + '   U · ' + op.power + ' — ' + op.effect;
       $('weapon').textContent = kit.weapon;
-      $('capacity').textContent = kit.mag + ' rounds · ' + kit.damage + ' damage';
+      $('capacity').textContent =
+        kit.type +
+        ' · ' +
+        kit.mag +
+        ' rds · ' +
+        Math.round(60 / kit.interval) +
+        ' RPM · ' +
+        kit.reload +
+        's reload';
       $('teamName').textContent = op.side ? 'Defender' : 'Attacker';
       $('callSign').textContent = op.name;
     }
@@ -13039,7 +13980,7 @@ globalThis.FL = globalThis.FL || {};
       if (step === 2) {
         $('gunChoices').replaceChildren(
           ...[...$('primaryKit').options].map((v, i) => {
-            const gun = FL.equipped(op, i);
+            const gun = FL.equipped(op, FL.primaryCode(i));
             const b = btn(
               i ? gun.weapon : 'Signature · ' + gun.weapon,
               () => {
@@ -13051,7 +13992,8 @@ globalThis.FL = globalThis.FL || {};
             );
             b.append(
               Object.assign(document.createElement('small'), {
-                textContent: gun.mag + ' RDS   /   ' + gun.damage + ' DMG',
+                textContent:
+                  gun.mag + ' RDS · ' + (gun.pellets > 1 ? gun.pellets + '×' : '') + gun.damage + ' DMG',
               })
             );
             return b;
@@ -13230,9 +14172,37 @@ globalThis.FL = globalThis.FL || {};
       const a = m.focus,
         p = m.player,
         v = m.view,
-        scout = m.cameraFeed || m.scout,
+        scout = m.watching || m.cameraFeed || m.scout,
         spectate = !p.hp,
         live = !scout && !spectate;
+      const target = m.watching ? m.bySlot[m.watching.ownerId] : spectate && !scout && a.hp ? a : null;
+      const card = $('watchCard');
+      card.hidden = !target;
+      if (target) {
+        const op = target.op;
+        if (card.dataset.id !== String(op.id)) {
+          card.dataset.id = String(op.id);
+          $('watchSigil').innerHTML = icon(op);
+          card.style.setProperty('--accent', op.color);
+        }
+        write(
+          $('watchSide'),
+          (m.watching ? 'DRONE FEED' : 'SPECTATING') +
+            '   /   ' +
+            (target.side ? 'DEFENSE' : 'ATTACK') +
+            '   /   R' +
+            (m.series?.n || 1)
+        );
+        write($('watchName'), op.name + '   ·   ' + Math.ceil(target.hp) + ' HP');
+        write($('watchKit'), op.weapon + '   /   ' + op.gadget);
+        for (const [id, n] of [
+          ['Kills', target.kills],
+          ['Heads', target.headshots],
+          ['Damage', Math.round(target.damageDone)],
+          ['Drones', target.drones],
+        ])
+          write($('watch' + id), n);
+      }
       const timer = Math.ceil(m.time);
       const s = m.series;
       if (s) {
@@ -13242,7 +14212,8 @@ globalThis.FL = globalThis.FL || {};
         if (!$('scoreTable').hidden) write($('scoreTable'), FL.board(m));
       } else for (const el of ['aScore', 'dScore', 'roundNo']) write($(el), '');
       $('feedExit').hidden = !m.cameraFeed && !spectate;
-      $('scanBtn').hidden = $('nextCam').hidden = !scout?.fixed;
+      $('scanBtn').hidden = !scout?.fixed;
+      $('nextCam').hidden = !scout?.fixed && !m.watching;
       write($('feedExit'), m.cameraFeed ? 'Exit view' : 'Intel');
       $('stash').hidden = !live;
       write(
@@ -13258,7 +14229,7 @@ globalThis.FL = globalThis.FL || {};
       for (const [actor, el] of icons) el.classList.toggle('dead', !actor.hp);
       for (const [actor, el] of tags) {
         if (actor === a || !actor.hp || scout) el.hidden = true;
-        else locate(el, { x: actor.x, y: actor.eye + 0.38, z: actor.z });
+        else locate(el, { x: actor.x, y: actor.view.y + 0.38, z: actor.z });
       }
       while (feed.length && (m.elapsed - feed[0].t > 5 || feed.length > 4)) feed.shift().el.remove();
       write(
@@ -13324,8 +14295,8 @@ globalThis.FL = globalThis.FL || {};
             ? 'Signal lost'
             : scout.fixed
               ? (m.scan ? '3D SCAN   /   Look to orbit   /   X · Live' : 'X · 3D scan') +
-                '   /   6 · Cycle   /   5 · Exit'
-              : '5 · Exit drone   /   Z · Ping'
+                '   /   6 · Cycle   /   7 · Exit'
+              : '7 · Exit drone   /   Z · Ping'
           : (scout
               ? scout.jammed
                 ? 'Signal lost'
@@ -13338,13 +14309,22 @@ globalThis.FL = globalThis.FL || {};
                 ? 'Fortify'
                 : 'G · Gadget   F · Reinforce') + (touch || m.guest ? '' : '     /     Enter · Skip')
       );
+      if ((m.scout || m.cameraFeed)?.destroyed)
+        write(
+          $('scoutBar'),
+          m.watching
+            ? 'DRONE DOWN   /   Q E  Cycle allied drones' + (m.cameraFeed ? '   /   7  Exit' : '')
+            : 'DRONE DOWN   /   No live feeds' + (m.cameraFeed ? '   /   7  Exit' : '')
+        );
       write(
         $('observe'),
-        spectate
+        spectate && !scout
           ? scout
             ? 'Team camera'
             : a.hp
-              ? 'Spectating  ' + a.name + (touch ? '' : '   /   Q E · Switch    5 · Intel')
+              ? touch
+                ? 'Switch teammate'
+                : 'Q E · Change teammate     7 · Cameras'
               : 'Squad eliminated  /  Defuser live'
           : ''
       );
@@ -13357,6 +14337,10 @@ globalThis.FL = globalThis.FL || {};
       write($('hpMax'), '/ ' + a.maxHp);
       $('life').firstElementChild.style.width = (100 * a.hp) / a.maxHp + '%';
       $('life').firstElementChild.style.background = a.hp < 40 ? '#ff633b' : a.armored ? '#80ffda' : 'white';
+      write(
+        $('skillLabel'),
+        (touch ? '' : 'U · ') + a.op.power + (a.powerTime ? '  ' + Math.ceil(a.powerTime) + 's' : '')
+      );
       write($('ammo'), a.ammo);
       write($('reserve'), '/ ' + a.reserve);
       write($('primary'), a.op.weapon);
@@ -13383,14 +14367,17 @@ globalThis.FL = globalThis.FL || {};
         key = 'F';
       if (live && a.line) {
         key = 'Space';
-        label = 'Detach · W/S climb · A/D slide · Shift fast';
+        label =
+          a.lift > 3.42 && a.lift < 5.6
+            ? 'Detach · C enter window · A/D slide'
+            : 'Detach · W/S climb · A/D slide · Shift fast';
       } else if (live && FL.edgeFor?.(a)) {
         key = 'Space';
         label = 'Hold to rappel';
       } else if (task) label = task.label;
       else if (barrier?.kind === 'boards') {
         key = 'V';
-        label = 'Break barricade';
+        label = a.op.id === 0 ? 'Melee · G hammer breach' : 'Melee strike';
       } else if (barrier?.kind === 'drywall' && !m.side) {
         key = 'G';
         label = a.op.gadget;
@@ -13402,7 +14389,7 @@ globalThis.FL = globalThis.FL || {};
       $('hint').hidden = !label || !!a.task || !!a.reloadTime;
       write(
         $('hint').querySelector('kbd'),
-        touch ? { Space: 'Rope', F: 'Use', V: 'Break', G: 'Gadget', R: 'Reload' }[key] : key
+        touch ? { Space: 'Rope', F: 'Use', V: 'Melee', G: 'Gadget', R: 'Reload' }[key] : key
       );
       write($('hint').querySelector('span'), (task ? 'Hold · ' : '') + label);
       $('interaction').hidden = !a.reloadTime && !a.task;
@@ -13414,7 +14401,9 @@ globalThis.FL = globalThis.FL || {};
           ? a.line
             ? 'Rappel'
             : a.lift >= 3
-              ? 'Rooftop'
+              ? a.lift > 7 || Math.abs(a.x) > m.layout.w
+                ? 'Rooftop'
+                : 'Second floor'
               : Math.abs(v.x) < m.layout.w && Math.abs(v.z) < m.layout.d
                 ? m.layout.title
                 : Math.abs(v.x - m.layout.gx) < 3.6 && Math.abs(v.z - m.layout.gz) < 4.2
@@ -13554,7 +14543,7 @@ globalThis.FL = globalThis.FL || {};
   const xyz = (p) => p && [p.x, p.y, p.z];
   const point = (v) => v && { x: v[0], y: v[1], z: v[2] };
   const fields =
-    'x z yaw pitch eye lean wave stride ads fovLift vx vz mode sprinting hp maxHp kills armored charges plates ammo reserve reloadTime gadgetTime use kx ky kick flash bot sensors quiet guard thermal cloak boost focusTime dazzle slow slot flashes cams swapDelay lift line'.split(
+    'x z yaw pitch eye lean wave stride ads fovLift vx vz mode sprinting hp maxHp kills armored charges plates ammo reserve reloadTime gadgetTime use kx ky kick flash bot sensors quiet guard thermal cloak boost focusTime dazzle slow slot flashes cams swapDelay lift line damageDone headshots drones powerTime'.split(
       ' '
     );
   const events = new Set([
@@ -13564,6 +14553,7 @@ globalThis.FL = globalThis.FL || {};
     'hit',
     'kill',
     'swing',
+    'melee',
     'equip',
     'reload',
     'foot',
@@ -13576,6 +14566,7 @@ globalThis.FL = globalThis.FL || {};
     'Digit2',
     'Switch',
     'KeyB',
+    'KeyU',
     'KeyT',
     'Secondary',
     'KeyG',
@@ -13622,11 +14613,11 @@ globalThis.FL = globalThis.FL || {};
         FL.equipKit(a, room.kits?.[a.id] || 0);
         FL.placeSpawn(a, room.entries?.[a.id] || 0, this);
         if (!a.side) {
-          const d = new FL.Scout(layout);
+          const d = this.makeScout(a, true);
           d.x = a.x;
           d.z = a.z - 0.93;
           d.yaw = a.yaw;
-          d.view = { x: d.x, y: 0.205, z: d.z, roll: 0 };
+          d.view = { x: d.x, y: 0.108, z: d.z, roll: 0 };
           this.scouts[a.id] = d;
         }
       }
@@ -13677,12 +14668,24 @@ globalThis.FL = globalThis.FL || {};
     }
     command(code, a = this.player, scout = this.scout) {
       if (!this.guest) return super.command(code, a, scout);
-      if (code === 'KeyX' || (!a.hp && ['KeyQ', 'KeyE', 'Space'].includes(code)))
+      if (
+        (this.scout || this.cameraFeed)?.destroyed ||
+        code === 'KeyX' ||
+        (!a.hp && ['KeyQ', 'KeyE', 'Space'].includes(code))
+      )
         return super.command(code, a, scout);
       if (code === 'KeyZ') {
         this.pendingPing = this.pingPoint();
         return;
       }
+      if (
+        code === 'Space' &&
+        this.cameraFeed &&
+        !this.cameraFeed.fixed &&
+        !a.rover &&
+        this.actions.length < 16
+      )
+        this.actions.push([++this.counter, code]);
       if (
         code === 'KeyG' &&
         ['blast', 'hack', 'shock'].includes(a.op.skill) &&
@@ -13696,7 +14699,7 @@ globalThis.FL = globalThis.FL || {};
           this.fieldDrone = null;
           this.observe(false);
         }
-      } else if (code === 'Digit5' || code === 'Digit6' || this.cameraFeed)
+      } else if (code === 'Digit7' || code === 'Digit6' || this.cameraFeed)
         return super.command(code, a, scout);
       if (!a.hp) {
         if (code === 'Space') this.spectate();
@@ -13709,7 +14712,8 @@ globalThis.FL = globalThis.FL || {};
       this.actions.push([++this.counter, code]);
     }
     controls() {
-      const d = this.scout || (this.player.rover && this.cameraFeed) || this.player;
+      const field = !!(this.cameraFeed && !this.cameraFeed.fixed && !this.player.rover);
+      const d = this.scout || ((field || this.player.rover) && this.cameraFeed) || this.player;
       return {
         round: this.series?.n || 1,
         next: this.nextPicks?.[this.identity],
@@ -13719,6 +14723,7 @@ globalThis.FL = globalThis.FL || {};
         sx: d.stickX,
         sz: d.stickZ,
         drone: !!this.scout,
+        field,
         drive: !!(this.cameraFeed && this.player.rover),
         actions: this.actions,
         ping: this.pendingPing,
@@ -13746,8 +14751,12 @@ globalThis.FL = globalThis.FL || {};
       if (this.guest || this.phase === 'end') return;
       for (const [slot, seq, age, data] of inputs) {
         const a = this.bySlot[slot],
-          scout = this.scouts[slot],
-          control = scout || (a?.rover && data?.drive ? a.rover : a);
+          scout = this.scouts[slot];
+        const field =
+          a && !a.side && !scout && !a.rover && data?.field && this.phase !== 'prep'
+            ? (this.fieldScouts[slot] ??= this.makeScout(a))
+            : null;
+        const control = scout || field || (a?.rover && data?.drive ? a.rover : a);
         if (!a || a.bot || a === this.player || !a.hp) continue;
         if (age > 12000) {
           this.disconnect(a);
@@ -13762,6 +14771,7 @@ globalThis.FL = globalThis.FL || {};
         if (data.ping) this.pingAt(a, data.ping);
         if (data.drone !== !!scout) continue;
         a.driving = !!data.drive;
+        a.inField = !!field;
         if (control !== a) a.release();
         else a.rover?.release?.();
         control.keys = new Set(data.keys);
@@ -13774,8 +14784,8 @@ globalThis.FL = globalThis.FL || {};
           if (id <= this.ack[slot] || !commands.has(code)) continue;
           this.ack[slot] = id;
           if (code === 'Fire') {
-            if (!scout && !data.drive) FL.shoot(this, a);
-          } else super.command(code, a, scout || null);
+            if (!scout && !data.drive && !field) FL.shoot(this, a);
+          } else super.command(code, a, scout || field || null);
         }
         this.recipient = null;
       }
@@ -13785,6 +14795,7 @@ globalThis.FL = globalThis.FL || {};
         if (a.bot || a === this.player || !a.hp) continue;
         this.recipient = a.id;
         if (this.scouts[a.id]) this.scouts[a.id].tick(dt, this);
+        else if (a.inField && this.fieldScouts[a.id]) this.fieldScouts[a.id].tick(dt, this);
         else if (a.driving && a.rover?.keys) {
           a.rover.tick(dt, this);
         } else this.moveHuman(a, dt, bob);
@@ -13817,7 +14828,9 @@ globalThis.FL = globalThis.FL || {};
         i.yaw,
         i.tilt,
       ]);
-      const drones = this.scouts.map((d) => d && [d.x, d.y, d.z, d.vx, d.vy, d.vz, d.jammed, d.grounded]);
+      const drones = this.rollers().map(
+        (d) => d && [d.x, d.y, d.z, d.vx, d.vy, d.vz, d.jammed, d.grounded, d.yaw, d.pitch, d.destroyed]
+      );
       const { phase, time, elapsed, planted, scanned, winner, reason, changes, history, ack } = this;
       return {
         series: this.series,
@@ -13998,18 +15011,32 @@ globalThis.FL = globalThis.FL || {};
           }
         }
       }
-      if (this.scout && !f.drones[this.local]) this.scout = null;
-      if (this.scout) {
-        const d = this.scout;
-        const [x, y, z, vx, vy, vz, jammed, grounded] = f.drones[this.local];
-        d.jammed = jammed;
-        if (Math.abs(y - d.y) > 0.65 || jammed) {
-          d.y = y;
-          d.vy = vy;
-          d.grounded = grounded;
+      for (const [slot, row] of f.drones.entries()) {
+        if (!row || !this.bySlot[slot]) continue;
+        const [x, y, z, vx, vy, vz, jammed, grounded, yaw, pitch, destroyed] = row;
+        const d = (this.rollers()[slot] ??= this.makeScout(this.bySlot[slot], this.phase === 'prep'));
+        Object.assign(d, { jammed, destroyed });
+        if (slot === this.local) {
+          if (Math.abs(y - d.y) > 0.65 || jammed) {
+            Object.assign(d, { y, vy, grounded });
+          }
+          this.reconcile(d, { x, z, vx, vz }, lag);
+        } else {
+          Object.assign(d, {
+            x,
+            y,
+            z,
+            vx,
+            vy,
+            vz,
+            yaw,
+            pitch,
+            grounded,
+            view: { x, y: y + 0.108, z, roll: 0 },
+          });
         }
-        this.reconcile(d, { x, z, vx, vz }, lag);
       }
+      this.changeFeed();
       if (!this.player.hp && !this.cameraFeed?.fixed) this.cameraFeed = null;
       if (!this.focus.hp) this.spectate();
       for (const event of f.history) this.replay(event);
@@ -14056,19 +15083,316 @@ globalThis.FL = globalThis.FL || {};
 <script>
 'use strict';
 (() => {
+  const tag = 'faultline-v3-',
+    alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const bad = (message, status = 409) => Object.assign(Error(message), { status });
+  const valid = (x, max) => Number.isInteger(x) && x >= 0 && x < max;
+  // The host owns the roster and simulation. A guest is bound to its DataConnection.
+  function directRoom(code, p) {
+    let stage = 'lobby',
+      frame = null,
+      tick = 0;
+    const members = new Map(),
+      arena = p.arena;
+    function drop(who) {
+      const row = members.get(who);
+      if (!row) return;
+      if (stage === 'lobby') members.delete(who);
+      else row.seen = 0;
+    }
+    function query(who, msg) {
+      const host = who === null,
+        { action, op, entry = 1, kit = 0, seq, data } = msg,
+        now = Date.now();
+      const rows = () => [...members.values()];
+      const sizes = () => [0, 1].map((side) => rows().filter((m) => Math.floor(m.slot / 5) === side).length);
+      if (action === 'peek') {
+        if (stage !== 'lobby') throw bad('The match has started.');
+        return { arena, sizes: sizes(), used: rows().map((m) => m.op) };
+      }
+      if (action === 'join' || action === 'create') {
+        if (
+          (action === 'create') !== host ||
+          stage !== 'lobby' ||
+          !valid(op, 84) ||
+          !valid(entry, 4) ||
+          !valid(kit, 360) ||
+          !valid(arena, 32)
+        )
+          throw bad('Invalid room or loadout.');
+        const prev = members.get(who);
+        if (prev) return { host, slot: prev.slot, code };
+        const start = op % 6 < 3 ? 0 : 5;
+        let slot = start;
+        while (rows().some((m) => m.slot === slot)) slot++;
+        if (slot >= start + 5 || rows().some((m) => m.op === op))
+          throw bad('Team full or operator taken. Select another.');
+        members.set(who, { slot, op, kit, entry, seq: 0, seen: now, packet: null });
+        return { host, slot, code };
+      }
+      const me = members.get(who);
+      if (!me) throw bad('Rejoin the direct room.', 403);
+      me.seen = now;
+      if (action === 'leave') {
+        drop(who);
+        return {};
+      }
+      if (action === 'start') {
+        if (!host || sizes().includes(0)) throw bad('Wait for an opponent.');
+        stage = 'live';
+      } else if (action === 'state') {
+        if (!host || !data || stage === 'lobby') throw bad('Host only.', 403);
+        frame = data;
+        tick = seq;
+        if (data.phase === 'end' && !data.series?.more) stage = 'done';
+      } else if (action === 'input') {
+        if (
+          host ||
+          !data ||
+          !Array.isArray(data.keys) ||
+          !Array.isArray(data.actions) ||
+          !Number.isSafeInteger(seq)
+        )
+          throw bad('Invalid input');
+        if (seq > me.seq) {
+          const num = (n, max) => (Number.isFinite(n) ? Math.max(-max, Math.min(max, n)) : 0);
+          me.packet = {
+            round: num(data.round, 9),
+            next: valid(data.next, 84) ? data.next : null,
+            keys: data.keys.filter((k) => typeof k === 'string').slice(0, 18),
+            actions: data.actions
+              .filter((e) => Array.isArray(e) && Number.isSafeInteger(e[0]) && typeof e[1] === 'string')
+              .slice(0, 16),
+            sx: num(data.sx, 1),
+            sz: num(data.sz, 1),
+            pitch: num(data.pitch, 1.49),
+            yaw: num(data.yaw, 1e6),
+            drive: !!data.drive,
+            field: !!data.field,
+            drone: !!data.drone,
+            ping: data.ping
+              ? { x: num(data.ping.x, 28), z: num(data.ping.z, 22), y: num(data.ping.y, 12) }
+              : null,
+          };
+          me.seq = seq;
+        }
+      } else if (action !== 'poll') throw bad('Unknown message');
+      const result = {
+        host: members.get(null).slot,
+        arena,
+        stage,
+        roster: Array(10).fill(null),
+        kits: Array(10).fill(0),
+        entries: Array(10).fill(0),
+        seq: tick,
+        state: host ? null : frame,
+        inputs: [],
+      };
+      for (const [id, m] of members) {
+        result.roster[m.slot] = m.op;
+        result.entries[m.slot] = m.entry;
+        result.kits[m.slot] = m.kit;
+        if (host && id !== null) result.inputs.push([m.slot, m.seq, now - m.seen, m.packet]);
+      }
+      return result;
+    }
+    return { query, drop };
+  }
+  function deadline(start, ms, message) {
+    return new Promise((ok, no) => {
+      const timer = setTimeout(() => no(bad(message, 504)), ms);
+      start(
+        (v) => {
+          clearTimeout(timer);
+          ok(v);
+        },
+        (e) => {
+          clearTimeout(timer);
+          no(e);
+        }
+      );
+    });
+  }
+  async function load() {
+    if (globalThis.Peer) return;
+    if (!globalThis.RTCPeerConnection) throw bad('This browser does not support direct play.', 503);
+    await deadline(
+      (ok, no) => {
+        const s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+        s.onload = ok;
+        s.onerror = () => no(bad('Direct play could not load PeerJS. Use a standard room.', 503));
+        document.head.append(s);
+      },
+      8000,
+      'Direct connection library timed out.'
+    );
+  }
+  function directTransport() {
+    let peer,
+      code,
+      link,
+      room,
+      serial = 0;
+    const waiting = new Map();
+    function stop() {
+      const old = peer;
+      peer = code = link = room = null;
+      for (const pending of waiting.values()) pending.no(bad('Direct connection closed.', 410));
+      waiting.clear();
+      old?.destroy();
+    }
+    function listen(c, owner) {
+      if (owner !== peer || !room || c.label !== 'faultline') {
+        c.close();
+        return;
+      }
+      c.on('close', () => {
+        if (peer === owner) room?.drop(c);
+      });
+      c.on('data', (msg) => {
+        if (peer !== owner || !room || !Number.isSafeInteger(msg?.id)) return;
+        try {
+          if (msg.p.code !== code || !['peek', 'join', 'poll', 'input', 'leave'].includes(msg.p.action))
+            throw bad('Invalid request', 403);
+          c.send({ id: msg.id, body: room.query(c, msg.p) });
+        } catch (e) {
+          c.send({ id: msg.id, error: e.message, status: e.status || 400 });
+        }
+      });
+    }
+    async function connect(p) {
+      stop();
+      await load();
+      const hosting = p.action === 'create';
+      code = hosting
+        ? 'D0' + Array.from(crypto.getRandomValues(new Uint8Array(6)), (n) => alphabet[n & 31]).join('')
+        : p.code;
+      if (hosting) room = directRoom(code, p);
+      const owner = (peer = new Peer(hosting ? tag + code : undefined, { debug: 0 }));
+      owner.on('connection', (c) => listen(c, owner));
+      await deadline(
+        (ok, no) => {
+          owner.on('error', (e) => {
+            if (owner === peer)
+              no(
+                bad(
+                  e.type === 'peer-unavailable'
+                    ? 'Direct room not found. Check the code and host tab.'
+                    : 'Could not establish direct play (' + e.type + ').',
+                  503
+                )
+              );
+          });
+          owner.on('open', () => {
+            if (owner !== peer) return;
+            if (hosting) return ok();
+            const c = (link = owner.connect(tag + code, {
+              label: 'faultline',
+              serialization: 'json',
+              reliable: true,
+            }));
+            c.on('open', () => ok());
+            c.on('close', () => {
+              if (owner === peer) stop();
+            });
+            c.on('data', (m) => {
+              const pending = waiting.get(m?.id);
+              if (!pending || owner !== peer) return;
+              waiting.delete(m.id);
+              if (m.error) pending.no(bad(m.error, m.status));
+              else pending.ok(m.body);
+            });
+          });
+        },
+        12000,
+        'Direct connection timed out. Try a standard room.'
+      );
+    }
+    return async (p) => {
+      if (p.action === 'create' || (p.action === 'peek' && (!link?.open || p.code !== code))) {
+        try {
+          await connect(p);
+        } catch (e) {
+          stop();
+          throw e;
+        }
+      }
+      if (!peer) throw bad('Direct room closed.', 410);
+      if (p.action === 'leave') {
+        if (link?.open) link.send({ id: ++serial, p });
+        stop();
+        return {};
+      }
+      if (room) return room.query(null, p);
+      if (!link?.open) throw bad('The host closed the room.', 410);
+      const id = ++serial;
+      try {
+        return await deadline(
+          (ok, no) => {
+            waiting.set(id, { ok, no });
+            link.send({ id, p });
+          },
+          4300,
+          'Host did not respond.'
+        );
+      } finally {
+        waiting.delete(id);
+      }
+    };
+  }
+  Object.assign(FL, { directRoom, directTransport });
+})();
+
+</script>
+<script>
+'use strict';
+(() => {
   const $ = (id) => document.getElementById(id);
   const liveURL = 'https://iceyballs34-jpg.github.io/faultline/';
   const pages = location.href.startsWith(liveURL);
   const hosted = pages || !!document.querySelector('meta[name="faultline-relay"]');
+  const direct = FL.directTransport();
+  const directCode = (c) => /^D0[A-Z2-9]{6}$/.test(c);
   const endpoint = pages ? 'https://faultline-killhouse.husheddock2.chatgpt.site/api/room' : '/api/room';
+  let preferAlternate = false;
   async function request(payload, keepalive = false) {
-    const abort = new AbortController();
-    const timer = setTimeout(() => abort.abort(), 6500);
+    if (
+      (payload.action === 'create' ? payload.direct : directCode(payload.code)) &&
+      ['create', 'poll', 'join', 'peek', 'input', 'state', 'start', 'leave'].includes(payload.action)
+    )
+      return direct(payload);
+    const alternate = preferAlternate;
     try {
-      const res = await fetch(endpoint, {
+      return await send(payload, keepalive, alternate);
+    } catch (e) {
+      if (e.status || !pages || keepalive) throw e;
+      try {
+        const response = await send(payload, keepalive, !alternate);
+        preferAlternate = !alternate;
+        return response;
+      } catch (retry) {
+        if (retry.status) throw retry;
+        throw Object.assign(
+          Error(
+            (retry.name === 'AbortError'
+              ? 'The room service timed out.'
+              : 'The room service did not return a response.') + ' Retry or choose Host direct room.'
+          ),
+          { connection: true }
+        );
+      }
+    }
+  }
+  async function send(payload, keepalive = false, alternate = false) {
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), ['input', 'state'].includes(payload.action) ? 2800 : 4800);
+    try {
+      const res = await fetch(alternate ? endpoint.replace('/api/room', '/rooms') : endpoint, {
         method: 'POST',
         credentials: 'omit',
-        referrerPolicy: 'no-referrer',
+        referrerPolicy: 'strict-origin-when-cross-origin',
+        mode: 'cors',
         headers: { 'Content-Type': pages ? 'text/plain;charset=UTF-8' : 'application/json' },
         body: JSON.stringify(payload, (_, v) =>
           typeof v === 'number' && Math.abs(v) < 1e5 ? Math.round(v * 10000) / 10000 : v
@@ -14077,6 +15401,8 @@ globalThis.FL = globalThis.FL || {};
         keepalive,
         signal: abort.signal,
       });
+      if (!res.headers.get('content-type')?.includes('application/json'))
+        throw Error('Unexpected room service response');
       const data = await res.json();
       if (!res.ok) throw Object.assign(Error(data.error || 'Connection lost'), { status: res.status });
       return data;
@@ -14092,7 +15418,9 @@ globalThis.FL = globalThis.FL || {};
   }
   function lobby({ choose, enter, quit, current, notice, enable, advanceHost }) {
     const panel = $('rooms');
-    let session = null,
+    let hostingDirect = false,
+      retryOp = null,
+      session = null,
       intent = null,
       page = 'roomHome',
       profile = null,
@@ -14148,11 +15476,12 @@ globalThis.FL = globalThis.FL || {};
           $('arena').value = info.arena;
           suggested = info.sizes[0] > info.sizes[1] ? 3 : 0;
         } catch (e) {
-          message(e.status ? e.message : 'Could not reach the lobby.');
+          message(e.message || 'Could not reach the lobby.');
           return;
         }
       }
       panel.close();
+      if (code) hostingDirect = false;
       intent = code ? 'join' : 'create';
       $('roomInput').value = code;
       document.querySelector('#ready span').textContent = code ? 'Join room' : 'Create room';
@@ -14162,10 +15491,35 @@ globalThis.FL = globalThis.FL || {};
     $('joinForm').onsubmit = (e) => {
       e.preventDefault();
       const code = $('roomInput').value.trim().toUpperCase();
-      if (!/^[A-Z2-9]{8}$/.test(code)) return message('Enter your eight-character room code.');
+      if (!directCode(code) && !/^[A-Z2-9]{8}$/.test(code))
+        return message('Enter your eight-character room code.');
       select(code);
     };
-    $('createRoom').onclick = () => select();
+    $('createRoom').onclick = () => {
+      hostingDirect = false;
+      select();
+    };
+    $('directCreate').onclick = () => {
+      hostingDirect = true;
+      if (retryOp !== null) {
+        intent = 'create';
+        join(retryOp);
+      } else select();
+    };
+    $('retryKit').onclick = () => {
+      if (retryOp !== null) {
+        intent = 'create';
+        join(retryOp);
+      }
+    };
+    function clearRetry() {
+      retryOp = null;
+      $('retryKit').hidden = true;
+      $('directCreate').textContent = 'Host direct room';
+    }
+    panel.addEventListener('close', () => {
+      if (!joining) clearRetry();
+    });
     async function copy(value) {
       try {
         await navigator.clipboard.writeText(value);
@@ -14282,7 +15636,8 @@ globalThis.FL = globalThis.FL || {};
     setInterval(pollFriends, 5500);
     function lineup(s, r) {
       $('roomCode').textContent = s.code;
-      $('startRoom').hidden = $('inviteFriends').hidden = !s.host;
+      $('startRoom').hidden = !s.host;
+      $('inviteFriends').hidden = !s.host || directCode(s.code);
       const a = r.roster.slice(0, 5).filter((v) => v !== null).length,
         d = r.roster.slice(5).filter((v) => v !== null).length;
       $('startRoom').disabled = s.start || !a || !d;
@@ -14290,7 +15645,8 @@ globalThis.FL = globalThis.FL || {};
       $('roomHint').textContent = s.host
         ? 'Keep this tab active while hosting. Starting locks the teams.'
         : 'Waiting for the host to start the round.';
-      $('occupancy').textContent = FL.maps[r.arena] + ' · ' + a + 'v' + d;
+      $('occupancy').textContent =
+        (directCode(s.code) ? 'Direct · ' : '') + FL.maps[r.arena] + ' · ' + a + 'v' + d;
       const teams = [$('redTeam'), $('blueTeam')];
       teams.forEach((t) => t.replaceChildren());
       r.roster.forEach((role, i) => {
@@ -14311,7 +15667,7 @@ globalThis.FL = globalThis.FL || {};
       $('startRoom').disabled = false;
       if (panel.open) panel.close();
       document.querySelector('#ready span').textContent = 'Deploy';
-      document.querySelector('.pickTitle span').textContent = 'Killhouse  /  5v5';
+      document.querySelector('.pickTitle span').textContent = 'Faultline  /  Bomb';
       if (s) {
         clearTimeout(s.timer);
         const final = current();
@@ -14344,6 +15700,7 @@ globalThis.FL = globalThis.FL || {};
       try {
         const data = await request({
           action: intent,
+          direct: hostingDirect && intent === 'create',
           code: $('roomInput').value,
           op,
           kit: FL.chosenKit(),
@@ -14354,6 +15711,7 @@ globalThis.FL = globalThis.FL || {};
           request({ ...data, action: 'leave' }).catch(() => {});
           return;
         }
+        clearRetry();
         session = {
           ...data,
           auth: { code: data.code, token: data.token },
@@ -14383,9 +15741,17 @@ globalThis.FL = globalThis.FL || {};
           message(e.message);
           return;
         }
+        const wasCreate = intent === 'create';
         quit();
         open();
-        message(e.status ? e.message : 'Could not reach the room service. Please try again.');
+        if (wasCreate) {
+          retryOp = op;
+          $('retryKit').hidden = false;
+          $('directCreate').textContent = 'Host direct with my loadout';
+          hostingDirect = false;
+        }
+        message(e.message || 'Room creation failed. Please retry.');
+        $('roomMessage').scrollIntoView?.({ block: 'nearest' });
       } finally {
         if (ticket === attempt) {
           joining = false;
@@ -14415,7 +15781,7 @@ globalThis.FL = globalThis.FL || {};
           lineup(s, r);
           if (s.start) delay = 0;
         } else {
-          delay = Math.max(0, 74 - ping);
+          delay = Math.max(0, (directCode(s.code) ? 42 : 74) - ping);
           const series = r.state?.series;
           if (!m || (!s.host && series && series.n > m.series.n)) {
             if (!s.host && !r.state) {
@@ -14472,7 +15838,7 @@ globalThis.FL = globalThis.FL || {};
     }
     function init() {
       pollFriends();
-      const code = /^#room=([A-Z2-9]{8})$/i.exec(location.hash)?.[1];
+      const code = /^#room=(D0[A-Z2-9]{6}|[A-Z2-9]{8})$/i.exec(location.hash)?.[1];
       if (hosted && code) {
         open();
         $('roomInput').value = code.toUpperCase();
@@ -14519,11 +15885,12 @@ globalThis.FL = globalThis.FL || {};
     ['KeyX', 'Room scan', 'KeyX'],
     ['Tab', 'Scoreboard', 'Tab'],
     ['KeyR', 'Reload', 'KeyR'],
-    ['KeyV', 'Break boards', 'KeyV'],
+    ['KeyV', 'Melee strike', 'KeyV'],
     ['KeyF', 'Use', 'KeyF'],
     ['KeyG', 'Gadget', 'KeyG'],
+    ['KeyU', 'Operator skill', 'KeyU'],
     ['Secondary', 'Utility', 'Mouse1'],
-    ['Digit5', 'Observation', 'Digit5'],
+    ['Digit7', 'Observation', 'Digit7'],
     ['Digit6', 'Next camera', 'Digit6'],
     ['KeyZ', 'Ping', 'KeyZ'],
     ['KeyM', 'Floor plan', 'KeyM'],
@@ -14635,7 +16002,7 @@ globalThis.FL = globalThis.FL || {};
       'KeyP',
       'ShiftLeft',
       'KeyV',
-      'Digit5',
+      'Digit7',
       'Secondary',
       'KeyZ',
       'ControlLeft',
@@ -14695,9 +16062,10 @@ globalThis.FL = globalThis.FL || {};
     ctx.fillStyle = '#24353d';
     for (let i = -xx; i <= xx; i++) ctx.fillRect(i, -zz, 0.024, zz * 2);
     for (let j = -zz; j <= zz; j++) ctx.fillRect(-xx, j, xx * 2, 0.024);
+    const upstairs = layout.estate && (player.lift ?? player.y ?? 0) >= 3.65;
     for (const b of layout.solids) {
       if (!b.active) continue;
-      if (b.y0 >= 1.83) continue;
+      if (upstairs ? b.y0 >= 6.03 || b.y1 <= 4.21 : b.y0 >= 1.83) continue;
       ctx.fillStyle = b.metal
         ? '#74c9eb'
         : { case: '#637380', drywall: '#fec95d', boards: '#fe6734', lintel: '#b394ee' }[b.kind] || '#b4bfc3';
@@ -14715,6 +16083,8 @@ globalThis.FL = globalThis.FL || {};
           [0, 21, 'SOUTH'],
           [layout.gx, layout.gz, 'GARAGE'],
           [layout.hx, layout.hz, 'SKYLIGHT'],
+          [-1.5, 0, 'STAIRS'],
+          [0, 14, upstairs ? '2F' : '1F'],
           [0, -20, 'NORTH'],
         ]
       : [
@@ -14727,7 +16097,7 @@ globalThis.FL = globalThis.FL || {};
       ctx.fillText(name, x * scale, z * scale);
     }
     ctx.restore();
-    if (match && !match.practice && match.found) {
+    if (!upstairs && match && !match.practice && match.found) {
       ctx.fillStyle = '#ffb635';
       for (const site of match.planted ? [match.site] : match.sites) {
         ctx.beginPath();
@@ -14856,7 +16226,7 @@ globalThis.FL = globalThis.FL || {};
             {
               title: layout.title + ' · Drive',
               x: -9.8,
-              y: 3.53,
+              y: 4.1,
               z: 20.6,
               yaw: -0.36,
               pitch: -0.09,
@@ -14865,7 +16235,7 @@ globalThis.FL = globalThis.FL || {};
             {
               title: 'Skylight',
               x: layout.hx - 3,
-              y: 9.5,
+              y: 13.2,
               z: layout.hz + 5,
               yaw: -0.56,
               pitch: -0.74,
