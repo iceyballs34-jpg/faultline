@@ -79,7 +79,7 @@
         break;
       }
       default:
-        make(m, a, 'sensor', { x: a.x, z: a.z, y: 0.095 }, 240, 3.2);
+        make(m, a, 'sensor', { x: a.x, z: a.z, y: a.lift + 0.095 }, 240, 3.2);
     }
     a.sensors--;
     a.gadgetTime = 0.7;
@@ -112,7 +112,7 @@
     };
     const place = (kind) => make(m, a, kind, ground);
     const behind = along(hit.point, d, 0.48);
-    behind.y = 0.37;
+    behind.y = a.lift + 0.37;
     if (
       known('bolt gas fire smoke fog impact swarm strobe spike pellet fold cluster sonic', skill) &&
       blocked(m, a, target)
@@ -255,7 +255,7 @@
         const dir = facing(a.yaw);
         a.vx = dir.x * 10;
         a.vz = dir.z * 10;
-        a.slide(skill === 'winch' ? 0.7 : 0.35, 1.83);
+        a.slide(skill === 'winch' ? 0.7 : 0.35, 1.83 + a.lift, a.lift + 0.001);
         a.vx = a.vz = 0;
         if (skill === 'dash') for (const b of enemies) if (distance(a, b) < 2.3) b.stun = 1.25;
         break;
@@ -371,7 +371,7 @@
       case 'panel':
       case 'patch': {
         const own = m.items.find((i) => i.active && i.owner === a && i.kind === 'shutter');
-        if (own && distance(own, a) < 3) {
+        if (own && Math.abs(a.lift - (own.door?.floor || 0)) < 0.5 && distance(own, a) < 3) {
           own.active = false;
           break;
         }
@@ -381,10 +381,10 @@
           if (known('beam trip', skill)) {
             const wire = m.setLaser(a, door);
             wire.effect = skill;
-          } else make(m, a, skill, { x: door.x, y: 1.12, z: door.z }, 240, 1, door);
+          } else make(m, a, skill, { x: door.x, y: (door.floor || 0) + 1.12, z: door.z }, 240, 1, door);
         } else {
           const pos = along(o, facing(a.yaw), skill === 'patch' ? Math.min(hit.t - 0.08, 6) : 1.02);
-          pos.y = skill === 'cover' ? 0.49 : 0.94;
+          pos.y = a.lift + (skill === 'cover' ? 0.49 : 0.94);
           const axis = Math.abs(d.x) > Math.abs(d.z) ? 'z' : 'x';
           make(m, a, skill, pos, skill === 'patch' ? 45 : 240, 1, { axis, width: 1.46 });
         }
@@ -401,11 +401,18 @@
     if (block) {
       const w = i.door.width,
         x = i.door.axis === 'x';
-      const b = FL.bounds(i.x, i.y, i.z, x ? w : 0.14, i.y * 2, x ? 0.14 : w);
+      const b = FL.bounds(
+        i.x,
+        i.y,
+        i.z,
+        x ? w : 0.14,
+        i.kind === 'cover' ? 0.98 : known('shutter gate', i.kind) ? 2.24 : 1.88,
+        x ? 0.14 : w
+      );
       i.health = 220;
       i.block = i.box = Object.assign(b, { active: true, id: m.layout.solids.length, kind: 'barrier' });
       m.layout.solids.push(i.block);
-    } else if (known('decoy shell', i.kind)) i.box = FL.bounds(i.x, 0.86, i.z, 0.52, 1.7, 0.42);
+    } else if (known('decoy shell', i.kind)) i.box = FL.bounds(i.x, i.y + 0.74, i.z, 0.52, 1.7, 0.42);
   }
   function destroy(m, i, a, damage) {
     if (i.block) {

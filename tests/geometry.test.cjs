@@ -25,6 +25,8 @@ for (const p of [
   'combat',
   'operators',
   'models',
+  'armory',
+  'emblems',
 ])
   require('../src/' + p + '.js');
 function check(model) {
@@ -47,7 +49,10 @@ test('3D operators and equipment have finite vertex data at both detail settings
     FL.fast = fast;
     const kit = FL.kit(T);
     const checked = new Set();
+    assert.equal(new Set(FL.roster.map((o) => o.icon)).size, 84);
     for (const o of FL.roster) {
+      assert(check(FL.signature(kit, o)) > 0);
+      assert.equal(o.iconSize, 512);
       for (let i = 0; i < 10; i++) {
         const gun = FL.equipped(o, FL.primaryCode(i));
         if (checked.has(gun.weapon)) continue;
@@ -62,6 +67,7 @@ test('3D operators and equipment have finite vertex data at both detail settings
     assert.equal(checked.size, 35);
     for (const item of ['camera', 'flashbang', 'probe']) assert(check(kit.device({ kind: item })) > 30);
     assert(check(kit.drone()) > 50);
+    assert(check(kit.roller()) > 50);
     assert(check(kit.objective()) > 30);
   }
 });

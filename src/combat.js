@@ -217,6 +217,8 @@
       match.units.some(
         (a) =>
           a.hp > 0 &&
+          a.lift < panel.y1 &&
+          a.lift + a.eye + 0.18 > panel.y0 &&
           a.x > panel.x0 - 0.31 &&
           a.x < panel.x1 + 0.31 &&
           a.z > panel.z0 - 0.31 &&
@@ -333,13 +335,30 @@
       ? 0.036 + Math.random() * 0.068
       : (0.0012 + 0.015 * (1 - a.ads) + a.wave * 0.009 + Math.min(a.burst, 10) * 0.0009) *
         (a.mode === 'stand' ? 1 : 0.75);
-    const sigma = pellets > 1 ? 0.054 + spreadBase : spreadBase * (a.slot ? 1 : op.precision || 1);
+    const tuning = a.slot && !op.signature ? 1 : op.precision || 1;
+    const sigma = pellets > 1 ? 0.054 * tuning + spreadBase : spreadBase * tuning;
     for (let i = 0; i < pellets; i++) {
       if (i && match.phase === 'end') break;
       firePellet(match, a, o, aim, op, sigma, bot, i);
     }
     if (a.ammo === 0 && a.reload()) match.emit('reload', { a });
     return true;
+  }
+  function ropeBody(o, d, a) {
+    const head = a.view;
+    const dx = head.x - a.x,
+      dy = head.y - (a.lift + 0.9),
+      dz = head.z - a.z;
+    let t = Infinity;
+    // Keep a gap between the head and vest. Follow the pivot even halfway through a flip.
+    for (const f of [0.54, 0.19, -0.18, -0.57, -0.92]) {
+      const span = f < -0.2 ? 0.34 : 0.44;
+      t = Math.min(
+        t,
+        rayBox(o, d, bounds(a.x + dx * f, a.lift + 0.9 + dy * f, a.z + dz * f, span, span, span))
+      );
+    }
+    return t;
   }
   function firePellet(match, a, o, aim, op, sigma, bot, pellet) {
     const angle = Math.random() * Math.PI * 2,
@@ -360,18 +379,20 @@
       if (other.hp <= 0 || other.side === a.side) continue;
       const e = other.origin(),
         top = e.y - 0.155;
-      const body = rayBox(
-        o,
-        d,
-        bounds(
-          (e.x + other.x) * 0.5,
-          (top + other.lift) * 0.5,
-          (e.z + other.z) * 0.5,
-          0.54,
-          top - other.lift,
-          0.43
-        )
-      );
+      const body = other.line
+        ? ropeBody(o, d, other)
+        : rayBox(
+            o,
+            d,
+            bounds(
+              (e.x + other.x) * 0.5,
+              (top + other.lift) * 0.5,
+              (e.z + other.z) * 0.5,
+              0.54,
+              top - other.lift,
+              0.43
+            )
+          );
       const skull = rayBox(o, d, bounds(e.x, e.y, e.z, 0.34, 0.335, 0.34));
       if (Math.min(body, skull) < hit.t) {
         head = skull <= body;
@@ -397,7 +418,11 @@
     if (a.side && match.rollers)
       for (const drone of match.rollers()) {
         if (!drone || drone.destroyed) continue;
-        const t = rayBox(o, d, bounds(drone.x, drone.y + 0.076, drone.z, 0.27, 0.152, 0.26));
+        const t = rayBox(
+          o,
+          d,
+          bounds(drone.x, drone.y + FL.scoutSize.height / 2, drone.z, 0.24, FL.scoutSize.height, 0.18)
+        );
         if (t < hit.t) {
           hit.t = t;
           roller = drone;
@@ -412,7 +437,8 @@
       a.burst++;
       if (!bot) {
         a.ky +=
-          (a.slot ? 1 : op.recoil || 1) *
+          Math.cos(Math.PI * a.flip) *
+          (a.slot && !op.signature ? 1 : op.recoil || 1) *
           (a.focusTime ? 0.28 : 1) *
           (0.009 + (a.ads < 0.5 ? 0.013 : 0.005) + Math.min(a.burst, 12) * 0.00075);
         a.kx += Math.sin(a.burst * 0.82 + op.id) * 0.007;

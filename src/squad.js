@@ -21,12 +21,13 @@
       this.version = this.m.revision;
       this.open.fill(1);
       for (const b of this.m.layout.solids) {
-        if (!b.active || b.y0 >= (this.drone ? 0.145 : 1.83)) continue;
-        const left = Math.max(0, Math.ceil((b.x0 + 28 - 0.34) * 2)),
-          right = Math.min(width - 1, Math.floor((b.x1 + 28 + 0.34) * 2));
+        if (!b.active || b.y0 >= (this.drone ? FL.scoutSize.height : 1.83)) continue;
+        const pad = this.drone ? 0.13 : 0.34;
+        const left = Math.max(0, Math.ceil((b.x0 + 28 - pad) * 2)),
+          right = Math.min(width - 1, Math.floor((b.x1 + 28 + pad) * 2));
         for (
-          let j = Math.max(0, Math.ceil((b.z0 + 22 - 0.34) * 2));
-          j <= Math.min(height - 1, Math.floor((b.z1 + 22 + 0.34) * 2));
+          let j = Math.max(0, Math.ceil((b.z0 + 22 - pad) * 2));
+          j <= Math.min(height - 1, Math.floor((b.z1 + 22 + pad) * 2));
           j++
         )
           for (let i = left; i <= right; i++) this.open[j * width + i] = 0;
@@ -372,7 +373,11 @@
         const eye = e.origin();
         if (
           clear(origin, eye, m.layout.solids) ||
-          clear(origin, { ...eye, y: e.lift + (eye.y - e.lift) * 0.73 }, m.layout.solids)
+          clear(
+            origin,
+            e.line ? { x: e.x, y: e.lift + 0.9, z: e.z } : { ...eye, y: e.lift + (eye.y - e.lift) * 0.73 },
+            m.layout.solids
+          )
         ) {
           best = e;
           score = range;
@@ -544,10 +549,15 @@
         if (e) {
           m.interact(a, null, dt);
           const target = e.origin();
-          target.y = e.lift + (target.y - e.lift) * (0.64 + Math.random() * 0.095);
+          if (e.line) {
+            target.x = e.x;
+            target.y = e.lift + 0.9;
+            target.z = e.z;
+          } else target.y = e.lift + (target.y - e.lift) * (0.64 + Math.random() * 0.095);
           // Move the aim point to the visible part of a partially obscured target.
           if (!clear(a.origin(), target, m.layout.solids)) {
-            target.y = e.lift + (e.origin().y - e.lift) * 0.73;
+            if (e.line) Object.assign(target, e.origin());
+            else target.y = e.lift + (e.origin().y - e.lift) * 0.73;
             if (!clear(a.origin(), target, m.layout.solids)) target.y = e.origin().y;
           }
           const dir = vec(a.origin(), target);

@@ -36,7 +36,7 @@
       xR = 7.15 + rand() * 2.8,
       zN = -4.2 - rand() * 2.25,
       zS = 4 + rand() * 1.45;
-    const xs = [-16, xL, xR, 16],
+    const xs = [-16, xL, Math.abs(xR - 8.5) < 0.86 ? (xR > 8.5 ? 9.36 : 7.64) : xR, 16],
       zs = [-13, zN, zS, 13];
     const siteA = { x: pick([-2.75, 1.45, 3.95]), z: pick([0.35, -0.48, 1.05]) };
     const siteB = pick([
@@ -100,21 +100,8 @@
       const kind = pick(['soft', 'soft', 'window', 'door', 'crawl', 'crouch']);
       divider(vert ? 'z' : 'x', vert ? xs[j] : zs[j], arr[i], arr[i + 1], kind);
     }
-    // Interior corners protect the site approaches while leaving clear staging areas.
-    if (pattern % 2 === 0) wall('z', -3.9, zN, 1.98, 'oxide', [[-1.55, 1.95, 'open']]);
-    else
-      wall('x', -0.14, -2.1, 5.66, 'oxide', [
-        [0.23, 1.9, 'open'],
-        [3.61, 2.1, 'soft'],
-      ]);
-    if (pattern === 1 || pattern === 4 || pattern === 6)
-      wall('z', -3.5, -13, zN, 'slate', [[(zN - 13) / 2, 2.23, 'open']]);
-    if (pattern === 0 || pattern === 3 || pattern === 5)
-      wall('x', 7.08, -5.5, 6.8, 'stone', [
-        [-3.4, 2.2, 'open'],
-        [0.5, 2.2, 'soft'],
-        [4.5, 1.9, 'door'],
-      ]);
+    // Keep the central chamber clear. Place cover only where the entry lanes stay open.
+    keep.push([0, 0], [-2.1, 0], [2.1, 0], [4.7, 0], [0, 7.08]);
     // Reserve space at all doors, spawns, sites and movement lanes.
     const cases = [];
     for (let n = 0; n < 300 && cases.length < 23; n++) {
@@ -141,12 +128,32 @@
     return { name, color, dark, style, cases, siteA, siteB };
   }
   function props(batch, b, v) {
-    const { box, cylinder } = batch,
+    const { box, cylinder, oval } = batch,
       { x, z, w, h, d } = b;
     const { color, dark, style } = v;
     const add = (paint, y, dx, dy, dz, offset = 0) => box('steel', paint, x, y, z + offset, dx, dy, dz);
     add(dark, h * 0.47, w * 0.96, h * 0.94, d * 0.96);
     add(color, h - 0.05, w, 0.1, d);
+    for (const s of [-1, 1]) {
+      for (const t of [-1, 1]) {
+        box(
+          'steel',
+          0x303f49,
+          x + s * (w * 0.5 - 0.061),
+          h * 0.49,
+          z + t * (d * 0.5 - 0.047),
+          0.125,
+          h * 0.93,
+          0.103
+        );
+        for (const y of [0.143, h - 0.136])
+          box('flat', 0xb4b2a2, x + s * (w * 0.5 - 0.061), y, z + t * (d * 0.5 - 0.032), 0.105, 0.032, 0.097);
+      }
+      if (style !== 'garden') {
+        box('steel', 0x202c35, x + s * w * 0.479, h * 0.59, z, 0.035, 0.19, d * 0.47);
+        box('steel', 0x7a878e, x + s * w * 0.493, h * 0.59, z, 0.028, 0.065, d * 0.43);
+      }
+    }
     if (style === 'timber' || style === 'freight') {
       for (let k = 0; k < 8; k++) {
         const f = (k - 3.5) * w * 0.117;
@@ -164,7 +171,7 @@
     } else if (style === 'garden') {
       add(0x978772, h * 0.79, w, 0.22, d);
       for (let k = 0; k < 9; k++)
-        cylinder(
+        oval(
           'flat',
           k % 2 ? 0x467256 : 0x74a754,
           x + Math.sin(k * 15) * w * 0.31,

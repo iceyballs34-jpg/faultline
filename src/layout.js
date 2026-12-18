@@ -51,10 +51,15 @@ globalThis.FL = globalThis.FL || {};
         const bottom = type === 'window' ? 0.87 : 0;
         const cap = type === 'soft' ? height : top;
         segment(a, b, cap, height, 'lintel');
-        if (bottom) segment(a, b, 0, bottom, 'sill');
+        if (bottom) {
+          // Split the plinth, leaving a real floor-level passage through the middle.
+          segment(a, b, FL.ventHeight, bottom, 'sill');
+          segment(a, center - FL.ventHalf, 0, FL.ventHeight, 'sillFoot');
+          segment(center + FL.ventHalf, b, 0, FL.ventHeight, 'sillFoot');
+        }
         if (type === 'soft') segment(a, b, 0, cap, 'drywall', 'drywall', 0.155);
         if (type === 'door' || type === 'window')
-          segment(a, b, type === 'door' ? 0.19 : bottom, cap, 'boards', 'oak', 0.095);
+          segment(a, b, type === 'door' ? FL.ventHeight : bottom, cap, 'boards', 'oak', 0.095);
         openings.push({ axis, line, center, width, top: cap, bottom, type });
         cursor = b;
       }
@@ -118,7 +123,6 @@ globalThis.FL = globalThis.FL || {};
         4.32
       );
       wall('z', 2.95, -3.48, 0.65, 'oxide', [[-1.8, 1.65, 'crouch', 1.38]]);
-      wall('x', 0.65, 2.95, 5.85, 'stone');
       if (arena === 1) {
         wall('x', -5.18, -15.98, -3.45, 'stone', [
           [-11.6, 2.3, 'open'],
@@ -231,10 +235,9 @@ globalThis.FL = globalThis.FL || {};
       [-12.1, -8.7, 1.7, 1.05, 2.12, 1],
       [-2.4, -9.25, 1.83, 0.87, 1.26, 1],
       [-14.6, -1.7, 1.54, 0.83, 1.74, 2],
-      [-12.9, 3.5, 1.7, 0.86, 1.05, 1],
+      [-13.1, 2.54, 1.7, 0.86, 1.05, 1],
       [-8.7, 0.8, 1.67, 0.82, 1.19, 1],
       [0.26, 1.33, 1.8, 0.8, 1.2, 1],
-      [6.41, -1.66, 1.5, 0.89, 1.34, 2],
       [4.6, 2.7, 1.2, 0.67, 1.08, 1],
     ];
     if (arena && !venue) {
@@ -251,7 +254,7 @@ globalThis.FL = globalThis.FL || {};
               [13, -1.24, 1.53, 0.88, 1.24, 2],
               [14, 8.49, 1.5, 0.98, 1.22, 2],
               [5.1, -10.3, 1.71, 1.1, 1.36, 1],
-              [5, -4.58, 1.6, 0.77, 1.05, 1],
+              [3.31, -5.1, 1.6, 0.77, 1.05, 1],
             ]
           : [
               [12.3, 2.73, 1.32, 0.94, 1.26, 2],
@@ -321,5 +324,11 @@ globalThis.FL = globalThis.FL || {};
     if (z < -3.5) return 'North passage';
     return 'Unit 01';
   }
-  Object.assign(FL, { createLayout, zone });
+  Object.assign(FL, {
+    createLayout,
+    zone,
+    ventHeight: 0.19,
+    ventHalf: 0.49,
+    scoutSize: Object.freeze({ scale: 0.8, radius: 0.09, eye: 0.087, height: 0.12 }),
+  });
 })();

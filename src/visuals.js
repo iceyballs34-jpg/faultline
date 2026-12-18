@@ -21,7 +21,7 @@
     const wheels = Array.from({ length: 5 }, () => kit.roller());
     const wheel = kit.drone(),
       site = kit.objective();
-    wheel.scale.setScalar(0.74);
+    wheel.scale.setScalar(0.74 * FL.scoutSize.scale);
     hands.add(wheel);
     const beacon = kit.build((b, c, e) => {
       b(0x182530, 0, 0.089, 0, 0.48, 0.18, 0.36);
@@ -64,14 +64,7 @@
       select = null,
       meleeTime = 0,
       hammerTime = 0;
-    const hammer = kit.build((b, c, e) => {
-      c(0x394555, 0, 0, 0, 0.051, 0.64, 0.051);
-      b(0x222d39, 0, 0.29, 0, 0.29, 0.148, 0.146);
-      for (const s of [-1, 1]) {
-        b(0x657a8e, 0.14 * s, 0.29, 0, 0.065, 0.18, 0.16);
-        e(0xff7621, 0.089 * s, 0.29, 0, 0.024, 0.155, 0.152);
-      }
-    });
+    const hammer = FL.signature(kit, FL.roster[0]);
     hands.add(hammer);
     const fist = kit.build((b, c) => {
       c(0x394147, 0.06, -0.12, 0.11, 0.144, 0.39, 0.152, 0.33, 0.82);
@@ -110,16 +103,28 @@
     }
     function outfit(op) {
       const key = [op.id, op.gun, op.scope].join('-');
-      if (!viewCache.has(key)) viewCache.set(key, kit.pulse(op, true));
+      if (!viewCache.has(key)) {
+        viewCache.set(key, kit.pulse(op, true));
+        cap(viewCache, 8);
+      }
       const next = viewCache.get(key);
       if (next === view) return;
       if (view) hands.remove(view);
       view = next;
       hands.add(view);
     }
+    function cap(cache, limit) {
+      if (cache.size <= limit) return;
+      const [key, mesh] = cache.entries().next().value;
+      mesh.traverse((n) => n.geometry?.dispose());
+      cache.delete(key);
+    }
     function actor(op) {
       const key = [op.id, op.gun, op.scope].join('-');
-      if (!opCache.has(key)) opCache.set(key, kit.unit(op));
+      if (!opCache.has(key)) {
+        opCache.set(key, kit.unit(op));
+        cap(opCache, 14);
+      }
       const source = opCache.get(key);
       // Clone meshes while keeping role-specific geometry shared.
       const g = new T.Group(),
@@ -271,20 +276,32 @@
     let display = null;
     function preview(op, t, gear = false) {
       if (gear) {
-        const idx = [op.id, op.gun, op.scope].join('/');
+        const idx = [op.id, op.gun, op.scope, op.weapon].join('/');
         if (display?.name !== idx) {
           if (display) display.traverse((n) => n.geometry?.dispose());
           studio.clear();
           select = null;
           display = kit.pulse(op, false);
+          const bounds = new T.Box3().setFromObject(display);
+          display.position.sub(bounds.getCenter(new T.Vector3()));
+          display.userData.size = bounds.getSize(new T.Vector3());
           display.name = idx;
           studio.add(display);
         }
         lens.aspect = camera.aspect;
         lens.updateProjectionMatrix();
-        lens.position.set(0, 0.1, op.gun >= 5 && op.gun < 9 ? 0.98 : 1.61);
-        studio.position.set(lens.aspect * lens.position.z * 0.19, 0.247, 0);
-        studio.rotation.set(0.26, -1.22 + Math.sin(t * 0.7) * 0.39, -0.18, 'YXZ');
+        const size = display.userData.size,
+          narrow = lens.aspect < 0.86;
+        const span = Math.max(size.z, size.x);
+        const zoom =
+          Math.max(
+            (size.y + 0.23 * span) / (narrow ? 0.18 : 0.302),
+            span / (narrow ? 0.57 : 0.254) / lens.aspect
+          ) +
+          span * 0.19;
+        lens.position.set(0, 0, zoom);
+        studio.position.set(narrow ? 0 : lens.aspect * zoom * 0.19, zoom * (narrow ? -0.044 : 0.062), 0);
+        studio.rotation.set(0.12, -1.36 + Math.sin(t * 0.69) * 0.31, -0.114, 'YXZ');
         renderer.clear();
         renderer.render(stage, lens);
         return;
@@ -295,18 +312,23 @@
         studio.rotation.set(0, 0, 0);
       }
 
-      if (select?.userData.id !== op.id || select?.userData.gun !== op.gun) {
+      if (
+        select?.userData.id !== op.id ||
+        select?.userData.gun !== op.gun ||
+        select?.userData.scope !== op.scope
+      ) {
         studio.clear();
         select = actor(op);
         select.userData.id = op.id;
         select.userData.gun = op.gun;
+        select.userData.scope = op.scope;
         studio.add(select);
       }
       lens.aspect = camera.aspect;
       lens.updateProjectionMatrix();
-      lens.position.set(0, 1.325, 1.91);
-      studio.position.x = lens.aspect * 0.35;
-      studio.rotation.y = 2.68 + 0.13 * Math.sin(t * 0.49);
+      lens.position.set(0, 1.47, 2.34);
+      studio.position.x = lens.aspect * 0.419;
+      studio.rotation.y = 2.49 + 0.18 * Math.sin(t * 0.49);
       studio.position.y = 0.007 * Math.sin(t * 2);
       select.userData.head.rotation.y = 0.08 * Math.sin(t * 0.73);
       if (camera.aspect < 0.86) {
@@ -333,7 +355,8 @@
         if (!mesh.visible) return;
         mesh.position.set(d.x, d.y, d.z);
         mesh.rotation.y = d.yaw;
-        for (const wheel of mesh.children.slice(1)) wheel.rotation.x -= Math.hypot(d.vx, d.vz) * dt * 14;
+        for (const wheel of mesh.children.slice(1))
+          wheel.rotation.x -= (Math.hypot(d.vx, d.vz) * dt) / (0.074 * FL.scoutSize.scale);
       });
       beacon.visible = m.planted;
       if (m.planted) beacon.position.set(m.site.x - 0.45, 0.018, m.site.z + 0.38);
@@ -347,14 +370,22 @@
         g.visible = focus !== a && (!(m.scout || m.cameraFeed) || (!a.cloak && FL.distance(focus, a) > 0.53));
         u.shield.visible = !!a.guard && a.hp > 0;
         u.heat.visible = !!focus.thermal && focus.ads > 0.35 && focus.side !== a.side && a.hp > 0;
+        g.rotation.order = 'YXZ';
         g.rotation.y = a.yaw;
         const hang = (u.hang = FL.damp(u.hang || 0, a.line && a.hp ? 1 : 0, 13, dt));
         const fallen = (u.fallen = FL.damp(u.fallen || 0, a.hp ? 0 : 1, 7, dt));
         g.position.set(a.x, a.lift + 0.24 * fallen, a.z);
-        g.rotation.x = fallen * 1.51 - hang * 0.13;
+        g.rotation.x = fallen * 1.51;
+        const attached = a.line && a.hp;
+        g.rotation.z = attached ? a.flip * Math.PI - 0.72 * a.lean : 0;
+        if (attached) {
+          // Pivot the complete rig about the hip. Pin the helmet to the actual eye location.
+          const headOffset = new T.Vector3(0, 1.66, 0).applyQuaternion(g.quaternion);
+          g.position.set(a.view.x, a.view.y, a.view.z).sub(headOffset);
+        }
         u.rope.visible = !!a.line && !!a.hp;
         if (u.rope.visible) {
-          const from = new T.Vector3(a.x, a.lift + 1, a.z),
+          const from = new T.Vector3(a.x, a.lift + 0.9, a.z),
             to = from.clone();
           to[a.line.axis] = a.line.edge + a.line.sign * 0.16;
           to.y = a.line.top + 0.025;
@@ -368,9 +399,9 @@
         const low = FL.clamp((1.1 - a.eye) / 0.7, 0, 1);
         g.scale.y = Math.max(0.56, a.eye / 1.66);
         g.scale.y *= 1 - 0.16 * fallen;
-        u.torso.rotation.x = -low * 1.29 + hang * 0.25 + Math.sin(t * 2.7 + a.id) * 0.008;
-        u.torso.rotation.z = a.view.roll;
-        u.head.rotation.x = a.pitch + low * 1.12;
+        u.torso.rotation.x = attached ? 0 : -low * 1.29 + Math.sin(t * 2.7 + a.id) * 0.008;
+        u.torso.rotation.z = attached ? 0 : a.view.roll;
+        u.head.rotation.x = a.pitch * (attached ? Math.cos(a.flip * Math.PI) : 1) + low * 1.12;
         u.legs[0].rotation.x = walk * 0.53 - low * 1.37 + hang * (0.71 + Math.sin(a.lift * 3) * 0.19);
         u.legs[1].rotation.x = -walk * 0.53 - low * 1.37 + hang * (0.71 - Math.sin(a.lift * 3) * 0.19);
         u.torso.position.y = 0.88 + Math.abs(walk) * 0.045 - low * 0.445;
@@ -485,6 +516,7 @@
       clear,
       event,
       preview,
+      tray: FL.tray(T, renderer, kit),
       render,
       setWorld(scene) {
         world = scene;

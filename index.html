@@ -43,6 +43,7 @@
         <div id="opSelection" hidden>
           <div class="pickTools"><label id="opCount" for="findOp">42 operators</label><input id="findOp" placeholder="Find operator or gadget" type="search" autocomplete="off"></div>
           <div id="cards"></div>
+          <div class="artCredits"><a href="https://github.com/iceyballs34-jpg/faultline/blob/main/CREDITS.md" target="_blank" rel="noopener noreferrer">Icon credits</a> · Game-icons.net</div>
         </div>
         <div id="kitGrid" hidden>
           <h3>Primary weapon</h3><div id="gunChoices"></div>
@@ -55,10 +56,22 @@
         <div id="brief" hidden><h2>Deployment</h2><div id="briefRows"></div></div>
       </div>
       <div class="setupRight">
-        <div id="planPreview"><canvas id="mapPreview" width="960" height="780"></canvas><div class="legend"><span>Start</span><span>Objective</span><span>Drywall</span></div></div>
+        <div id="planPreview"><div id="floorTabs" role="group" aria-label="View floor"></div><canvas id="mapPreview" width="960" height="780"></canvas><div class="legend" id="keyLower"><span>Start</span><span>Objective</span><span>Drywall</span></div><div class="legend" hidden id="keyUpper"><span>Windows</span><span>Skylight</span><span>Stairs</span></div></div>
         <div id="profile" hidden>
-          <div id="teamName"></div><strong id="callSign"></strong>
+          <section id="inspectPanel" hidden>
+            <div id="inspectToggle" role="group" aria-label="Inspect equipped weapon"></div>
+            <small id="inspectType"></small>
+            <h2 id="inspectName"></h2>
+            <div id="inspectStats"></div>
+          </section>
+          <div class="operatorTitle"><div id="teamName"></div><strong id="callSign"></strong></div>
           <div id="role"></div><h3 id="gadgetName"></h3><p id="description"></p>
+          <div id="talent"><kbd>U</kbd><strong id="abilityName"></strong> <span id="abilityNote"></span></div>
+          <div id="kitTray" hidden>
+            <div><small>Primary</small><canvas width="288" height="112" id="thumbGun"></canvas><b id="trayPrimary"></b></div>
+            <div><small>Secondary</small><canvas width="288" height="112" id="thumbSide"></canvas><b id="trayBackup"></b></div>
+            <div><small>Gadget</small><canvas width="288" height="112" id="thumbTool"></canvas><b id="trayGadget"></b></div>
+          </div>
           <div class="loadout"><span id="weapon"></span><span id="capacity"></span></div>
         </div>
       </div>
@@ -104,7 +117,7 @@
     <button aria-label="Pause" id="pauseBtn"><svg><use href="#pause"/></svg></button>
     <div id="stick"><div></div></div>
     <div id="actions"><button data-hold="KeyQ">Lean L</button><button data-hold="KeyE">Lean R</button>
-      <button data-tap="KeyC">Crouch</button><button data-tap="ControlLeft">Prone</button>
+      <button id="crouchTouch" data-tap="KeyC">Crouch</button><button id="proneTouch" data-tap="ControlLeft">Prone</button>
       <button data-hold="ShiftLeft">Sprint</button><button id="breakBtn" data-tap="KeyV">Melee</button><button data-tap="KeyR">Reload</button><button data-hold="KeyF">Use</button><button data-tap="KeyG">Gadget</button><button data-tap="KeyU">Skill</button><button data-tap="Secondary">Utility</button><button data-tap="Digit7">Intel</button><button data-tap="KeyZ">Ping</button><button data-hold="Space">Vault / Rope</button><button data-tap="Switch">Switch</button><button data-tap="KeyB">Flash</button><button data-tap="KeyT">Camera</button></div>
   </div>
 </div>
@@ -190,9 +203,9 @@
       <p>Observation / cycle camera <span><kbd>7</kbd><kbd>6</kbd></span></p>
       <p>Secondary gadget <kbd>MMB</kbd></p>
       <p>Sprint <small>hold while moving forward</small> <kbd>Shift</kbd></p>
-      <p>Lean <small>hold left or right</small> <span><kbd>Q</kbd><kbd>E</kbd></span></p>
+      <p>Lean / rope peek <small>hold left or right</small> <span><kbd>Q</kbd><kbd>E</kbd></span></p>
       <p>Crouch <small>toggle</small><kbd>C</kbd></p>
-      <p>Prone <small>tap to toggle</small><kbd>Ctrl</kbd></p>
+      <p>Prone / flip on rope <small>tap to toggle</small><kbd>Ctrl</kbd></p>
       <p>Melee strike <kbd>V</kbd></p>
       <p>Floor plan <kbd>M</kbd></p>
       <p>Pause <span><kbd>Esc</kbd><kbd>P</kbd></span></p>
@@ -225,11 +238,13 @@
 <script src="src/killhouse.js"></script>
 <script src="src/combat.js"></script>
 <script src="src/operators.js"></script>
+<script src="src/emblems.js"></script>
 <script src="src/abilities.js"></script>
 <script src="src/intel.js"></script>
 <script src="src/squad.js"></script>
 <script src="src/match.js"></script>
 <script src="src/models.js"></script>
+<script src="src/armory.js"></script>
 <script src="src/visuals.js"></script>
 <script src="src/audio.js"></script>
 <script src="src/picker.js"></script>

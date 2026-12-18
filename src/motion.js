@@ -65,6 +65,7 @@
       this.lift = this.fall = this.hold = 0;
       this.latched = false;
       this.line = null;
+      this.flip = 0;
       this.mode = 'stand';
       this.eye = profiles.stand.eye;
       this.lean = this.wave = this.stride = this.fovLift = 0;
@@ -89,8 +90,12 @@
     }
     look(dx, dy, sensitivity) {
       const k = 0.000021 * sensitivity;
-      this.yaw -= dx * k;
-      this.pitch = clamp(this.pitch - dy * k, -1.49, 1.49);
+      // Transform input in camera space as the harness rolls through 180 degrees.
+      const angle = this.flip * Math.PI,
+        c = Math.cos(angle),
+        s = Math.sin(angle);
+      this.yaw -= (dx * c + dy * s) * k;
+      this.pitch = clamp(this.pitch + (dx * s - dy * c) * k, -1.49, 1.49);
     }
     slide(dt, bodyHeight, bottom = 0) {
       // Small fixed travel increments prevent skipping a thin board at low FPS.
@@ -144,7 +149,12 @@
           z = start.z + d.z * t;
         if (
           this.solids.some(
-            (b) => b.active && b !== obstacle && b.y0 < obstacle.y1 + 1.22 && overlap(b, x, z, this.r)
+            (b) =>
+              b.active &&
+              b !== obstacle &&
+              b.kind !== 'sillFoot' &&
+              b.y0 < obstacle.y1 + 1.22 &&
+              overlap(b, x, z, this.r)
           )
         )
           return false;

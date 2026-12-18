@@ -94,6 +94,15 @@
     }
     mats.light = new T.MeshBasicMaterial({ vertexColors: true });
     mats.flat = FL.fast ? mats.light : new T.MeshLambertMaterial({ vertexColors: true });
+    mats.upholstery = FL.fast
+      ? mats.light
+      : new T.MeshStandardMaterial({
+          vertexColors: true,
+          roughness: 0.95,
+          metalness: 0,
+          bumpMap: mats.slab.map,
+          bumpScale: 0.0015,
+        });
     function art(name, w, h, paint, blend = 'cut', unlit = false) {
       const map = texture(sheet(w, h, paint));
       const soft = blend === 'blend';
@@ -281,17 +290,22 @@
     const buckets = new Map(),
       cube = new T.BoxGeometry(),
       quad = new T.PlaneGeometry(),
-      tube = new T.CylinderGeometry(0.5, 0.5, 1, FL.fast ? 10 : 18);
+      tube = new T.CylinderGeometry(0.5, 0.5, 1, FL.fast ? 12 : 24);
+    let orb, coneGeo;
     let rounded;
     // Duplicate face vertices meet at the same rounded edge with matching normals.
     function bevel() {
       if (rounded) return rounded;
-      rounded = new T.BoxGeometry(1, 1, 1, 3, 3, 3);
+      const segments = FL.fast ? 3 : 5;
+      rounded = new T.BoxGeometry(1, 1, 1, segments, segments, segments);
       const { position: p, normal: n } = rounded.attributes;
       for (let i = 0; i < p.count; i++) {
         const v = new T.Vector3().fromBufferAttribute(p, i);
         const out = v.clone();
-        for (const a of ['x', 'y', 'z']) out[a] = Math.abs(v[a]) > 0.45 ? Math.sign(v[a]) : 0;
+        for (const a of ['x', 'y', 'z']) {
+          const t = Math.abs(v[a]);
+          out[a] = Math.sign(v[a]) * (t > 0.45 ? 1 : t > 0.26 ? Math.SQRT2 - 1 : 0);
+        }
         out.normalize();
         n.setXYZ(i, out.x, out.y, out.z);
         p.setXYZ(i, Math.sign(v.x), Math.sign(v.y), Math.sign(v.z));
@@ -308,16 +322,17 @@
     function append(source, name, color, x, y, z, w, h, d, ry = 0, rx = 0, rz = 0) {
       if (FL.fast && source !== quad) {
         if (name === 'steel' && Math.max(w, h, d) < 0.36) return;
-        if (name === 'shell' && Math.max(w, h, d) < 0.055) return;
+        if (name === 'shell' && Math.max(w, h, d) < 0.026) return;
       }
       if (!buckets.has(name)) buckets.set(name, { p: [], n: [], u: [], c: [], i: [] });
       const data = buckets.get(name),
         offset = data.p.length / 3;
       const radius =
         source === cube &&
-        (name === 'shell' || (name === 'steel' && Math.max(w, h, d) < 2.6 && Math.min(w, h, d) > 0.17)) &&
-        Math.min(w, h, d) > (FL.fast ? 0.078 : 0.023)
-          ? Math.min(0.036, Math.min(w, h, d) * 0.24)
+        (['shell', 'alloy', 'fabric', 'upholstery'].includes(name) ||
+          (name === 'steel' && Math.max(w, h, d) < 3 && Math.min(w, h, d) > 0.115)) &&
+        Math.min(w, h, d) > (FL.fast ? 0.061 : 0.021)
+          ? Math.min(0.13, Math.min(w, h, d) * (['fabric', 'upholstery'].includes(name) ? 0.43 : 0.26))
           : 0;
       if (radius) source = bevel();
       const A = source.attributes;
@@ -337,13 +352,16 @@
         } else v.applyMatrix4(mat);
         data.p.push(v.x, v.y, v.z);
         v.fromBufferAttribute(A.normal, i);
+        // Elliptical sections need the inverse transpose to keep the highlights continuous.
+        if (source === orb || source === tube || source === coneGeo)
+          v.set(v.x / w, v.y / h, v.z / d).normalize();
         const edgeX = Math.abs(v.x) > 0.5,
           edgeY = Math.abs(v.y) > 0.5;
         v.applyQuaternion(q);
         data.n.push(v.x, v.y, v.z);
         let u = A.uv.getX(i),
           t = A.uv.getY(i);
-        if (source === cube) {
+        if (source === cube || source === rounded) {
           const unit = name === 'slab' ? 2.35 : 1.75;
           u = (u * (edgeX ? d : w)) / unit + x * 0.371 + z * 0.21;
           t = (t * (edgeY ? d : h)) / unit + y * 0.54;
@@ -354,7 +372,7 @@
         const light =
           FL.fast && source !== quad && name !== 'glow' && name !== 'light'
             ? (0.67 + Math.max(0, v.x * 0.37 + v.y * 0.82 + v.z * 0.42) * 0.82) *
-              (name === 'shell' ? 1.48 : 1)
+              (name === 'shell' || name === 'fabric' || name === 'alloy' ? 1.65 : 1)
             : 1;
         data.c.push(tint.r * shade * light, tint.g * shade * light, tint.b * shade * light);
       }
@@ -362,6 +380,10 @@
     }
     const box = (...a) => append(cube, ...a);
     const cylinder = (...a) => append(tube, ...a);
+    const oval = (...args) =>
+      append((orb ??= new T.SphereGeometry(0.5, FL.fast ? 10 : 20, FL.fast ? 7 : 14)), ...args);
+    const cone = (...args) =>
+      append((coneGeo ??= new T.CylinderGeometry(0.065, 0.5, 1, FL.fast ? 9 : 15)), ...args);
     const face = (m, c, x, y, z, w, h, ry = 0, rx = 0, rz = 0) =>
       append(quad, m, c, x, y, z, w, h, 1, ry, rx, rz);
     function finish() {
@@ -378,7 +400,7 @@
         geo.setIndex(b.i);
         const material = materials.mats[key];
         const mesh = new T.Mesh(geo, material);
-        mesh.castShadow = ['wood', 'slab', 'steel', 'flat'].includes(key);
+        mesh.castShadow = ['wood', 'slab', 'steel', 'flat', 'upholstery'].includes(key);
         mesh.receiveShadow = !material.isMeshBasicMaterial;
         mesh.name = key;
         group.add(mesh);
@@ -388,9 +410,11 @@
       quad.dispose();
       tube.dispose();
       rounded?.dispose();
+      orb?.dispose();
+      coneGeo?.dispose();
       return group;
     }
-    return { box, face, cylinder, finish };
+    return { box, face, cylinder, oval, cone, finish };
   }
   Object.assign(FL, { createMaterials, geometryBatch, randomSequence, wear });
 })();

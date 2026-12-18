@@ -96,7 +96,11 @@ test('all secondary loadouts have separate reloadable magazines and a shotgun ch
       assert.equal(a.ammo, 3);
     });
   }
-  assert.equal(seen.size, 6);
+  assert.equal(seen.size, 90);
+  const personal = FL.roster.map((op) => FL.sidearms(op.id)[0]);
+  assert.equal(new Set(personal.map((o) => o.weapon)).size, 84);
+  assert(personal.every((g) => g.signature));
+  assert.equal(new Set(personal.map((g) => g.model)).size, 14);
 });
 test('camera reaches a roof, can be scanned after death and shuts down if destroyed', () => {
   const m = new FL.Match(FL.createLayout(), 3);

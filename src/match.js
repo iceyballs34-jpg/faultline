@@ -21,9 +21,9 @@
   class Scout extends FL.Motion {
     constructor(layout) {
       super(layout);
-      this.r = 0.109;
+      this.r = FL.scoutSize.radius;
       this.destroyed = false;
-      this.view.y = 0.108;
+      this.view.y = FL.scoutSize.eye;
       this.vy = 0;
       this.y = 0;
       this.z -= 0.93;
@@ -65,8 +65,8 @@
           next = b.y1;
           this.vy = 0;
           this.grounded = true;
-        } else if (this.y + 0.145 <= b.y0 && next + 0.145 > b.y0) {
-          next = b.y0 - 0.145;
+        } else if (this.y + FL.scoutSize.height <= b.y0 && next + FL.scoutSize.height > b.y0) {
+          next = b.y0 - FL.scoutSize.height;
           this.vy = 0;
         }
       }
@@ -75,9 +75,19 @@
         this.vy = 0;
         next = 0;
       }
+      // Bridge a single riser with the leading wheel, keeping the roof and furniture solid.
+      if (this.roofs && this.vy <= 0 && Math.abs(this.x + 1.5) < 0.91 && this.z < 3.7 && this.z > -4.4) {
+        const front = this.z + this.vz * dt - this.r;
+        const tread = FL.clamp(Math.ceil((3.38 - front) / 0.3), 0, 24) * 0.175;
+        if (Math.abs(next - tread) < 0.19 && Math.abs(this.y - tread) < 0.19) {
+          next = tread;
+          this.vy = 0;
+          this.grounded = true;
+        }
+      }
       this.y = next;
-      this.slide(dt, this.y + 0.145, this.y);
-      this.view = { x: this.x, y: this.y + 0.108, z: this.z, roll: -r * 0.032 };
+      this.slide(dt, this.y + FL.scoutSize.height, this.y + 0.0001);
+      this.view = { x: this.x, y: this.y + FL.scoutSize.eye, z: this.z, roll: -r * 0.032 };
       this.stride += Math.hypot(this.vx, this.vz) * dt * 7;
       for (const site of match.sites) {
         const dir = FL.vec(this.view, site);
@@ -124,7 +134,7 @@
       this.found = !!this.side || practice;
       this.player = null;
       this.focus = null;
-      this.doors = layout.openings
+      this.doors = [...layout.openings, ...(layout.upperDoors || [])]
         .filter((o) => ['door', 'open'].includes(o.type))
         .map((o) => ({ ...o, ...gate(o) }));
       this.panels = layout.solids.filter((b) => b.breakable && !b.parent);
@@ -174,7 +184,7 @@
       d.z = a.z - (prep ? 0.93 : 0);
       d.y = prep ? 0 : a.lift;
       d.yaw = a.yaw;
-      d.view = { x: d.x, y: d.y + 0.108, z: d.z, roll: 0 };
+      d.view = { x: d.x, y: d.y + FL.scoutSize.eye, z: d.z, roll: 0 };
       return d;
     }
     rollers() {
@@ -237,7 +247,7 @@
             z: a.z,
             yaw: a.yaw,
             pitch: 0,
-            view: { x: a.x, y: a.lift + 0.108, z: a.z, roll: 0 },
+            view: { x: a.x, y: a.lift + FL.scoutSize.eye, z: a.z, roll: 0 },
           });
         }
         if (!a.rover) this.fieldScouts[a.id] = this.fieldDrone;
@@ -299,6 +309,7 @@
       return trace(this.layout.solids, f.view, FL.facing(f.yaw, f.pitch), 28).point;
     }
     siteFor(a) {
+      if (a.line || a.lift > 0.05) return;
       return this.sites.find(
         (s) =>
           distance(a, s) < 1.6 &&
@@ -315,7 +326,11 @@
     }
     jammed(p) {
       return this.items.some(
-        (i) => i.active && i.paused <= this.elapsed && i.kind === 'jammer' && distance(i, p) < 3.6
+        (i) =>
+          i.active &&
+          i.paused <= this.elapsed &&
+          i.kind === 'jammer' &&
+          Math.hypot(i.x - p.x, i.z - p.z, i.y - (p.y ?? p.lift ?? 0)) < 3.6
       );
     }
     place(a, kind, p, door = null, panel = null) {
@@ -350,6 +365,7 @@
       return this.doors
         .filter(
           (o) =>
+            Math.abs(a.lift - (o.floor || 0)) < 0.22 &&
             distance(o, a) < 2.24 &&
             (distance(o, a) < 0.85 || (o.x - a.x) * d.x + (o.z - a.z) * d.z > 0.15) &&
             !this.items.some((i) => i.active && i.door === o)
@@ -361,7 +377,11 @@
       return this.place(
         a,
         'laser',
-        { x: door.x - (door.axis === 'x' ? off : 0), z: door.z - (door.axis === 'z' ? off : 0), y: 0.44 },
+        {
+          x: door.x - (door.axis === 'x' ? off : 0),
+          z: door.z - (door.axis === 'z' ? off : 0),
+          y: (door.floor || 0) + 0.44,
+        },
         door
       );
     }
@@ -445,7 +465,7 @@
       return true;
     }
     interaction(a = this.player) {
-      if (a.line || a.lift > 0) return null;
+      if (a.line) return null;
       if (a.hp <= 0 || (this.phase === 'prep' && !a.side) || this.phase === 'end') return null;
       if (a.side === 1) {
         if (this.planted && this.siteFor(a) === this.site)
@@ -454,6 +474,7 @@
           (i) =>
             i.active &&
             i.kind === 'armor' &&
+            Math.abs(i.y - a.lift) < 1.4 &&
             distance(a, i) <= 1.75 &&
             !a.armored &&
             !FL.pick(
@@ -622,6 +643,10 @@
         if (a === this.player && code === 'Space') this.spectate();
         return;
       }
+      if (a.line && code.startsWith('Control')) {
+        a.line.inverted = !a.line.inverted;
+        return;
+      }
       if (code === 'KeyC' && a.line) {
         if (!FL.enterWindow(a) && !a.bot) this.notify('Line up with a second-floor window');
         return;
@@ -654,7 +679,14 @@
         let target = null;
         for (const other of this.units) {
           if (other.side === a.side || !other.hp) continue;
-          const box = bounds(other.x, (other.view.y + other.lift) / 2, other.z, 0.72, other.eye + 0.46, 0.72);
+          const box = bounds(
+            other.x,
+            other.line ? other.lift + 0.9 : (other.view.y + other.lift) / 2,
+            other.z,
+            0.72,
+            other.eye + 0.46,
+            0.72
+          );
           const hit = FL.rayBox(o, d, box);
           if (hit < h.t) {
             target = other;
@@ -693,7 +725,7 @@
                 this.layout.solids,
                 item,
                 FL.vec(item, a.origin()),
-                Math.hypot(a.x - item.x, a.eye - item.y, a.z - item.z)
+                Math.hypot(a.x - item.x, a.view.y - item.y, a.z - item.z)
               )
           );
           if (enemy) {
@@ -718,7 +750,7 @@
         if (item.kind === 'laser' && this.phase !== 'prep') {
           const o = item.door;
           for (const a of this.units) {
-            if (a.side || !a.hp || a.lift > 0.6) continue;
+            if (a.side || !a.hp || Math.abs(a.lift - (o.floor || 0)) > 0.6) continue;
             const x = Math.abs(a.x - o.x),
               z = Math.abs(a.z - o.z);
             if ((o.axis === 'x' ? x : z) < o.width / 2 && (o.axis === 'x' ? z : x) < 0.24) {

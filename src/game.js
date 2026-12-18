@@ -75,9 +75,13 @@
   }
   function launch(T, C) {
     const canvas = $('world');
+    let quality = 'auto';
+    try {
+      quality = localStorage.getItem('faultline.quality') || 'auto';
+    } catch {}
     const renderer = new T.WebGLRenderer({
       canvas,
-      antialias: false,
+      antialias: quality === 'full',
       powerPreference: 'high-performance',
       alpha: false,
     });
@@ -88,10 +92,6 @@
     const software =
       /swiftshader|llvmpipe|lavapipe|softpipe|software|basic render|virtual|virgl|svga3d/i.test(adapter);
     const accelerated = !software && /nvidia|geforce|radeon|apple m[1-9]|intel.*arc/i.test(adapter);
-    let quality = 'auto';
-    try {
-      quality = localStorage.getItem('faultline.quality') || 'auto';
-    } catch {}
     $('quality').value = quality;
     $('quality').onchange = () => {
       try {
@@ -215,20 +215,24 @@
     function resize() {
       const w = innerWidth,
         h = innerHeight;
+      const studio = selecting() && $('selection').dataset.step !== '0';
       renderer.setPixelRatio(
-        (Math.min(
-          devicePixelRatio,
-          1.5,
-          Math.sqrt((software || lowThroughput ? 290000 : FL.fast ? 960000 : 2600000) / (w * h))
-        ) *
-          config.scale *
-          dynamicScale) /
-          100
+        studio
+          ? Math.min(1.4, devicePixelRatio, Math.sqrt(2300000 / (w * h)))
+          : (Math.min(
+              devicePixelRatio,
+              1.5,
+              Math.sqrt((software || lowThroughput ? 290000 : FL.fast ? 960000 : 2600000) / (w * h))
+            ) *
+              config.scale *
+              dynamicScale) /
+              100
       );
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
     }
+    let inStudio = false;
     function renderSettings() {
       audio.set(config.volume);
       for (const k in config) {
@@ -890,13 +894,21 @@
       const dt = FL.clamp((now - clock) / 1000, 0, 1.5);
       clock = now;
       elapsed += dt;
+      const studioVisible = selecting() && $('selection').dataset.step !== '0';
+      if (studioVisible !== inStudio) {
+        inStudio = studioVisible;
+        resize();
+      }
       if (selecting()) {
         if ($('selection').dataset.step !== '0') {
           const gear = $('selection').dataset.step === '2';
-          let previewOp = FL.equipped(FL.roster[op], FL.chosenKit());
+          const hover = $('selection').dataset.step === '1';
+          const shown = hover ? Number($('selection').dataset.preview) : op;
+          let previewOp = FL.equipped(FL.roster[shown], FL.chosenKit());
+          if (hover) visual.tray(previewOp, FL.sidearms(shown)[+$('backupKit').value]);
           if (gear && $('selection').dataset.backup)
             previewOp = { ...previewOp, ...FL.sidearms(op)[+$('backupKit').value] };
-          visual.preview(previewOp, elapsed, gear);
+          visual.preview(previewOp, reducedMotion.matches ? 0 : elapsed, gear);
         }
         requestAnimationFrame(render);
         return;

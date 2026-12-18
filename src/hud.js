@@ -2,7 +2,11 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const icon = (op) =>
-    '<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none" aria-hidden="true"><path fill-rule="evenodd" d="' +
+    '<svg viewBox="0 0 ' +
+    (op.iconSize || 24) +
+    ' ' +
+    (op.iconSize || 24) +
+    '" style="fill:currentColor;stroke:none" aria-hidden="true"><path d="' +
     op.icon +
     '"/></svg>';
   const write = (el, t) => {
@@ -280,10 +284,9 @@
         key = 'F';
       if (live && a.line) {
         key = 'Space';
-        label =
-          a.lift > 3.42 && a.lift < 5.6
-            ? 'Detach · C enter window · A/D slide'
-            : 'Detach · W/S climb · A/D slide · Shift fast';
+        label = FL.aligned(a)
+          ? 'Detach · Ctrl flip · Q/E peek · C enter'
+          : 'Detach · Ctrl flip · Q/E peek · W/S climb · A/D slide';
       } else if (live && FL.edgeFor?.(a)) {
         key = 'Space';
         label = 'Hold to rappel';
@@ -330,14 +333,22 @@
           ? scout.fixed
             ? 'Camera'
             : 'Drone'
-          : a.sprinting
-            ? 'Sprint'
-            : a.quiet
-              ? 'Quiet'
-              : a.mode === 'stand'
-                ? 'Standing'
-                : a.mode
+          : a.line
+            ? a.line.inverted
+              ? 'Inverted'
+              : 'On rope'
+            : a.sprinting
+              ? 'Sprint'
+              : a.quiet
+                ? 'Quiet'
+                : a.mode === 'stand'
+                  ? 'Standing'
+                  : a.mode
       );
+      if (touch) {
+        write($('proneTouch'), a.line ? 'Flip' : 'Prone');
+        write($('crouchTouch'), a.line ? 'Enter' : 'Crouch');
+      }
       const heading = ((((-v.yaw * 180) / Math.PI) % 360) + 360) % 360;
       $('scaleBand').style.transform = 'translateX(' + (-720 - heading * 2) + 'px)';
       damage = Math.max(0, damage - dt);

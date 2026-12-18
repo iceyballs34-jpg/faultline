@@ -3,7 +3,7 @@
   const xyz = (p) => p && [p.x, p.y, p.z];
   const point = (v) => v && { x: v[0], y: v[1], z: v[2] };
   const fields =
-    'x z yaw pitch eye lean wave stride ads fovLift vx vz mode sprinting hp maxHp kills armored charges plates ammo reserve reloadTime gadgetTime use kx ky kick flash bot sensors quiet guard thermal cloak boost focusTime dazzle slow slot flashes cams swapDelay lift line damageDone headshots drones powerTime'.split(
+    'x z yaw pitch eye lean wave stride ads fovLift vx vz mode sprinting hp maxHp kills armored charges plates ammo reserve reloadTime gadgetTime use kx ky kick flash bot sensors quiet guard thermal cloak boost focusTime dazzle slow slot flashes cams swapDelay lift line damageDone headshots drones powerTime flip'.split(
       ' '
     );
   const events = new Set([
@@ -38,7 +38,7 @@
     'Space',
     'Fire',
   ]);
-  const smooth = ['lift', 'x', 'z', 'pitch', 'eye', 'lean', 'wave', 'stride', 'ads', 'fovLift'];
+  const smooth = ['lift', 'flip', 'x', 'z', 'pitch', 'eye', 'lean', 'wave', 'stride', 'ads', 'fovLift'];
   // Keep dynamic references (scene objects, collision meshes, navigation and audio) out of packets.
   class OnlineRound extends FL.Match {
     constructor(layout, room, slot, emit = () => {}) {
@@ -77,7 +77,7 @@
           d.x = a.x;
           d.z = a.z - 0.93;
           d.yaw = a.yaw;
-          d.view = { x: d.x, y: 0.108, z: d.z, roll: 0 };
+          d.view = { x: d.x, y: FL.scoutSize.eye, z: d.z, roll: 0 };
           this.scouts[a.id] = d;
         }
       }
@@ -492,7 +492,7 @@
             yaw,
             pitch,
             grounded,
-            view: { x, y: y + 0.108, z, roll: 0 },
+            view: { x, y: y + FL.scoutSize.eye, z, roll: 0 },
           });
         }
       }

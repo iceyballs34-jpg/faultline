@@ -158,6 +158,16 @@
         }
       } else {
         add('slab', palette[b.style], 0, b.y, 0, w, b.h, 0.25);
+        if (b.kind === 'sill' || b.kind === 'sillFoot') {
+          if (b.kind === 'sill') {
+            add('steel', black, 0, b.y0 + 0.024, 0, 1.1, 0.048, 0.28);
+            for (const s of [-1, 1]) {
+              add('steel', black, s * (FL.ventHalf + 0.043), b.y0 / 2, 0, 0.086, b.y0, 0.28);
+              add('light', 0x65e4db, s * (FL.ventHalf + 0.039), b.y0 / 2, 0, 0.03, 0.098, 0.291);
+            }
+          }
+          return;
+        }
         if (b.style === 'perimeter') {
           add('slab', 0x42515d, 0, 0.67, 0, w, 1.34, 0.257);
           add('steel', orange, 0, 1.44, 0, w, 0.099, 0.26);

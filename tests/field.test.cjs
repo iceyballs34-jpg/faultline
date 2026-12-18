@@ -94,7 +94,7 @@ test('all 84 operators have ten distinct primaries, three sidearms and an extra 
   for (const op of FL.roster) {
     const names = new Set();
     for (let i = 0; i < 10; i++) {
-      const code = FL.primaryCode(i) + 175;
+      const code = FL.primaryCode(i) + 55 + 60 * FL.sidearms(op.id).findIndex((w) => w.pellets > 1);
       const a = new FL.Unit(FL.createLayout(), 0, op.id, [0, 0, 0], false);
       FL.equipKit(a, code);
       assert.equal(a.op.scope, 2);
@@ -126,7 +126,7 @@ test('defender can shoot a drone, spectators cycle surviving feeds independently
   const m = new FL.Match(FL.createLayout(), 0),
     a = m.units[5],
     d = m.scout;
-  Object.assign(a, { x: -3, z: 11, yaw: 0, pitch: 0, ads: 1 });
+  Object.assign(a, { x: -3, z: 11, yaw: 0, pitch: 0, ads: 1, bot: false });
   a.step(0);
   Object.assign(d, { x: -3, z: 9.7 });
   d.tick(0, m);

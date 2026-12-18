@@ -124,14 +124,15 @@
     [15, 16, 0.65],
     [0.57, 2.32, 1.11],
     [2.2, -2, Math.PI],
-    [5.75, 2.32, -1.3],
+    [5.75, 0.94, -1.3],
     [0.39, -0.69, 1.52],
     [4.85, -1.61, 0.1],
   ];
   function estatePlan(arena, { box, wall, solids, openings, blocks, markings }) {
     const i = arena - 24,
       [title, , w, d, gx, gz, hx, hz, color, green, sky, grass] = homes[i],
-      roofs = [];
+      roofs = [],
+      upperDoors = [];
     solids.outdoor = true;
     const yard = (x, z, a, h, b, kind, y = 0) => box(x, y + h / 2, z, a, h, b, 'yard', kind);
     for (const s of [-1, 1]) {
@@ -207,7 +208,12 @@
         }
         for (const s of [-1, 1]) {
           box(-1.5 + s * 0.98, 4.66, -1.36, 0.085, 0.92, 5.64, 'upper', 'rail');
-          box(-1.5 + s * 0.98, 1.11, -0.2, 0.085, 2.22, 6.92, 'upper', 'panel');
+          // Open balustrade. The low curb keeps players on the stairs without closing the sightline.
+          box(-1.5 + s * 0.98, 0.14, -0.21, 0.085, 0.28, 7.2, 'upper', 'curb');
+          for (let n = 0; n < 18; n++) {
+            const base = (n + 1) * 0.175;
+            box(-1.5 + s * 0.98, base + 0.416, 3.23 - 0.3 * n, 0.05, 0.832, 0.05, 'upper', 'spindle');
+          }
         }
         box(-1.5, 4.66, 1.33, 2.05, 0.92, 0.09, 'upper', 'rail');
         function partition(axis, line, a, b, gaps, external) {
@@ -232,7 +238,13 @@
             const low = mid - 1.18,
               high = mid + 1.18;
             part(left, low, 4.2, 7.52, external ? 'side' : 'panel');
-            if (external) part(low, high, 4.2, 4.99, 'sash');
+            if (!external)
+              upperDoors.push({ axis, line, center: mid, width: 2.36, type: 'open', floor: 4.2 });
+            if (external) {
+              part(low, high, 4.2 + FL.ventHeight, 4.99, 'sash');
+              part(low, mid - FL.ventHalf, 4.2, 4.2 + FL.ventHeight, 'plinth');
+              part(mid + FL.ventHalf, high, 4.2, 4.2 + FL.ventHeight, 'plinth');
+            }
             part(low, high, 6.96, 7.52, 'panel');
             left = high;
           }
@@ -254,7 +266,7 @@
     house(0, 0, w, d, 4, true);
     house(gx, gz, 3.6, 4.2, 3.22, false);
     // Offset cross passages give every footprint two unbarricaded ground routes.
-    const left = -3.25 - (i % 3) * 0.31,
+    const left = -4.02 - (i % 3) * 0.19,
       right = 3.48 + (i % 2) * 0.22;
     for (const [k, line] of [
       [0, left],
@@ -278,20 +290,20 @@
     for (const s of [-1, 1]) {
       const x0 = s < 0 ? -w : right,
         x1 = s < 0 ? left : w;
-      const split = i % 4 === 1 || i === 6 ? 3.45 : 0;
+      const split = 2.06 + (i % 4) * 0.11;
       wall('x', split, x0, x1, 'stone', [[(x0 + x1) * 0.5 + (i % 2 ? 0.7 : -0.7), 2.18, 'open']], 4);
     }
     const bx = (i & 1 ? 1 : -1) * (w * 0.67);
     const siteA = { x: 1.45, z: -0.68 },
       siteB = { x: bx, z: -d * 0.48 };
-    yard(1.68, -4.28, 2.2, 1.02, 1.04, 'island');
-    yard(i % 2 ? 1.8 : -1.9, d - 1.9, 1.85, 0.88, 0.98, 'sofa');
+    yard(1.23, -d + 1.9, 1.86, 1.02, 1.04, 'island');
+    yard(i % 3 === 1 ? 1.78 : -2.55, d - 1.52, 1.68, 0.88, 0.9, 'sofa');
     yard(-Math.sign(hx) * w * 0.73, d - 1.75, 2.55, 0.91, 0.96, 'sofa');
     yard(gx - 1.8, gz - 2, 2.2, 1, 0.78, 'island');
     for (const s of [-1, 1]) {
       yard(s * (w - 2.6), d + 3.15, 4.4, 1.4, 0.88, 'hedge');
       yard(s * 6.4, -d - 3.6, 5.4, 1.62, 1.04, 'hedge');
-      yard(s * (w - 2.9), -d + 1.85, 1.72, 0.92, 1.16, 'ac', 7.72);
+      yard(s * (w - 2.5), (hz > 0 ? -1 : 1) * (d - 2.46), 1.72, 0.92, 1.16, 'ac', 7.72);
       yard(s * 24.85, 15, 1.25, 5, 1.25, 'tree');
       yard(s * 24.15, -16, 1.35, 5, 1.35, 'tree');
     }
@@ -313,6 +325,7 @@
     ];
     return {
       estate: true,
+      upperDoors,
       arena,
       title,
       w,
@@ -338,18 +351,29 @@
     };
   }
 
-  function buildGround({ box, cylinder, face }, art, m, scene, T) {
+  function buildGround({ box, cylinder, face, oval, cone }, art, m, scene, T) {
     const { w, d, gx, gz, hx, hz, color, green, sky, grass, arena } = m;
     scene.background = new T.Color(sky);
     scene.fog = new T.FogExp2(sky, 0.0135);
     const rand = FL.randomSequence(8912 + arena),
       rim = 0x27353d,
       snow = arena === 31;
+    const [plaster, feature, rug] = [
+      [0xe5dbc7, 0x54707e, 0x375b6d],
+      [0xb6835e, 0x4d635d, 0x884438],
+      [0xf3dbb5, 0x98674e, 0x266579],
+      [0xb3c0cb, 0x476172, 0xa4643f],
+      [0xd7cba7, 0x54695d, 0x406864],
+      [0xf1ebdb, 0x608091, 0x418a93],
+      [0xe4bd91, 0x7c5449, 0x81443b],
+      [0xbfcbd5, 0x506478, 0x3b597c],
+    ][arena - 24];
+    const entryX = (arena - 24) % 3 === 1 ? -1 : 1.7;
     const stone = (x, z, a, b, c, y = 0) => box('slab', c, x, y - 0.06, z, a, 0.12, b);
     stone(0, 0, 138, 138, grass);
     stone(gx, (gz + 22) * 0.5, 6, 22 - gz, 0x727a7d, 0.006);
     for (let i = 0; i < 10; i++)
-      stone(1.3, d + (i + 0.5) * ((22 - d) / 10), 3.33, (22 - d) / 10 - 0.08, 0xbabaa9, 0.008);
+      stone(entryX, d + (i + 0.5) * ((22 - d) / 10), 3.33, (22 - d) / 10 - 0.08, 0xbabaa9, 0.008);
     for (const r of m.roofs) {
       const { x0, x1, z0, z1, top } = r,
         x = (x0 + x1) / 2,
@@ -381,18 +405,106 @@
           box('light', 0xffdda3, u - s * 1.13, 2.31, z + t * (b / 2 + 0.295), 0.12, 0.52, 0.03);
         }
       }
+      // Keep fixtures on the slab, clear of the opening above the lounge.
+      const lamp = (u, v, a, b) => {
+        if (top > 7 && Math.abs(u - hx) < 1.39 + a / 2 && Math.abs(v - hz) < 1.22 + b / 2) return;
+        box('steel', rim, u, top - 0.223, v, a + 0.085, 0.061, b + 0.088);
+        box('light', 0xffeed3, u, top - 0.266, v, a, 0.035, b);
+      };
       for (let p = x0 + 2; p < x1; p += 4) {
-        box('light', 0xffefd3, p, top - 0.245, z, 1.55, 0.052, 0.26);
-        for (let q = z0 + 2; q < z1 - 1; q += 4) box('light', 0xffefd3, p, top - 0.245, q, 0.25, 0.052, 0.25);
+        lamp(p, z, 1.55, 0.26);
+        for (let q = z0 + 2; q < z1 - 1; q += 4) if (Math.abs(q - z) > 0.5) lamp(p, q, 0.25, 0.25);
       }
     }
     for (const s of [-1, 1]) {
       box('steel', rim, 0, 4.12, s * d, 2 * w + 0.54, 0.21, 0.48);
       box('steel', rim, s * w, 4.12, 0, 0.48, 0.21, 2 * d + 0.5);
       box('light', 0xf2cd94, 0, 4.11, s * (d + 0.25), 2 * w - 0.4, 0.037, 0.026);
-      for (const x of [-w * 0.62, 0, w * 0.62]) {
-        for (const off of [-1.19, 1.19]) box('steel', rim, x + off, 5.99, s * d, 0.078, 2.08, 0.305);
-        box('steel', rim, x, 6.95, s * d, 2.49, 0.09, 0.3);
+      // Raised window surrounds and stepped reveals leave the slots and rope path open.
+      for (const across of [true, false]) {
+        const edge = s * (across ? d : w);
+        for (const mid of across ? [-w * 0.62, 0, w * 0.62] : [-d * 0.55, d * 0.55]) {
+          const trim = (c, u, y, t, a, h, b, mat = 'steel') =>
+            box(
+              mat,
+              c,
+              across ? mid + u : edge + s * t,
+              y,
+              across ? edge + s * t : mid + u,
+              across ? a : b,
+              h,
+              across ? b : a
+            );
+          for (const j of [-1, 1]) {
+            trim(rim, 1.2 * j, 5.99, 0.015, 0.096, 2.13, 0.34);
+            trim(color, 1.261 * j, 6.018, 0.159, 0.056, 2.12, 0.075, 'wood');
+          }
+          trim(rim, 0, 6.99, 0.067, 2.64, 0.125, 0.36);
+          trim(rim, 0, 7.076, 0.119, 2.75, 0.065, 0.409);
+          trim(0xffd7a5, 0, 7.01, 0.261, 2.39, 0.024, 0.035, 'light');
+          trim(rim, 0, 4.985, 0.03, 2.59, 0.084, 0.36);
+        }
+      }
+      // Raised trim and framed landscapes mark the upper landing.
+      const frame = (mat, tint, v, y, z, a, h, b, rx = 0) =>
+        box(mat, tint, s * (3.84 - v), y, z, a, h, b, 0, rx);
+      frame('wood', rim, 0.136, 5.86, 0, 0.065, 1.64, 2.72);
+      frame('flat', 0xeadcb6, 0.173, 5.86, 0, 0.012, 1.49, 2.57);
+      frame('flat', s > 0 ? rim : rug, 0.182, 5.84, 0, 0.011, 1.26, 2.36);
+      oval(
+        'light',
+        s > 0 ? 0xb3dfed : 0xffbc63,
+        s * (3.84 - 0.195),
+        6.04,
+        0.45,
+        0.02,
+        s > 0 ? 0.4 : 0.58,
+        s > 0 ? 0.4 : 0.58
+      );
+      for (const t of [-1, 1]) {
+        if (s > 0) {
+          for (let j = 0; j < 4; j++) {
+            const h = 0.262 + Math.abs(Math.sin(j * 15 + t)) * 0.463;
+            frame(
+              'flat',
+              j % 2 ? feature : plaster,
+              0.2,
+              5.257 + h / 2,
+              t * (0.14 + j * 0.284),
+              0.012,
+              h,
+              0.226
+            );
+          }
+        } else
+          oval(
+            'flat',
+            t === s ? feature : color,
+            s * (3.84 - 0.205),
+            5.53,
+            t * 0.49,
+            0.021,
+            0.58,
+            1.35,
+            0,
+            t * 0.12
+          );
+        frame('steel', rim, 0.135, 5.83, t * 1.79, 0.098, 0.57, 0.17);
+        frame('light', 0xffdfad, 0.189, 5.83, t * 1.79, 0.04, 0.433, 0.074);
+        const u = s * (w + 3.84) * 0.5,
+          v = t * d * 0.55,
+          span = (w - 3.84) * 0.57;
+        box('flat', rug, u, 4.209, v, span, 0.014, 2.63);
+        for (const j of [-1, 1]) {
+          box('flat', 0xd5bb8e, u, 4.219, v + 1.18 * j, span - 0.225, 0.009, 0.043);
+          box('flat', 0xd5bb8e, u + j * (span * 0.5 - 0.138), 4.219, v, 0.044, 0.008, 2.36);
+        }
+        box('flat', 0xd5bb8e, u, 4.22, v, 0.57, 0.01, 0.57, Math.PI * 0.25);
+        box('flat', rug, u, 4.229, v, 0.44, 0.01, 0.44, Math.PI * 0.25);
+      }
+      for (const u of [-w * 0.63, w * 0.67]) {
+        box('steel', rim, u, 3.39, s * (d + 0.173), 3.06, 0.09, 0.249);
+        box('light', 0xffdfa7, u, 3.351, s * (d + 0.227), 2.64, 0.028, 0.048);
       }
       for (const x of [-w * 0.67, 1.81, w * 0.67])
         box('light', 0xffedd2, x, 3.97, s * 3.52, 1.7, 0.057, 0.26);
@@ -411,32 +523,51 @@
       box('steel', rim, site.x, 3.13, site.z, 1.28, 1, 0.099);
       cylinder('steel', rim, site.x, 3.8, site.z, 0.05, 0.4, 0.05);
     }
-    face(art.plate(m.title.toUpperCase()), 0xf9e6ce, 0, 3.31, d + 0.152, 4, 0.56);
+    box('wood', color, entryX, 3.4, d + 0.184, 3.75, 0.74, 0.076);
+    box('steel', rim, entryX, 3.4, d + 0.231, 3.61, 0.623, 0.037);
+    face(art.plate(m.title.toUpperCase()), 0xf9e6ce, entryX, 3.4, d + 0.254, 3.47, 0.475);
+    // Numbered stair headers are painted on solid surfaces, outside the stair opening.
+    for (const j of [-1, 1]) {
+      const center = (j * (w + 3.84)) / 2;
+      for (const s of [-1, 1]) {
+        box('steel', rim, center, 7.207, s * 0.128, 2.32, 0.334, 0.05);
+        face(
+          art.plate(j < 0 ? '02   /   WEST' : '02   /   EAST'),
+          0xffdfaa,
+          center,
+          7.207,
+          s * 0.157,
+          2.05,
+          0.246,
+          s > 0 ? 0 : Math.PI
+        );
+      }
+    }
     // Variable-height treeline and distant angled peaks beyond the playable fence.
     function pine(x, z, h) {
       cylinder('wood', 0x724739, x, h * 0.27, z, h * 0.067, h * 0.54, h * 0.067);
       for (let j = 0; j < 4; j++) {
         const b = h * (0.49 - j * 0.086);
-        cylinder(
+        cone(
           'flat',
           j === 3 && snow ? 0xe0e7f2 : green,
           x,
           h * (0.46 + j * 0.145),
           z,
           b,
-          h * 0.226,
+          h * 0.377,
           b,
           0.73 * j
         );
         if (!FL.fast)
-          cylinder(
+          cone(
             'flat',
             j === 3 && snow ? 0xe0e7f2 : green,
             x,
             h * (0.52 + j * 0.145),
             z,
             b * 0.81,
-            h * 0.212,
+            h * 0.331,
             b * 0.81,
             0.51 * j
           );
@@ -471,7 +602,37 @@
         continue;
       }
       if (kind === 'upper') {
-        const tint = { panel: 0x657786, side: 0xd9c8a9, sash: color, rail: rim, floor: 0xaf9074 }[style];
+        if (style === 'curb' || style === 'spindle') {
+          box('steel', rim, x, y, z, a, h, b);
+          if (style === 'curb') {
+            const rise = 3.15,
+              run = 5.4;
+            const tilt = Math.atan2(rise, run);
+            for (const offset of [0.47, 0.925]) {
+              box(
+                offset > 0.5 ? 'wood' : 'steel',
+                offset > 0.5 ? 0xb88b5a : rim,
+                x,
+                rise * 0.5 + offset,
+                3.38 - run * 0.5,
+                offset > 0.5 ? 0.102 : 0.043,
+                offset > 0.5 ? 0.082 : 0.035,
+                Math.hypot(run, rise),
+                0,
+                tilt
+              );
+            }
+          }
+          continue;
+        }
+        const tint = {
+          plinth: color,
+          panel: feature,
+          side: plaster,
+          sash: color,
+          rail: rim,
+          floor: 0xaf9074,
+        }[style];
         if (style === 'rail') {
           for (const off of [0, 0.83]) box('steel', rim, x, p.y0 + 0.05 + off, z, a, 0.072, b);
           const pieces = Math.ceil(Math.max(a, b) * 2.5);
@@ -488,10 +649,61 @@
             );
         } else {
           box(style === 'floor' ? 'wood' : 'slab', tint, x, y, z, a, h, b);
-          if (style === 'sash') box('steel', rim, x, p.y1, z, a + 0.073, 0.07, b + 0.073);
-          if (style === 'side')
-            for (let j = 0; j < 5; j++)
-              box('wood', color, x, y - 1.13 + j * 0.16, z, a + 0.022, 0.105, b + 0.022);
+          if (style === 'sash') {
+            box('steel', rim, x, p.y1, z, a + 0.073, 0.07, b + 0.073);
+            const across = p.axis === 'x';
+            box('steel', rim, x, p.y0 + 0.026, z, across ? 1.06 : 0.26, 0.052, across ? 0.26 : 1.06);
+            for (const side of [-1, 1]) {
+              const off = side * (FL.ventHalf + 0.035);
+              box(
+                'light',
+                0x71e4db,
+                x + (across ? off : 0),
+                p.y0 - 0.084,
+                z + (across ? 0 : off),
+                across ? 0.042 : 0.262,
+                0.105,
+                across ? 0.262 : 0.042
+              );
+            }
+          }
+          if ((style === 'panel' || style === 'side') && h > 3) {
+            const across = p.axis === 'x',
+              sign = Math.sign(across ? z : x);
+            const trim = (material, c, u, v, t, len, r, depth) =>
+              box(
+                material,
+                c,
+                across ? x + u : x + sign * t,
+                v,
+                across ? z + sign * t : z + u,
+                across ? len : depth,
+                r,
+                across ? depth : len
+              );
+            const span = across ? a : b;
+            trim('steel', rim, 0, 4.279, 0, span, 0.157, 0.267);
+            trim('wood', 0xd3b68f, 0, 4.378, 0, span, 0.033, 0.269);
+            trim('wood', rim, 0, 7.423, 0, span, 0.188, 0.27);
+            if (style === 'side') {
+              const n = Math.floor((span - 0.24) / 0.142);
+              const fins = Math.min(6, n);
+              // Outside only. Space the slats away from the reveal.
+              if (fins > 0) {
+                const stop = span * 0.5 - 0.102;
+                trim('wood', rim, stop - fins * 0.071, 5.853, 0.13, fins * 0.142, 3.02, 0.036);
+                for (let j = 0; j < fins; j++)
+                  trim('wood', color, stop - (j + 0.5) * 0.142, 5.853, 0.177, 0.087, 3.025, 0.089);
+              }
+              if (span > 2.8) {
+                trim('steel', rim, -0.5, 5.91, 0.167, 0.212, 0.68, 0.123);
+                trim('light', 0xffddac, -0.5, 5.91, 0.244, 0.128, 0.461, 0.039);
+              }
+            } else {
+              for (const j of [-1, 1])
+                trim('wood', 0xbf9673, j * (span / 2 - 0.044), 5.854, 0, 0.076, 3.31, 0.268);
+            }
+          }
         }
         continue;
       }
@@ -510,7 +722,7 @@
         part(0x8a7151, 0, 0.25, 0, a, 0.5, b, 'wood');
         part(green, 0, h * 0.58, 0, a, h * 0.68, b, 'flat');
         for (let i = 0; i < 8; i++)
-          cylinder(
+          oval(
             'flat',
             snow ? 0xdde5e8 : green,
             x + ((i - 3.5) * a) / 8,
@@ -523,6 +735,16 @@
           );
       } else if (style === 'truck') {
         part(rim, 0, 0.51, 0, 2.14, 0.34, 4.66);
+        for (const s of [-1, 1]) {
+          part(rim, 0, 0.585, 2.325 * s, 2.13, 0.18, 0.105);
+          part(0xe6dec9, 0, 0.587, 2.384 * s, 0.5, 0.143, 0.018, 'flat');
+          part(rim, 1.104 * s, 1.13, 0.67, 0.202, 0.091, 0.112);
+          part(rim, 1.189 * s, 1.24, 0.69, 0.135, 0.219, 0.319);
+          for (const t of [-1, 1]) {
+            part(rim, 1.105 * s, 1.031, -0.627 + t * 0.628, 0.048, 0.056, 0.222);
+            cylinder('flat', rim, x + 1.21 * s, 0.43, z + t * 1.48, 0.238, 0.047, 0.238, 0, 0, Math.PI / 2);
+          }
+        }
         part(color, 0, 0.91, 0, 2.2, 0.58, 4.58);
         part(0x263a49, 0, 1.49, -0.31, 1.97, 0.6, 2.59);
         part(color, 0, 1.8, -0.31, 2.02, 0.14, 2.7);
@@ -551,11 +773,41 @@
         }
         for (let j = 0; j < 5; j++) part(rim, 0, 0.8 + j * 0.065, 2.3, 0.87, 0.04, 0.04);
       } else if (style === 'sofa') {
-        part(rim, 0, 0.21, 0, a, 0.4, b, 'wood');
-        for (let j = -1; j <= 1; j++)
-          part(color, (j * a) / 3, 0.45, -0.04, a / 3 - 0.023, 0.24, b - 0.14, 'flat');
-        part(color, 0, 0.68, 0.34, a, 0.5, 0.23, 'flat');
-        for (const s of [-1, 1]) part(0xe5c998, s * a * 0.39, 0.68, 0.12, 0.28, 0.29, 0.24, 'flat');
+        part(rim, 0, 0.179, 0, a - 0.082, 0.203, b - 0.073, 'wood');
+        for (const s of [-1, 1]) {
+          for (const t of [-1, 1])
+            part(rim, s * (a / 2 - 0.128), 0.076, t * (b / 2 - 0.113), 0.083, 0.152, 0.083, 'wood');
+          part(rug, s * (a / 2 - 0.089), 0.415, 0, 0.162, 0.424, b, 'upholstery');
+          box(
+            'upholstery',
+            s < 0 ? 0xebc894 : color,
+            x + s * (a * 0.5 - 0.361),
+            p.y0 + 0.64,
+            z + 0.042,
+            0.395,
+            0.364,
+            0.186,
+            0.21 * s,
+            -0.221,
+            s * 0.16
+          );
+        }
+        const cushion = (a - 0.34) / 3;
+        for (let j = -1; j <= 1; j++) {
+          part(rug, j * cushion, 0.37, -0.088, cushion - 0.01, 0.231, b - 0.211, 'upholstery');
+          box(
+            'upholstery',
+            rug,
+            x + j * cushion,
+            p.y0 + 0.609,
+            z + b / 2 - 0.144,
+            cushion - 0.011,
+            0.561,
+            0.254,
+            0,
+            0.105
+          );
+        }
       } else if (style === 'ac') {
         part(0x7a858c, 0, h * 0.5, 0, a, h, b);
         for (let j = 0; j < 9; j++) part(rim, 0, 0.11 + j * 0.086, b / 2, a * 0.87, 0.047, 0.032);
@@ -566,8 +818,26 @@
       } else {
         part(color, 0, h * 0.49, 0, a * 0.96, h * 0.98, b * 0.93, 'wood');
         part(0xe1d6c1, 0, h, 0, a, 0.095, b);
-        for (const s of [-1, 1])
-          for (let j = 0; j < 3; j++) part(rim, s * 0.43, 0.27 + j * 0.265, b * 0.47, 0.35, 0.043, 0.043);
+        for (const t of [-1, 1]) {
+          for (const s of [-1, 1]) {
+            part(color, s * a * 0.238, h * 0.5, t * b * 0.47, a * 0.462, h - 0.177, 0.036, 'wood');
+            part(rim, s * a * 0.236, h - 0.185, t * (b * 0.47 + 0.038), a * 0.21, 0.036, 0.047, 'flat');
+          }
+          part(rim, 0, h * 0.53, t * (b * 0.47 + 0.013), 0.014, h * 0.81, 0.029, 'wood');
+        }
+        for (let j = 0; j < 3; j++) {
+          box(
+            'wood',
+            [rim, rug, 0xc79564][j],
+            x + a * 0.24,
+            p.y1 + 0.081 + j * 0.061,
+            z,
+            0.358,
+            0.059,
+            0.24,
+            0.16 * j
+          );
+        }
       }
     }
   }
@@ -582,8 +852,8 @@
           const lateral = axis === 'x' ? 'z' : 'x',
             edge = r[axis + (sign < 0 ? '0' : '1')],
             offset = sign * (a[axis] - edge);
-          const min = r[lateral + '0'] + 0.54,
-            max = r[lateral + '1'] - 0.54;
+          const min = r[lateral + '0'] + 0.34,
+            max = r[lateral + '1'] - 0.34;
           if (a[lateral] < min || a[lateral] > max) continue;
           if (
             a.lift === 0
@@ -593,7 +863,7 @@
             continue;
           if (Math.abs(offset) < score) {
             score = Math.abs(offset);
-            best = { axis, lateral, edge, min, max, sign, top: r.top };
+            best = { axis, lateral, edge, min, max, sign, top: r.top, inverted: false };
           }
         }
     return best;
@@ -603,16 +873,21 @@
     const h = FL.clamp(((3.38 - a.z) * 4.2) / 7.2, 0, 4.2);
     return Math.abs(a.lift - h) < 0.45 ? h : null;
   }
-  function enterWindow(a) {
-    if (!a.line || a.line.top < 7 || a.lift < 3.43 || a.lift > 5.6) return false;
-    const { axis, edge, sign } = a.line;
-    const target = edge - sign * 0.72;
+  function aligned(a) {
+    if (!a.line || a.line.top < 7 || a.lift < 3.43 || a.lift > (a.line.inverted ? 6.58 : 5.6)) return false;
+    const { axis, edge } = a.line;
     for (const b of a.solids) {
       if (!b.active || b.y1 <= 5.01 || b.y0 >= 6.91) continue;
       const x = axis === 'x' ? edge : a.x,
         z = axis === 'z' ? edge : a.z;
       if (x > b.x0 - a.r && x < b.x1 + a.r && z > b.z0 - a.r && z < b.z1 + a.r) return false;
     }
+    return true;
+  }
+  function enterWindow(a) {
+    if (!aligned(a)) return false;
+    const { axis, edge, sign } = a.line,
+      target = edge - sign * 0.72;
     const old = a[axis],
       lift = a.lift;
     a[axis] = target;
@@ -622,10 +897,34 @@
       a.lift = lift;
       return false;
     }
-    a.line = null;
+    releaseRope(a);
     a.latched = true;
     a.view = { x: a.x, z: a.z, y: 5.86, roll: 0 };
     return true;
+  }
+  function releaseRope(a) {
+    a.line = null;
+    a.flip = a.lean = a.hold = 0;
+    a.view = { x: a.x, y: a.lift + a.eye, z: a.z, roll: 0 };
+  }
+  function onRope(a, dt, side) {
+    // Rotate about the harness. The camera, barrel and hit zones follow the same arc.
+    const direction = a.line.inverted ? 1 : 0;
+    a.flip = FL.clamp(a.flip + FL.clamp(direction - a.flip, -dt * 2.7, dt * 2.7), 0, 1);
+    const turn = a.flip * Math.PI;
+    a.lean = FL.damp(a.lean, Number(a.keys.has('KeyE')) - Number(a.keys.has('KeyQ')), 14, dt);
+    const angle = turn - 0.72 * a.lean;
+    const lateral = -Math.sin(angle) * 0.76;
+    const origin = { x: a.x, y: a.lift + 0.9, z: a.z };
+    const delta = { x: Math.cos(a.yaw) * lateral, y: 0.76 * Math.cos(angle), z: -Math.sin(a.yaw) * lateral };
+    let allowed = 1;
+    for (const b of a.solids) if (b.active) allowed = Math.min(allowed, FL.rayBox(origin, delta, b, 0.135));
+    a.view = {
+      x: a.x + delta.x * allowed,
+      y: origin.y + delta.y * allowed,
+      z: a.z + delta.z * allowed,
+      roll: turn - a.lean * 0.225 - 0.046 * side,
+    };
   }
   function climb(a, dt) {
     const key = (k) => Number(a.keys.has(k)),
@@ -635,7 +934,7 @@
       a.latched = false;
     }
     if (a.line && space && !a.latched) {
-      a.line = null;
+      releaseRope(a);
       a.latched = true;
     }
     if (!a.line && space && !a.latched) {
@@ -646,7 +945,7 @@
         a.latched = true;
         a.mode = 'stand';
         a.eye = 1.66;
-        a.wave = a.vx = a.vz = a.lean = 0;
+        a.wave = a.vx = a.vz = a.lean = a.flip = a.fovLift = 0;
         a.lift = Math.max(0.12, a.lift - 0.13);
         a.sprinting = false;
       }
@@ -657,14 +956,14 @@
         side = key('KeyD') - key('KeyA') + a.stickX;
       const step = (key('ShiftLeft') || key('ShiftRight') ? 4.95 : 2.52) * dt;
       a[axis] = edge + sign * 0.72;
-      a[lateral] = FL.clamp(a[lateral] + (axis === 'x' ? -1 : 1) * sign * side * step, min, max);
+      const screenSide = Math.cos(Math.PI * a.flip) * side;
+      a[lateral] = FL.clamp(a[lateral] + (axis === 'x' ? -1 : 1) * sign * screenSide * step, min, max);
       a.lift = FL.clamp(a.lift + vertical * step, 0, top);
       if (a.lift === top || !a.lift) {
         if (a.lift === top) a[axis] = edge - sign * 0.67;
-        a.line = null;
+        releaseRope(a);
         a.latched = !!space;
-      }
-      a.view = { x: a.x, z: a.z, y: a.lift + 1.66, roll: side * -0.085 + 0.035 * Math.sin(4 * a.lift) };
+      } else onRope(a, dt, side);
       return true;
     }
     const slope = stairHeight(a);
@@ -687,5 +986,5 @@
     }
     return false;
   }
-  Object.assign(FL, { estatePlan, buildGround, edgeFor, climb, enterWindow });
+  Object.assign(FL, { estatePlan, buildGround, edgeFor, climb, aligned, enterWindow });
 })();
